@@ -144,6 +144,14 @@ func test_contexto_nao_vaza_segredo() -> void:  # IA-08
 			_conferir(m, "após " + passo[0])
 
 
+func test_regras_listam_emocoes_e_gestos() -> void:
+	var regras := FileAccess.get_file_as_string(MontadorContexto.REGRAS)
+	verificar(regras.contains(", ".join(LeitorResposta.EMOCOES)), "lista de emoções")
+	for gesto in LeitorResposta.GESTOS:
+		# O nome de derrubar_garfos entrega um segredo; ele só vem do caso.
+		igual(regras.contains(gesto), gesto != "derrubar_garfos", gesto)
+
+
 func test_contexto_limpa_a_pergunta_e_guarda_6_trocas() -> void:
 	var m := Caso.motor_em("chantilly")
 	for i in 7:
