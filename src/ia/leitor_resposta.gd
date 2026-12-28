@@ -10,7 +10,7 @@ const GESTOS: Array[String] = [
 ## Sobre o texto já normalizado (sem acento, minúsculas, sem pontuação).
 const CONFISSOES: Array[String] = [
 	"\\beu (mesmo |mesma |que |quem )?(o |ele |lhe )?(matei|assassinei)\\b",
-	"\\bfui eu (que |quem )?(o |ele |lhe )?(matei|matou|assassinei|assassinou)\\b",
+	"\\b(fui|foi) eu (que |quem )?(o |ele |lhe )?(matei|matou|assassinei|assassinou)\\b",
 	"(?<!nao )\\b(matei|assassinei) (o barao|ele|meu marido)\\b",
 ]
 

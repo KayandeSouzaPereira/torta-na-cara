@@ -1,0 +1,118 @@
+extends TesteBase
+
+const Servidor := preload("res://tests/servidor_falso.gd")
+const CHAVE := "chave-de-teste-123"
+const OK_CORPO := "{\"choices\": [{\"message\": {\"content\": \"oi\"}}]}"
+const MENSAGENS: Array[Dictionary] = [{"role": "user", "content": "olá"}]
+
+
+func _servidor(respostas: Array) -> Servidor:
+	var s: Servidor = Servidor.new()
+	s.respostas = respostas
+	arvore.root.add_child(s)
+	return s
+
+
+func _chamar(s: Servidor, chave := CHAVE, tempo := 5.0) -> ProvedorIA.Retorno:
+	var p := ProvedorHTTP.new(s, s.url(), "modelo-x", chave)
+	p.tempo_maximo = tempo
+	return await p.gerar(MENSAGENS)
+
+
+func test_pedido_e_resposta() -> void:  # IA-02, IA-03
+	var s := _servidor([[200, OK_CORPO]])
+	var r := await _chamar(s)
+	igual([r.erro, r.texto], [ProvedorIA.Erro.NENHUM, "oi"], "retorno")
+	var pedido := s.pedidos[0]
+	verificar(pedido.begins_with("POST /v1/chat/completions "), "rota")
+	verificar(pedido.contains("Authorization: Bearer " + CHAVE), "cabeçalho")
+	for trecho in ["\"model\":\"modelo-x\"", "\"max_tokens\":200", "\"temperature\":0.8"]:
+		verificar(pedido.contains(trecho), "corpo sem " + trecho)
+	s.queue_free()
+
+
+func test_sem_chave_nao_manda_cabecalho() -> void:
+	var s := _servidor([[200, OK_CORPO]])
+	await _chamar(s, "")
+	verificar(not s.pedidos[0].contains("Authorization"), "mandou cabeçalho")
+	s.queue_free()
+
+
+func test_parametro_recusado_e_removido_uma_vez() -> void:  # IA-03
+	var recusa := "{\"error\": \"temperature is not supported\"}"
+	var s := _servidor([[400, recusa], [400, recusa]])
+	var r := await _chamar(s)
+	igual(r.erro, ProvedorIA.Erro.SERVICO, "erro")
+	igual(s.pedidos.size(), 2, "repetições")
+	verificar(not s.pedidos[1].contains("temperature"), "não removeu")
+	verificar(s.pedidos[1].contains("max_tokens"), "removeu demais")
+	s.queue_free()
+
+
+func test_localhost_vira_ipv4() -> void:
+	igual(ProvedorHTTP.endereco("http://localhost:11434/v1/"),
+		"http://127.0.0.1:11434/v1/chat/completions", "localhost")
+	igual(ProvedorHTTP.endereco("https://localhost.exemplo.com/v1"),
+		"https://localhost.exemplo.com/v1/chat/completions", "outro nome")
+
+
+func test_erros() -> void:  # IA-05, IA-12
+	for caso: Array in [[401, ProvedorIA.Erro.CHAVE], [403, ProvedorIA.Erro.CHAVE],
+			[500, ProvedorIA.Erro.SERVICO], [302, ProvedorIA.Erro.REDE]]:
+		var s := _servidor([[caso[0], "{\"error\": \"%s\"}" % CHAVE]])
+		var r := await _chamar(s)
+		# 302 sem Location pode ser tratado como erro do serviço.
+		if caso[0] == 302:
+			verificar(r.erro != ProvedorIA.Erro.NENHUM, "302 aceito")
+		else:
+			igual(r.erro, caso[1], "código %d" % caso[0])
+		verificar(not r.texto.contains(CHAVE), "chave no retorno")
+		s.queue_free()
+
+
+func test_tempo_esgotado() -> void:  # IA-03
+	var s := _servidor([])
+	var r := await _chamar(s, CHAVE, 0.3)
+	igual(r.erro, ProvedorIA.Erro.TEMPO, "erro")
+	s.queue_free()
+
+
+func test_so_https_fora_da_maquina() -> void:  # IA-06
+	for url in ["https://api.exemplo.com/v1", "http://localhost:11434/v1", "http://127.0.0.1/v1"]:
+		verificar(Config.url_permitida(url), "recusou " + url)
+	for url in ["http://api.exemplo.com/v1", "http://localhost.exemplo.com/v1", "ftp://x",
+			"http://localhost@exemplo.com/v1", "http://127.0.0.1.exemplo.com", "exemplo.com", ""]:
+		verificar(not Config.url_permitida(url), "aceitou " + url)
+
+
+func test_chave_vem_do_ambiente_antes_do_arquivo() -> void:  # IA-04
+	var anterior := OS.get_environment(Config.VARIAVEL)
+	OS.unset_environment(Config.VARIAVEL)
+	var c := Config.new("user://teste_config.cfg")
+	c.base_url = "https://api.exemplo.com/v1"
+	c.modelo = "m"
+	c.chave_salva = "do-arquivo"
+	c.sem_ia = false
+	c.salvar()
+	var lida := Config.new("user://teste_config.cfg")
+	lida.carregar()
+	igual(lida.chave(), "do-arquivo", "arquivo")
+	verificar(lida.criar_provedor(arvore.root) is ProvedorHTTP, "provedor HTTP")
+	lida.sem_ia = true
+	verificar(lida.criar_provedor(arvore.root) is ProvedorFalso, "modo sem IA")
+	OS.set_environment(Config.VARIAVEL, "do-ambiente")
+	igual(lida.chave(), "do-ambiente", "ambiente")
+	OS.set_environment(Config.VARIAVEL, anterior)
+	DirAccess.remove_absolute("user://teste_config.cfg")
+
+
+func test_tela_mascara_a_chave_e_avisa() -> void:  # IA-05, IA-07, IA-16
+	var tela: Control = load("res://scenes/configuracao.tscn").instantiate()
+	tela.config = Config.new("user://teste_tela.cfg")
+	arvore.root.add_child(tela)
+	verificar(tela.campo_chave.secret, "chave visível")
+	verificar(tela.AVISO.contains("enviadas ao serviço"), "sem aviso de envio")
+	verificar(tela.AVISO.contains("texto puro"), "sem aviso do arquivo")
+	igual(tela.botao_testar.text, "Testar conexão", "botão")
+	igual(tela.caixa_sem_ia.text, "Jogar sem IA", "opção")
+	tela.free()
