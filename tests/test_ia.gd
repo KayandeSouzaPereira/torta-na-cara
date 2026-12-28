@@ -37,7 +37,7 @@ func test_fala_longa_e_cortada() -> void:
 
 func test_confissao_e_trocada() -> void:  # IA-13
 	for fala in ["Eu matei!", "Fui eu que matei o homem.", "FUI EU QUEM MATOU!",
-			"Sim, eu assassinei.", "Eu o matei.", "Matei o Barão, pronto."]:
+			"Sim, eu assassinei.", "Eu o matei.", "Foi eu que matei!", "Matei o Barão, pronto."]:
 		verificar(LeitorResposta.confessa(fala), "passou: " + fala)
 	for fala in ["Eu não matei ninguém!", "Não matei o Barão!", "O suflê me matou de vergonha.",
 			"Matei a fome."]:
