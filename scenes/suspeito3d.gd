@@ -3,14 +3,20 @@ extends Node3D
 ## Modelo de um suspeito. Sem modelo ainda, um cubo ocupa o lugar.
 
 const PASTA := "res://assets/models/%s.glb"
-const EM_LACO: Array[String] = ["parado", "falando", "pensando"]
+const EM_LACO: Array[String] = ["parado", "falando", "falando2", "falando3", "pensando"]
 const TEMPO_DE_FALA := 2.5
 ## Atlas do rosto: 4 colunas por 2 linhas (ART-06).
 const COLUNAS := 4
-## Sem gesto, a emoção escolhe a reação do corpo (ART-07).
-const REACAO_DA_EMOCAO := {
-	"feliz": "rir", "triste": "chorar", "bravo": "apontar", "nervoso": "suar",
-	"chocado": "assustar", "desconfiado": "cruzar_bracos", "ofendido": "negar",
+## Sem gesto, a emoção escolhe a reação do corpo, alternando a cada fala (ART-07).
+const REACOES_DA_EMOCAO := {
+	"neutro": ["falando", "falando2", "falando3"],
+	"feliz": ["rir", "comemorar"],
+	"triste": ["chorar", "debrucar"],
+	"bravo": ["apontar", "pular", "bater_mesa"],
+	"nervoso": ["tremer", "esconder", "suar"],
+	"chocado": ["assustar", "recuar"],
+	"desconfiado": ["cruzar_bracos", "apontar"],
+	"ofendido": ["negar", "pular"],
 }
 ## Segundos parado até o tique do personagem (leque, luva, soluço).
 const ESPERA_DO_TIQUE := 7.0
@@ -21,6 +27,7 @@ var animacao: String = "parado"
 var rosto: ShaderMaterial
 var player: AnimationPlayer
 
+var _vezes: Dictionary = {}  # emoção -> quantas reações já houve
 var _cubo: MeshInstance3D
 var _fala_restante: float = 0.0
 var _ate_o_tique: float = ESPERA_DO_TIQUE
@@ -34,6 +41,7 @@ func mostrar(p_id: String) -> void:
 	player = null
 	_cubo = null
 	_fala_restante = 0.0
+	_vezes = {}
 	for filho in get_children():
 		remove_child(filho)
 		filho.queue_free()
@@ -68,7 +76,7 @@ func definir_emocao(nome: String) -> void:
 
 ## Animação ausente cai em "parado" (ART-07).
 func animar(nome: String) -> void:
-	_fala_restante = TEMPO_DE_FALA if nome == "falando" else 0.0
+	_fala_restante = TEMPO_DE_FALA if nome.begins_with("falando") else 0.0
 	animacao = nome
 	_ate_o_tique = ESPERA_DO_TIQUE
 	if player == null:
@@ -81,7 +89,13 @@ func animar(nome: String) -> void:
 ## Reação a uma fala: o gesto pedido, o da emoção, ou só mexer a boca e os braços.
 func reagir(p_emocao: String, gesto: String) -> void:
 	definir_emocao(p_emocao)
-	animar(REACAO_DA_EMOCAO.get(emocao, "falando") if gesto == "nenhum" else gesto)
+	if gesto != "nenhum":
+		animar(gesto)
+		return
+	var opcoes: Array = REACOES_DA_EMOCAO[emocao]
+	var vez: int = _vezes.get(emocao, 0)
+	_vezes[emocao] = vez + 1
+	animar(opcoes[vez % opcoes.size()])
 
 
 func _process(delta: float) -> void:

@@ -23,7 +23,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 | Prova | até 200 | 64x64 |
 
 - **ART-06** O rosto é um plano com atlas de 4 colunas por 2 linhas, cada quadro com 64x64. Ordem: neutro, feliz, bravo, triste; nervoso, chocado, desconfiado, ofendido. Trocar a emoção é mudar o UV.
-- **ART-07** Animações por personagem: `parado`, `falando`, `pensando` e uma para cada gesto. Gesto ausente cai em `parado`. Sem gesto, a emoção escolhe a reação (feliz ri, triste chora, bravo aponta). Parado, cada um tem um tique: a luva, o leque e o soluço.
+- **ART-07** Animações por personagem: `parado`, `falando`, `pensando` e uma para cada gesto. Gesto ausente cai em `parado`. Sem gesto, a emoção escolhe a reação e ela se alterna a cada fala (feliz ri ou comemora, nervoso treme ou se esconde). Toda fala mexe o corpo. Parado, cada um tem um tique: a luva, o leque e o soluço.
 - **ART-08** Modelos são gerados por script, um por arquivo: `blender -b -P art/blender/<nome>.py`. A saída é `assets/models/<nome>.glb`. Rodar de novo gera a mesma geometria.
 - **ART-09** Cada script também grava uma imagem de prévia em `art/previews/`, para revisão sem abrir o Blender.
 
