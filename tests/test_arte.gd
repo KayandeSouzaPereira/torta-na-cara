@@ -139,6 +139,21 @@ func test_abertura_anima_o_suspeito_certo() -> void:
 	partida.free()
 
 
+func test_cena_do_titulo() -> void:  # ART-12, UI-01
+	var cena: Node = load("res://assets/models/cena_do_crime.glb").instantiate()
+	var total := 0
+	for no in cena.find_children("*", "MeshInstance3D", true, false):
+		var malha: Mesh = no.mesh
+		for i in malha.get_surface_count():
+			total += (malha.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+	verificar(total > 0 and total <= 3000, "%d triângulos" % total)
+	cena.free()
+	var fonte: Font = load("res://assets/fonts/Shrikhand-Regular.ttf")
+	for letra in "áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ":
+		verificar(fonte.has_char(letra.unicode_at(0)), "fonte sem " + letra)
+	verificar(FileAccess.file_exists("res://assets/fonts/OFL.txt"), "sem a licença")
+
+
 func test_sem_modelo_aparece_o_cubo() -> void:
 	var s := _suspeito("ninguem")
 	igual(s.find_children("*", "MeshInstance3D", true, false).size(), 0 + 1, "cubo")
