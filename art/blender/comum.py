@@ -175,9 +175,11 @@ def posicionar(obj, origem, pai):
         obj.location = origem - Vector(pai["origem"])
 
 
-def animar(objetos, nome, quadros):
+def animar(objetos, nome, quadros, repouso=None):
     """quadros: {quadro: {nome_do_objeto: {"rot": graus, "pos": deslocamento, "esc": fatores}}}.
-    Todo objeto recebe chaves em toda animação, para a pose anterior não sobrar."""
+    Todo objeto recebe chaves em toda animação, para a pose anterior não sobrar.
+    `repouso` é a rotação de cada objeto quando a pose não diz outra."""
+    repouso = repouso or {}
     for obj in objetos:
         base = obj.location.copy()
         dados = obj.animation_data_create()
@@ -187,7 +189,7 @@ def animar(objetos, nome, quadros):
         for quadro, poses in sorted(quadros.items()):
             pose = poses.get(obj.name, {})
             obj.location = base + Vector(pose.get("pos", (0, 0, 0)))
-            obj.rotation_euler = [math.radians(g) for g in pose.get("rot", (0, 0, 0))]
+            obj.rotation_euler = [math.radians(g) for g in pose.get("rot", repouso.get(obj.name, (0, 0, 0)))]
             obj.scale = pose.get("esc", (1, 1, 1))
             for caminho in ("location", "rotation_euler", "scale"):
                 obj.keyframe_insert(caminho, frame=quadro)
@@ -197,7 +199,7 @@ def animar(objetos, nome, quadros):
         trilha.strips.new(nome, min(quadros), acao)
         trilha.mute = True
         obj.location = base
-        obj.rotation_euler = (0, 0, 0)
+        obj.rotation_euler = [math.radians(g) for g in repouso.get(obj.name, (0, 0, 0))]
         obj.scale = (1, 1, 1)
 
 

@@ -26,6 +26,9 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-08** Modelos são gerados por script, um por arquivo: `blender -b -P art/blender/<nome>.py`. A saída é `assets/models/<nome>.glb`. Rodar de novo gera a mesma geometria.
 - **ART-09** Cada script também grava uma imagem de prévia em `art/previews/`, para revisão sem abrir o Blender.
 
+- **ART-10** No interrogatório, o suspeito fica sentado numa cadeira, atrás de uma mesa, dentro da sala.
+- **ART-11** Arrastar o mouse sobre o suspeito gira a vista em volta dele. Dois cliques voltam à vista de frente. Trocar de suspeito também.
+
 ## Silhuetas
 
 - **Chantilly:** penteado em espiral, como cobertura de bolo, e leque.

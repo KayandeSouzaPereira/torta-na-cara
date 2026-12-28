@@ -33,7 +33,7 @@ func mostrar(p_id: String) -> void:
 	if ResourceLoader.exists(caminho):
 		var modelo: Node = (load(caminho) as PackedScene).instantiate()
 		add_child(modelo)
-		_vestir(modelo)
+		rosto = vestir(modelo)
 		player = modelo.find_child("AnimationPlayer", true, false)
 		for nome in EM_LACO:
 			if player.has_animation(nome):
@@ -84,13 +84,15 @@ func _process(delta: float) -> void:
 			animar("parado")
 
 
-## Troca os materiais importados pelo shader PS1.
-func _vestir(modelo: Node) -> void:
+## Troca os materiais importados pelo shader PS1. Devolve o material do rosto, se houver.
+static func vestir(modelo: Node) -> ShaderMaterial:
+	var achado: ShaderMaterial = null
 	for no in modelo.find_children("*", "MeshInstance3D", true, false):
 		var malha := no as MeshInstance3D
 		for i in malha.mesh.get_surface_count():
 			var original := malha.mesh.surface_get_material(i) as BaseMaterial3D
 			var material := Ps1.material(original.albedo_texture)
 			if original.resource_name == "rosto":
-				rosto = material
+				achado = material
 			malha.set_surface_override_material(i, material)
+	return achado
