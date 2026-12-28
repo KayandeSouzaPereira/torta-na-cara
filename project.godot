@@ -4,6 +4,11 @@ config_version=5
 
 config/name="Torta na Cara"
 config/features=PackedStringArray("4.8", "GL Compatibility")
+run/main_scene="res://scenes/principal.tscn"
+
+[autoload]
+
+Partida="*res://src/partida.gd"
 
 [display]
 
