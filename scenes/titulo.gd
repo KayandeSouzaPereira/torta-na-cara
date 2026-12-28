@@ -3,7 +3,6 @@ extends Tela
 
 const CENA := "res://assets/models/cena_do_crime.glb"
 const FONTE := preload("res://assets/fonts/Shrikhand-Regular.ttf")
-const CREME := Color(1.0, 0.96, 0.86)
 const VINHO := Color(0.42, 0.06, 0.14)
 const MOSTARDA := Color(0.93, 0.68, 0.18)
 const ALVO := Vector3(-0.35, 0.55, 0.0)
@@ -43,14 +42,13 @@ func montar() -> void:
 	menu.size_flags_horizontal = SIZE_SHRINK_CENTER
 	menu.add_theme_constant_override("separation", 8)
 	coluna.add_child(menu)
-	botao_jogar = _botao(menu, "Jogar", func() -> void: ir.emit("jogar"))
-	botao_configurar = _botao(menu, "Configurar IA", func() -> void: ir.emit("configuracao"))
-	_botao(menu, "Sair", func() -> void: get_tree().quit())
-	modo = rotulo(menu)
+	botao_jogar = botao(menu, "Jogar", func() -> void: ir.emit("jogar"))
+	botao_configurar = botao(menu, "Configurar IA", func() -> void: ir.emit("configuracao"))
+	botao(menu, "Sair", func() -> void: get_tree().quit())
+	var etiqueta := Folha.new(Folha.Tipo.FICHA)
+	menu.add_child(etiqueta)
+	modo = rotulo(etiqueta)
 	modo.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	modo.add_theme_color_override("font_color", CREME)
-	modo.add_theme_color_override("font_outline_color", Color.BLACK)
-	modo.add_theme_constant_override("outline_size", 6)
 	atualizar()
 
 
@@ -79,17 +77,3 @@ func _montar_cena() -> void:
 	_pivo.add_child(visor.camera)
 	visor.camera.rotation.x = INCLINACAO
 	visor.camera.position = Vector3(0, -sin(INCLINACAO), cos(INCLINACAO)) * DISTANCIA
-
-
-func _botao(pai: Control, texto: String, acao: Callable) -> Button:
-	var b := botao(pai, texto, acao)
-	for estado: Array in [["normal", 0.88], ["hover", 1.0], ["pressed", 1.0], ["focus", 0.0]]:
-		var fundo := StyleBoxFlat.new()
-		fundo.bg_color = Color(VINHO, estado[1])
-		fundo.set_border_width_all(2)
-		fundo.border_color = MOSTARDA if estado[0] != "normal" else CREME
-		fundo.set_corner_radius_all(6)
-		fundo.set_content_margin_all(6)
-		b.add_theme_stylebox_override(estado[0], fundo)
-	b.add_theme_color_override("font_color", CREME)
-	return b

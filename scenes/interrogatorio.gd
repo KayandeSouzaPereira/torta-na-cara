@@ -21,6 +21,8 @@ var area_giro: Control
 var _nome: Label
 var _folego: Label
 var _credibilidade: Label
+var _marcas_folego: Marcas
+var _marcas_credibilidade: Marcas
 var _conversas: Dictionary = {}  # id do suspeito -> linhas
 
 
@@ -37,31 +39,48 @@ func montar() -> void:
 	centro.mouse_filter = MOUSE_FILTER_PASS
 	centro.size_flags_horizontal = SIZE_EXPAND_FILL
 	colunas.add_child(centro)
+	var pasta := Folha.new(Folha.Tipo.PASTA)
+	pasta.custom_minimum_size.x = 340
+	colunas.add_child(pasta)
 	var lado := VBoxContainer.new()
-	lado.custom_minimum_size.x = 340
-	_painel(colunas).add_child(lado)
+	lado.add_theme_constant_override("separation", 6)
+	pasta.add_child(lado)
 
+	var ficha := Folha.new(Folha.Tipo.FICHA)
+	centro.add_child(ficha)
 	var cabecalho := VBoxContainer.new()
-	_painel(centro).add_child(cabecalho)
-	_nome = rotulo(cabecalho)
+	ficha.add_child(cabecalho)
+	_nome = Estilo.datilografar(rotulo(cabecalho), 21)
 	var topo := HBoxContainer.new()
-	topo.add_theme_constant_override("separation", 32)
+	topo.add_theme_constant_override("separation", 8)
 	cabecalho.add_child(topo)
 	_folego = Label.new()
 	topo.add_child(_folego)
+	_marcas_folego = Marcas.new()
+	topo.add_child(_marcas_folego)
+	var espaco := Control.new()
+	espaco.size_flags_horizontal = SIZE_EXPAND_FILL
+	topo.add_child(espaco)
 	_credibilidade = Label.new()
 	topo.add_child(_credibilidade)
+	_marcas_credibilidade = Marcas.new()
+	topo.add_child(_marcas_credibilidade)
 	area_giro = Control.new()  # o suspeito aparece aqui
 	area_giro.size_flags_vertical = SIZE_EXPAND_FILL
 	area_giro.mouse_default_cursor_shape = CURSOR_DRAG
 	area_giro.tooltip_text = DICA_DE_GIRO
 	area_giro.gui_input.connect(_ao_arrastar)
 	centro.add_child(area_giro)
+	var bloco := Folha.new(Folha.Tipo.BLOCO)
+	centro.add_child(bloco)
 	var rodape := VBoxContainer.new()
-	_painel(centro).add_child(rodape)
+	bloco.add_child(rodape)
 	conversa = RichTextLabel.new()
 	conversa.custom_minimum_size.y = 115
 	conversa.scroll_following = true
+	conversa.draw.connect(_pautar)
+	conversa.get_v_scroll_bar().value_changed.connect(
+		func(_v: float) -> void: conversa.queue_redraw())
 	rodape.add_child(conversa)
 	situacao = rotulo(rodape)
 	var linha := HBoxContainer.new()
@@ -115,8 +134,11 @@ func atualizar() -> void:
 		_mostrar_suspeito(atual)
 	_nome.text = "" if atual.is_empty() else "%s, %s" % [
 		motor.suspeito(atual)["nome"], motor.suspeito(atual)["papel"]]
+	var regras: Dictionary = motor.dados()["regras"]
 	_folego.text = "Fôlego: %d" % motor.folego(atual)
+	_marcas_folego.definir(motor.folego(atual), int(regras["folego_max"]))
 	_credibilidade.text = "Credibilidade: %d" % motor.credibilidade
+	_marcas_credibilidade.definir(motor.credibilidade, int(regras["credibilidade_max"]))
 	for id: String in botoes_suspeito:
 		botoes_suspeito[id].disabled = ocupado or not investigando or id == atual
 	campo.editable = investigando and not ocupado
@@ -198,11 +220,10 @@ func _ao_mudar_ocupado(ocupado: bool) -> void:
 	atualizar()
 
 
-func _painel(pai: Control) -> PanelContainer:
-	var painel := PanelContainer.new()
-	var fundo := StyleBoxFlat.new()
-	fundo.bg_color = Color(0.06, 0.03, 0.04, 0.82)
-	fundo.set_content_margin_all(8)
-	painel.add_theme_stylebox_override("panel", fundo)
-	pai.add_child(painel)
-	return painel
+## Pautas do bloco, acompanhando a rolagem da conversa.
+func _pautar() -> void:
+	var passo := Estilo.MAO.get_height(Estilo.CORPO) + 3.0
+	var y := passo - fmod(conversa.get_v_scroll_bar().value, passo)
+	while y < conversa.size.y:
+		conversa.draw_line(Vector2(0, y), Vector2(conversa.size.x, y), Estilo.PAUTA, 1.0)
+		y += passo

@@ -53,6 +53,8 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **UI-05** Depoimento anotado aparece com carimbo e som. Refutado aparece riscado, com o segredo ao lado.
 - **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
 
+- **UI-07** A interface imita um dossiê de detetive: fichas, bloco de notas pautado com espiral e pasta. Anotações em letra à mão (Patrick Hand), títulos e carimbos em máquina de escrever (Special Elite).
+
 ## Som
 
 Fala em murmúrio sintetizado, com tom por personagem. Efeitos de carimbo, soluço, garfo caindo, torta e batida na mesa. Tudo original ou com licença registrada em `assets/LICENCAS.md`.

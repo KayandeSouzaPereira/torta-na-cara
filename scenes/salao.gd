@@ -8,20 +8,43 @@ var achado: Label
 
 
 func montar() -> void:
-	var coluna := coluna_com_margem()
-	rotulo(coluna, "Salão")
-	var fatos: Array = partida.motor.dados()["fatos_publicos"]
-	rotulo(coluna, "\n".join(PackedStringArray(fatos)))
+	add_child(Mesa.new())
+	var colunas := HBoxContainer.new()
+	colunas.add_theme_constant_override("separation", 24)
+	coluna_com_margem(28).add_child(colunas)
+	colunas.size_flags_vertical = SIZE_EXPAND_FILL
+
+	var bloco := Folha.new(Folha.Tipo.BLOCO)
+	bloco.size_flags_horizontal = SIZE_EXPAND_FILL
+	colunas.add_child(bloco)
+	var notas := VBoxContainer.new()
+	notas.add_theme_constant_override("separation", 14)
+	bloco.add_child(notas)
+	Estilo.datilografar(rotulo(notas, "Salão"))
+	for fato: String in partida.motor.dados()["fatos_publicos"]:
+		rotulo(notas, "- " + fato)
+	notas.add_child(HSeparator.new())
+	achado = rotulo(notas)
+
+	var pasta := Folha.new(Folha.Tipo.PASTA)
+	pasta.custom_minimum_size.x = 390
+	colunas.add_child(pasta)
+	var fichas := VBoxContainer.new()
+	fichas.add_theme_constant_override("separation", 16)
+	pasta.add_child(fichas)
+	Estilo.datilografar(rotulo(fichas, "Evidências"))
 	var numero := 1
 	for prova: Dictionary in partida.motor.dados()["provas"]:
 		if not prova["inicial"]:
 			continue
 		var id: String = prova["id"]
-		botoes_ponto[id] = botao(coluna, "Examinar o ponto %d" % numero, examinar.bind(id))
+		botoes_ponto[id] = botao(fichas, "Examinar o ponto %d" % numero, examinar.bind(id))
 		numero += 1
-	achado = rotulo(coluna)
-	botao_interrogar = botao(coluna, "Interrogar", func() -> void: ir.emit("interrogatorio"))
-	botao_titulo = botao(coluna, "Voltar ao título (abandona a partida)",
+	var vao := Control.new()
+	vao.size_flags_vertical = SIZE_EXPAND_FILL
+	fichas.add_child(vao)
+	botao_interrogar = botao(fichas, "Interrogar", func() -> void: ir.emit("interrogatorio"))
+	botao_titulo = botao(fichas, "Voltar ao título (abandona a partida)",
 		func() -> void: ir.emit("titulo"))
 	atualizar()
 

@@ -28,16 +28,18 @@ func _ready() -> void:
 		config = Config.new()
 		config.carregar()
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	var margem := MarginContainer.new()
-	margem.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 24)
-	add_child(margem)
+	add_child(Mesa.new())
+	var meio := CenterContainer.new()
+	meio.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(meio)
+	var folha := Folha.new(Folha.Tipo.BLOCO)
+	folha.custom_minimum_size.x = 880
+	meio.add_child(folha)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 8)
-	margem.add_child(coluna)
+	coluna.add_theme_constant_override("separation", 5)
+	folha.add_child(coluna)
 
-	_rotulo(coluna, "Configurar IA")
+	Estilo.datilografar(_rotulo(coluna, "Configurar IA"), 26)
 	_rotulo(coluna, AVISO).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	caixa_sem_ia = CheckBox.new()
 	caixa_sem_ia.text = "Jogar sem IA"
