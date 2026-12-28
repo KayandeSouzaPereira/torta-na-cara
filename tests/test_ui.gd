@@ -98,6 +98,30 @@ func test_cada_suspeito_tem_voz_propria() -> void:  # ART-17
 	voz.free()
 
 
+func test_configuracao_salva_video_e_audio() -> void:  # UI-10
+	var tela: Control = load("res://scenes/configuracao.tscn").instantiate()
+	tela.config = Config.new("user://teste_opcoes.cfg")
+	arvore.root.add_child(tela)
+	igual(tela.abas.get_tab_count(), 3, "abas")
+	tela.caixa_tela_cheia.button_pressed = true
+	tela.caixa_vsync.button_pressed = false
+	tela.barra_volume.value = 0
+	tela.caixa_voz.button_pressed = false
+	tela.salvar()
+	var lida := Config.new("user://teste_opcoes.cfg")
+	lida.carregar()
+	igual([lida.tela_cheia, lida.vsync, lida.volume, lida.voz_ligada], [true, false, 0.0, false], "salvo")
+	verificar(AudioServer.is_bus_mute(0), "volume zero não emudeceu")
+	var voz := Voz.new()
+	arvore.root.add_child(voz)
+	voz.falar("Calado.", {}, "neutro")
+	verificar(voz.fila.is_empty(), "falou com a voz desligada")
+	voz.free()
+	tela.free()
+	Config.new().aplicar()  # devolve o padrão aos outros testes
+	DirAccess.remove_absolute("user://teste_opcoes.cfg")
+
+
 func _rolavel(no: Node) -> bool:
 	while no != null:
 		if no is ScrollContainer:

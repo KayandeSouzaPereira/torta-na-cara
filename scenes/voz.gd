@@ -16,6 +16,8 @@ const HUMOR := {
 	"desconfiado": Vector2(0.95, 0.85), "ofendido": Vector2(1.08, 1.05),
 }
 
+## Desligada em Configuração > Áudio.
+static var ligada: bool = true
 static var _guardadas: Dictionary = {}  # parâmetros -> sílabas prontas
 
 ## O que falta dizer: true é uma sílaba, false uma pausa.
@@ -31,6 +33,8 @@ var _pergunta: bool = false
 
 
 func falar(texto: String, parametros: Dictionary, emocao: String) -> void:
+	if not ligada:
+		return
 	var humor: Vector2 = HUMOR.get(emocao, Vector2.ONE)
 	tom = humor.x
 	passo = 1.0 / (float(parametros.get("ritmo", 8.0)) * humor.y)

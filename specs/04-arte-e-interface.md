@@ -45,7 +45,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 
 ## Telas
 
-1. **Título:** Jogar, Configurar IA, Sair.
+1. **Título:** Jogar, Configuração, Sair.
 2. **Salão:** câmera fixa com 5 pontos clicáveis. Ao coletar todos, surge "Interrogar".
 3. **Interrogatório:** suspeito no centro; embaixo, a fala e o campo de pergunta; no topo, fôlego do suspeito e credibilidade; na lateral, o caderno e os botões de suspeito.
 4. **Caderno:** abas Depoimentos e Provas. Selecionar um de cada habilita "Confrontar".
@@ -59,6 +59,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **UI-05** Depoimento anotado aparece com carimbo e som. Refutado aparece riscado, com o segredo ao lado.
 - **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
 
+- **UI-10** A Configuração tem as abas IA, Vídeo (tela cheia, sincronização vertical, tremor) e Áudio (volume, voz dos suspeitos, ouvir um exemplo). Vale ao salvar.
 - **UI-09** As pistas aparecem como polaroids, no salão e na aba de provas. Ao clicar, a descrição é escrita letra a letra; um clique no texto ou outro na foto completa.
 - **UI-07** A interface imita um dossiê de detetive: fichas, bloco de notas pautado com espiral e pasta. Anotações em letra à mão (Patrick Hand), títulos e carimbos em máquina de escrever (Special Elite).
 
