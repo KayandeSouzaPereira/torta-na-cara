@@ -1,5 +1,5 @@
 shader_type spatial;
-render_mode vertex_lighting, specular_disabled, diffuse_lambert;
+render_mode specular_disabled;
 
 // Textura sem suavização. uv_escala e uv_deslocamento escolhem o quadro do atlas.
 uniform sampler2D albedo : source_color, filter_nearest, hint_default_white;
@@ -19,4 +19,11 @@ void vertex() {
 void fragment() {
 	ALBEDO = texture(albedo, UV * uv_escala + uv_deslocamento).rgb;
 	ROUGHNESS = 1.0;
+}
+
+// Cel shading: a luz cai em três faixas, sem degradê (ART-13).
+void light() {
+	float n = dot(NORMAL, LIGHT);
+	float faixa = n > 0.55 ? 1.0 : (n > 0.05 ? 0.55 : 0.0);
+	DIFFUSE_LIGHT += faixa * ATTENUATION * LIGHT_COLOR / PI;
 }

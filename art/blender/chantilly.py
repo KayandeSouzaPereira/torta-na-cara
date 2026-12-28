@@ -20,9 +20,6 @@ VESTIDO, CORPETE, MAO, CABELO, BARRA, SAPATO, LEQUE, PEROLA = range(8)
 def atlas_corpo():
     def vestido(t, x, y):
         t.ret(x, y, 32, 32, VINHO)
-        for i in range(4, 32, 10):
-            for j in range(4, 32, 10):
-                t.elipse(x + i, y + j, 2, 2, (150, 46, 68))
 
     def corpete(t, x, y):
         vestido(t, x, y)
@@ -33,9 +30,7 @@ def atlas_corpo():
 
     def cabelo(t, x, y):
         t.ret(x, y, 32, 32, CREME)
-        for i in range(-32, 32, 8):
-            t.linha(x + max(i, 0), y + max(-i, 0), x + min(i + 31, 31), y + min(31 - i, 31),
-                    SOMBRA, 2)
+        t.ret(x, y + 26, 32, 6, SOMBRA)  # a volta de baixo de cada gomo
 
     def leque(t, x, y):
         t.ret(x, y, 32, 32, MOSTARDA)

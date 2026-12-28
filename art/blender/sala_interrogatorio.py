@@ -22,24 +22,14 @@ def atlas():
         return x, y
 
     x, y = pintar(PAREDE, MOSTARDA)
-    for i in range(0, 32, 8):
-        t.ret(x + i, y, 3, 32, (170, 122, 34))
-        t.elipse(x + i + 5, y + (i % 16) + 6, 2, 2, (214, 168, 60))
     x, y = pintar(LAMBRIL, VINHO)
     t.ret(x, y, 32, 3, CREME)
-    for i in range(0, 32, 16):
-        t.ret(x + i + 3, y + 8, 10, 20, (88, 22, 36))
     x, y = pintar(PISO, ABACATE)
-    t.ret(x, y, 16, 16, (84, 100, 44))
-    t.ret(x + 16, y + 16, 16, 16, (84, 100, 44))
+    t.ret(x, y, 16, 16, (92, 108, 48))
+    t.ret(x + 16, y + 16, 16, 16, (92, 108, 48))
     x, y = pintar(TAMPO, MADEIRA)
-    for j in (6, 15, 24):
-        t.linha(x, y + j, x + 31, y + j + 2, (92, 54, 30))
     pintar(PE, ESCURO)
     x, y = pintar(ESTOFADO, (150, 64, 30))
-    for i in range(4, 32, 10):
-        for j in range(4, 32, 10):
-            t.elipse(x + i, y + j, 1, 1, ESCURO)
     pintar(METAL, (120, 120, 116))
     pintar(LUZ, (255, 244, 190))
     x, y = pintar(PORTA, MADEIRA)

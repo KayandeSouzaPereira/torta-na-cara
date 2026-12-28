@@ -28,12 +28,8 @@ def atlas():
         return x, y
 
     x, y = pintar(PAREDE, MOSTARDA)
-    for i in range(0, 32, 8):
-        t.ret(x + i, y, 3, 32, (170, 122, 34))
     x, y = pintar(CORTINA, VINHO)
-    for i in range(0, 32, 8):
-        t.ret(x + i, y, 3, 32, (78, 18, 32))
-        t.ret(x + i + 4, y, 1, 32, (146, 48, 66))
+    t.ret(x, y, 10, 32, (84, 20, 36))  # uma dobra por gomo
     x, y = pintar(PISO, (232, 222, 200))
     t.ret(x, y, 16, 16, (60, 40, 40))
     t.ret(x + 16, y + 16, 16, 16, (60, 40, 40))
@@ -43,12 +39,9 @@ def atlas():
     x, y = pintar(MASSA, (214, 154, 78))
     t.ret(x, y + 24, 32, 8, (176, 112, 50))
     x, y = pintar(CHANTILLY, CREME)
-    for i, j in ((6, 8), (20, 5), (13, 20), (26, 24)):
-        t.elipse(x + i, y + j, 4, 3, (222, 214, 200))
     pintar(CEREJA, VERMELHO)
     x, y = pintar(FORMA, (170, 174, 184))
-    for i in range(2, 32, 6):
-        t.ret(x + i, y, 2, 32, (214, 218, 226))
+    t.ret(x + 4, y, 6, 32, (214, 218, 226))
     pintar(TERNO, (44, 40, 62))
     x, y = pintar(PEITO, CREME)
     t.ret(x + 2, y + 2, 28, 7, VERMELHO)  # gravata borboleta
@@ -56,8 +49,6 @@ def atlas():
         t.elipse(x + 16, y + j, 2, 2, ESCURO)
     pintar(PELE_C, PELE)
     x, y = pintar(CABELO, (96, 58, 38))
-    for i in range(0, 32, 5):
-        t.linha(x + i, y, x + i + 4, y + 31, (66, 38, 26))
     x, y = pintar(SAPATO, (26, 20, 24))
     t.elipse(x + 8, y + 8, 4, 2, (130, 130, 140))
     pintar(OURO, (232, 190, 72))

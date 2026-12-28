@@ -25,8 +25,6 @@ def atlas_corpo():
 
     def camisa(t, x, y):
         t.ret(x, y, 32, 32, AMARELO)
-        for i in range(2, 32, 8):
-            t.ret(x + i, y, 3, 32, (190, 150, 46))
         for j in (8, 18, 28):
             t.elipse(x + 16, y + j, 2, 2, VERMELHO)
 
