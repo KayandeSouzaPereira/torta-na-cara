@@ -112,6 +112,28 @@ func test_objetos_de_pensar_so_aparecem_pensando() -> void:  # ART-14
 	verificar(total >= 3, "tigela, fuê e balão")
 
 
+func test_bracos_tem_cotovelo() -> void:  # ART-07
+	for id in _com_modelo():
+		var modelo: Node = (load(Suspeito3D.PASTA % id) as PackedScene).instantiate()
+		for lado in ["D", "E"]:
+			var antebraco := modelo.find_child("Antebraco" + lado, true, false)
+			verificar(antebraco != null and antebraco.get_parent().name == "Braco" + lado,
+				"%s: sem cotovelo %s" % [id, lado])
+		# O calmo de cada um mexe o braço, não só respira.
+		var player: AnimationPlayer = modelo.find_child("AnimationPlayer", true, false)
+		var animacao := player.get_animation("parado")
+		var mudou := 0.0
+		for i in animacao.get_track_count():
+			if str(animacao.track_get_path(i)).get_file().contains("raco") \
+					and animacao.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+				var inicio := animacao.rotation_track_interpolate(i, 0.0)
+				for passo in 40:
+					mudou = maxf(mudou, inicio.angle_to(
+						animacao.rotation_track_interpolate(i, passo * 0.1)))
+		verificar(mudou > 0.3, id + ": calmo parado demais")
+		modelo.free()
+
+
 func test_pose_mantida_nao_se_perde() -> void:  # ART-14
 	# O exportador já descartou braços parados na mesma pose a animação inteira.
 	# Lê as trilhas sem pôr o modelo na cena: não precisa desenhar.

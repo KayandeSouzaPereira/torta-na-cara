@@ -11,6 +11,7 @@ MOSTARDA, VINHO, ABACATE = (190, 140, 40), (108, 30, 46), (104, 122, 56)
 CREME, MADEIRA, ESCURO = (240, 232, 214), (112, 68, 40), (44, 30, 28)
 
 PAREDE, LAMBRIL, PISO, TAMPO, PE, ESTOFADO, METAL, LUZ, PORTA, QUADRO = range(10)
+LUAR, CORTICA, PAPEL, CASACO, FITA, CAFE = range(10, 16)
 
 
 def atlas():
@@ -41,7 +42,84 @@ def atlas():
     t.elipse(x + 16, y + 20, 10, 6, MADEIRA)  # uma torta emoldurada
     t.elipse(x + 16, y + 14, 8, 5, (255, 253, 246))
     t.elipse(x + 16, y + 8, 2, 2, VINHO)
+    pintar(LUAR, (112, 140, 190))
+    x, y = pintar(CORTICA, (150, 108, 64))
+    for i in range(3, 32, 7):
+        t.elipse(x + i, y + (i * 5) % 29, 1, 1, (116, 80, 46))
+    x, y = pintar(PAPEL, CREME)
+    for j in range(7, 28, 6):
+        t.ret(x + 5, y + j, 22, 2, (120, 112, 104))
+    pintar(CASACO, (134, 112, 78))
+    x, y = pintar(FITA, (156, 28, 36))
+    pintar(CAFE, (60, 34, 22))
     return t.imagem("sala")
+
+
+def na_parede(m, x, z0, z1, largura, celula, y=3.98):
+    """Retângulo chapado colado à parede do fundo."""
+    a, b = x - largura / 2, x + largura / 2
+    m.face([(a, y, z0), (b, y, z0), (b, y, z1), (a, y, z1)], celula)
+
+
+def escritorio(m, brilho):
+    """Delegacia à noite: janela com persiana, mural, arquivo, cabide e a mesa do inspetor."""
+    # janela: o luar entra pelas frestas
+    m.caixa((-1.9, 3.95, 3.05), (1.90, 0.08, 1.90), PE)
+    for i in range(7):
+        z = 2.24 + 0.245 * i
+        na_parede(brilho, -1.9, z, z + 0.12, 1.66, LUAR, 3.89)
+    m.caixa((-1.22, 3.86, 2.75), (0.03, 0.03, 1.10), METAL)  # cordão
+    for z in (0.35, 1.55):  # aquecedor embaixo dela
+        m.caixa((-1.9, 3.86, z), (1.50, 0.16, 0.10), METAL)
+    for i in range(4):
+        m.caixa((-2.41 + 0.34 * i, 3.86, 0.95), (0.20, 0.14, 1.20), METAL)
+
+    # riscas de luz da persiana atravessando a parede do outro lado
+    for i in range(5):
+        z = 1.75 + 0.42 * i
+        brilho.face([(3.3, 3.99, z), (4.9, 3.99, z + 0.55), (4.9, 3.99, z + 0.66),
+                     (3.3, 3.99, z + 0.11)], LUAR)
+
+    # mural do caso, com fotos, papéis e barbante vermelho
+    m.caixa((1.25, 3.95, 2.75), (1.50, 0.08, 1.20), CORTICA)
+    for x, z, l, a in ((0.8, 3.02, 0.34, 0.40), (1.62, 3.10, 0.42, 0.30),
+                       (1.05, 2.45, 0.46, 0.34), (1.72, 2.52, 0.28, 0.38)):
+        na_parede(m, x, z - a / 2, z + a / 2, l, PAPEL, 3.89)
+    for (x0, z0), (x1, z1) in (((0.8, 3.2), (1.62, 3.23)), ((1.62, 3.23), (1.05, 2.6)),
+                               ((1.05, 2.6), (1.72, 2.7))):
+        m.face([(x0, 3.88, z0), (x1, 3.88, z1), (x1, 3.88, z1 + 0.035), (x0, 3.88, z0 + 0.035)], FITA)
+
+    # relógio de parede
+    m.caixa((0.15, 3.94, 3.70), (0.66, 0.08, 0.66), PE)
+    na_parede(m, 0.15, 3.43, 3.97, 0.54, PAPEL, 3.89)
+    m.caixa((0.15, 3.87, 3.80), (0.04, 0.02, 0.22), PE)
+    m.caixa((0.07, 3.87, 3.70), (0.18, 0.02, 0.04), PE)
+
+    # arquivo de aço com caixas em cima
+    m.caixa((2.55, 3.55, 0.85), (0.90, 0.80, 1.70), METAL)
+    for z in (0.45, 0.95, 1.45):
+        m.caixa((2.55, 3.12, z), (0.74, 0.04, 0.40), METAL)
+        m.caixa((2.55, 3.08, z + 0.08), (0.24, 0.04, 0.06), PE)
+    m.caixa((2.45, 3.55, 1.86), (0.66, 0.50, 0.32), CORTICA)
+
+    # cabide com o sobretudo e o chapéu do inspetor
+    m.caixa((-4.95, 3.3, 1.55), (0.12, 0.12, 3.10), PE)
+    m.caixa((-4.95, 3.3, 0.06), (0.80, 0.60, 0.12), PE)
+    m.caixa((-4.85, 3.1, 1.85), (0.80, 0.34, 1.60), CASACO, topo_escala=0.6)
+    m.tubo(3.05, 3.11, 0.44, 0.44, 8, CASACO, tampa=True, fundo=True, centro=(-4.95, 3.3))
+    m.tubo(3.11, 3.40, 0.27, 0.20, 8, CASACO, tampa=True, centro=(-4.95, 3.3))
+
+    # sobre a mesa: gravador, café, pasta do caso e cinzeiro
+    m.caixa((-1.12, -1.45, 1.33), (0.66, 0.44, 0.26), PE)
+    for x in (-1.28, -0.96):
+        m.tubo(1.46, 1.49, 0.13, 0.13, 8, METAL, tampa=True, centro=(x, -1.45))
+    m.caixa((-0.92, -1.69, 1.36), (0.08, 0.05, 0.08), FITA)
+    m.tubo(1.20, 1.46, 0.10, 0.12, 8, PAPEL, centro=(1.20, -1.40))
+    m.tubo(1.42, 1.43, 0.11, 0.11, 8, CAFE, tampa=True, centro=(1.20, -1.40))
+    m.caixa((0.55, -1.75, 1.22), (0.62, 0.46, 0.04), CASACO)
+    m.caixa((0.52, -1.74, 1.25), (0.48, 0.38, 0.02), PAPEL)
+    m.tubo(1.20, 1.28, 0.17, 0.20, 8, METAL, tampa=True, centro=(-0.35, -1.85))
+    m.caixa((-0.28, -1.85, 1.30), (0.20, 0.05, 0.04), PAPEL)
 
 
 def paredes(m, meia, fundo, frente):
@@ -92,8 +170,12 @@ def modelo():
     # luminária sobre a mesa
     m.caixa((0, -0.4, 5.25), (0.04, 0.04, 0.60), PE)
     m.tubo(4.65, 4.95, 0.55, 0.18, 8, METAL, tampa=True)
-    m.tubo(4.62, 4.65, 0.30, 0.30, 8, LUZ, fundo=True)
+    # O que brilha sozinho leva o material "brilho".
+    brilho = c.Malha(c.material("brilho", mat.node_tree.nodes.active.image))
+    brilho.tubo(4.62, 4.65, 0.30, 0.30, 8, LUZ, fundo=True)
+    escritorio(m, brilho)
     m.objeto("Sala")
+    brilho.objeto("Brilho")
 
 
 def main():

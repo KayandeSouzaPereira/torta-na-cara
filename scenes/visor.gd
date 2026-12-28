@@ -11,6 +11,9 @@ const FUNDO := Color(0.24, 0.07, 0.11)  # vinho
 var tela3d: SubViewport
 var camera: Camera3D
 
+var _ambiente: Environment
+var _luz: DirectionalLight3D
+
 
 func _init() -> void:
 	stretch = true
@@ -46,8 +49,38 @@ func _init() -> void:
 	var mundo := WorldEnvironment.new()
 	mundo.environment = ambiente
 	tela3d.add_child(mundo)
+	_ambiente = ambiente
 
 	var luz := DirectionalLight3D.new()
 	luz.rotation = Vector3(-0.6, 0.5, 0.0)
 	luz.light_energy = 0.75
 	tela3d.add_child(luz)
+	_luz = luz
+
+
+## Penumbra azulada, um foco quente no suspeito e o luar de lado (ART-15).
+func noir() -> void:
+	_ambiente.background_color = Color(0.03, 0.02, 0.05)
+	_ambiente.ambient_light_color = Color(0.24, 0.24, 0.4)
+	_luz.light_color = Color(0.45, 0.55, 0.85)
+	_luz.light_energy = 0.12
+
+	var foco := SpotLight3D.new()
+	foco.light_color = Color(1.0, 0.86, 0.62)
+	foco.light_energy = 3.0
+	foco.spot_range = 14.0
+	foco.spot_angle = 27.0
+	foco.spot_angle_attenuation = 0.35
+	foco.spot_attenuation = 0.5
+	foco.shadow_enabled = true
+	foco.shadow_bias = 0.15
+	foco.shadow_normal_bias = 3.0
+	tela3d.add_child(foco)
+	foco.look_at_from_position(Vector3(-1.7, 5.3, 4.2), Vector3(0.0, 1.9, 0.0))
+
+	var luar := OmniLight3D.new()
+	luar.position = Vector3(-2.6, 3.4, -2.4)
+	luar.light_color = Color(0.4, 0.58, 1.0)
+	luar.light_energy = 1.6
+	luar.omni_range = 5.5
+	tela3d.add_child(luar)

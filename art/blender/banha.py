@@ -112,17 +112,21 @@ def modelo():
     p.rosto_plano(rosto_mat, cabeca, 0.34, -0.34, 1.67, 2.23)
 
     bracos = []
-    for nome, lado, mao in (("BracoD", -1, LUVA), ("BracoE", 1, MAO)):
+    for lado, mao in ((-1, LUVA), (1, MAO)):
         x = lado * 0.89
-        m = c.Malha(corpo_mat)
-        m.caixa((x, 0, 1.17), (0.30, 0.34, 0.78), JALECO)
-        if mao == LUVA:
-            luva_de_forno(m, x - 0.10, -0.16)
-        else:
-            m.caixa((x, 0, 0.66), (0.26, 0.28, 0.26), MAO)
-            for i in range(3):  # dedos gorduchos
-                m.caixa((x - 0.08 + 0.08 * i, -0.06, 0.50), (0.07, 0.12, 0.10), MAO)
-        bracos.append(m.objeto(nome, origem=(x, 0, 1.52), pai=tronco))
+
+        def superior(m):
+            m.caixa((x, 0, 1.34), (0.30, 0.34, 0.44), JALECO)
+
+        def inferior(m):
+            m.caixa((x, 0, 0.97), (0.27, 0.31, 0.40), JALECO)
+            if mao == LUVA:
+                luva_de_forno(m, x - 0.10, -0.16)
+            else:
+                m.caixa((x, 0, 0.66), (0.26, 0.28, 0.26), MAO)
+                for i in range(3):  # dedos gorduchos
+                    m.caixa((x - 0.08 + 0.08 * i, -0.06, 0.50), (0.07, 0.12, 0.10), MAO)
+        bracos += p.membro(corpo_mat, lado, x, 1.52, 1.14, tronco, superior, inferior)
 
     # Tigela e fuê: só aparecem enquanto ele pensa.
     m = c.Malha(corpo_mat)
@@ -145,26 +149,39 @@ def batendo():
     quadros = {}
     for i in range(9):
         a = 2 * math.pi * i / 4  # duas voltas
-        dx, dy = 0.12 * math.cos(a), 0.09 * math.sin(a)
+        dx, dy = math.cos(a), math.sin(a)
         quadros[i * 3] = {
-            "Pensar_Fue": {"pos": (dx, dy, 0), "rot": (0, 12 * math.cos(a), 0)},
-            "BracoD": {"rot": (-50, 0, 30)},
-            "BracoE": {"rot": (-92 + 45 * dy, 0, -34 + 40 * dx)},
-            "Cabeca": {"rot": (14, 0, 6 * math.cos(a))}}
+            "Pensar_Fue": {"pos": (0.12 * dx, 0.09 * dy, 0), "rot": (0, 12 * dx, 0)},
+            **p.braco("D", (-10, 0, 0), (-72, 0, 38)),
+            **p.braco("E", (-38 + 6 * dy, 0, -8), (-62 + 6 * dy, 0, -38 + 9 * dx)),
+            "Cabeca": {"rot": (14, 0, 6 * dx)}}
     return quadros
+
+
+def orgulhoso():
+    """Calmo: peito estufado, queixo alto, alisa o bigode e olha os outros de cima."""
+    def pose(esquerdo=None, cabeca=(-7, 0, 0), tronco=(-5, 0, 0), sobe=0.0):
+        return {**p.braco("D", (-14, 14, 0), (-62, 0, 12)),
+                **(esquerdo or p.braco("E", (-4, -16, 0), (-58, 0, -40))),
+                "Cabeca": {"rot": cabeca},
+                "Tronco": {"rot": tronco, "esc": (1 + sobe / 2, 1, 1 + sobe)}}
+
+    def bigode(z):
+        return p.braco("E", (-110, -50, -10), (-43, 0, z))
+    return {0: pose(), 20: pose(sobe=0.03), 36: pose(bigode(-10), (-4, -6, -6)),
+            46: pose(bigode(-32), (-6, -6, -8)), 56: pose(bigode(-10), (-4, -6, -6)),
+            74: pose(), 90: pose(cabeca=(-14, 6, 22), tronco=(-8, 0, 6), sobe=0.04),
+            106: pose(cabeca=(-12, 6, 20), tronco=(-7, 0, 5)), 120: pose()}
 
 
 def main():
     c.limpar_cena()
     # Tique: levanta a luva e confere o estrago.
-    olhar = {"BracoD": {"rot": (-105, -25, 0)}, "Cabeca": {"rot": (14, 0, -20)}}
-    virar = {"BracoD": {"rot": (-105, 30, 0)}, "Cabeca": {"rot": (14, 0, -20)}}
-    # Em repouso a mão da luva fica erguida, para a mesa não a esconder.
-    erguida = {"BracoD": {"rot": (-62, 16, 0)}}
+    def olhar(z):
+        return {**p.braco("D", (-48, 10, 0), (-95, 0, z)), "Cabeca": {"rot": (14, 0, -20)}}
     p.concluir("banha", modelo(), "Banha", {
         "pensando": batendo(),
-        "parado": {0: erguida, 24: {"BracoD": {"rot": (-65, 18, 0)}}, 48: erguida},
-        "tique": {0: erguida, 10: olhar, 18: virar, 26: olhar, 34: virar, 40: erguida}})
-
+        "parado": orgulhoso(),
+        "tique": {0: {}, 10: olhar(35), 18: olhar(-5), 26: olhar(35), 34: olhar(-5), 40: {}}})
 
 main()
