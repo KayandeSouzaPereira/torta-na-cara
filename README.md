@@ -1,6 +1,6 @@
 # Torta na Cara
 
-Jogo de detetive pastelão com interrogatório por IA. Etapa 1 (texto, com um cubo no lugar do suspeito) pronta para o Portão 1.
+Jogo de detetive pastelão com interrogatório por IA. Etapa 1 pronta; render PS1 (T06) e Chef Banha (T07) esperando o Portão 2. Os outros suspeitos ainda são um cubo.
 
 ## Jogar
 
@@ -31,3 +31,11 @@ godot --headless --path . -s tools/testar_ia_real.gd -- http://localhost:11434/v
 ```
 
 Regras de trabalho em `AGENTS.md`, specs em `specs/`.
+
+## Modelos
+
+```
+blender -b --python-exit-code 1 -P art/blender/banha.py
+```
+
+Gera `assets/models/banha.glb` e as prévias em `art/previews/`. O render PS1 pode ser visto sozinho em `scenes/teste_ps1.tscn`.
