@@ -70,6 +70,7 @@ func _montar_cena() -> void:
 	var cena: Node = (load(CENA) as PackedScene).instantiate()
 	Suspeito3D.vestir(cena)
 	visor.tela3d.add_child(cena)
+	visor.tela3d.add_child(Particulas.confete())
 	_pivo = Node3D.new()
 	_pivo.position = ALVO
 	visor.tela3d.add_child(_pivo)

@@ -37,6 +37,8 @@ var player: AnimationPlayer
 ## Cansaço do interrogatório, de 0 a 1. A tela informa.
 var desgaste: float = 0.0
 
+var suor: CPUParticles3D
+
 var _tronco: Node3D
 var _objetos_de_pensar: Array[Node] = []
 var _fase: float = 0.0
@@ -55,6 +57,7 @@ func mostrar(p_id: String) -> void:
 	player = null
 	desgaste = 0.0
 	_tronco = null
+	suor = null
 	_objetos_de_pensar = []
 	_cubo = null
 	_fala_restante = 0.0
@@ -72,6 +75,8 @@ func mostrar(p_id: String) -> void:
 			if player.has_animation(nome):
 				player.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
 		_tronco = modelo.find_child("Tronco", true, false)
+		suor = Particulas.suor()
+		add_child(suor)
 		_objetos_de_pensar = modelo.find_children("Pensar_*", "Node3D", true, false)
 		# Depois de a animação escrever a pose, a respiração entra por cima.
 		player.mixer_applied.connect(_respirar)
@@ -134,6 +139,8 @@ func reagir(p_emocao: String, gesto: String) -> void:
 
 func _process(delta: float) -> void:
 	_fase = fmod(_fase + delta * lerpf(RITMO.x, RITMO.y, tensao()), 1.0)
+	if suor != null:
+		suor.emitting = tensao() >= 0.7
 	if _cubo != null:
 		_cubo.rotate_y(delta * (4.0 if animacao == "pensando" else 0.6))
 	if animacao == "parado" and player != null:

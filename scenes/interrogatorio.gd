@@ -20,6 +20,8 @@ var caderno: Caderno
 var conversa: RichTextLabel
 var situacao: Label
 var voz: Voz
+var lupa: Lupa
+var respingo: CPUParticles3D
 var suspeito3d: Suspeito3D
 var orbita: Orbita
 var area_giro: Control
@@ -110,6 +112,9 @@ func montar() -> void:
 	caderno.partida = partida
 	caderno.size_flags_vertical = SIZE_EXPAND_FILL
 	lado.add_child(caderno)
+	lupa = Lupa.new()
+	add_child(lupa)
+	caderno.examinar.connect(func(id: String) -> void: lupa.abrir(partida.motor.prova(id)))
 	botao_salao = botao(lado, "Voltar ao salão", func() -> void: ir.emit("salao"))
 	botao_acusar = botao(lado, "Acusar", func() -> void: ir.emit("acusacao"))
 
@@ -202,6 +207,7 @@ func _ao_receber(lista: Array[Evento]) -> void:
 			Evento.Tipo.ANOTADO:
 				_anotar_linha("[Anotado no caderno]")
 			Evento.Tipo.REFUTADO:
+				respingo.restart()
 				_anotar_linha("[Mentira derrubada!]")
 			Evento.Tipo.PROVA_LIBERADA:
 				_anotar_linha("[Nova prova: %s]" % e.texto)
@@ -219,12 +225,16 @@ func _montar_3d() -> void:
 	# Fora do interrogatório ninguém fala.
 	visibility_changed.connect(func() -> void:
 		if not visible:
-			voz.calar())
+			voz.calar()
+			lupa.hide())
 	var sala: Node = (load(SALA) as PackedScene).instantiate()
 	Suspeito3D.vestir(sala)
 	visor.tela3d.add_child(sala)
 	suspeito3d = Suspeito3D.new()
 	visor.tela3d.add_child(suspeito3d)
+	respingo = Particulas.respingo()
+	for particulas in [Particulas.poeira(), Particulas.fumaca(), respingo]:
+		visor.tela3d.add_child(particulas)
 	orbita = Orbita.new(visor.camera)
 	visor.tela3d.add_child(orbita)
 

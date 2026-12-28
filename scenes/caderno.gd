@@ -1,12 +1,15 @@
 extends VBoxContainer
 ## Abas de depoimentos e provas. Um de cada habilita "Confrontar".
 
+signal examinar(id: String)
+
 var botoes_depoimento: Dictionary = {}  # id -> Button
 var botoes_prova: Dictionary = {}
 var botao_confrontar: Button
 var abas: TabContainer
 ## Ficha com a descrição da pista escolhida.
 var descricao: Label
+var botao_de_perto: Button
 var partida: Tela.PartidaJogo
 
 var _depoimento: String = ""
@@ -28,8 +31,12 @@ func _ready() -> void:
 	_ficha = PanelContainer.new()
 	_ficha.add_theme_stylebox_override("panel", Estilo.cartao(Estilo.PAPEL_CLARO, Estilo.VERMELHO, 2))
 	pagina.add_child(_ficha)
-	descricao = Tela.rotulo(_ficha)
+	var conteudo := VBoxContainer.new()
+	_ficha.add_child(conteudo)
+	descricao = Tela.rotulo(conteudo)
 	descricao.add_theme_font_size_override("font_size", 20)
+	botao_de_perto = Tela.botao(conteudo, "Examinar de perto",
+		func() -> void: examinar.emit(_prova))
 	var rolagem := ScrollContainer.new()
 	rolagem.size_flags_vertical = SIZE_EXPAND_FILL
 	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED

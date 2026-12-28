@@ -6,7 +6,7 @@ var botao_interrogar: Button
 var botao_titulo: Button
 var achado: Label
 var polaroid: PanelContainer
-var foto: TextureRect
+var foto: Visualizador
 
 
 func montar() -> void:
@@ -34,10 +34,7 @@ func montar() -> void:
 	polaroid.size_flags_vertical = SIZE_SHRINK_BEGIN
 	polaroid.visible = false
 	mesa_de_fotos.add_child(polaroid)
-	foto = TextureRect.new()
-	foto.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	foto.custom_minimum_size = Vector2(160, 160)
+	foto = Visualizador.new(192, 2)
 	polaroid.add_child(foto)
 	achado = rotulo(mesa_de_fotos)
 	achado.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -69,8 +66,8 @@ func examinar(id: String) -> void:
 	partida.coletar_prova(id)
 	var prova := partida.motor.prova(id)
 	botoes_ponto[id].text = "✔ " + prova["nome"]
-	foto.texture = Polaroid.foto(id)
-	polaroid.visible = foto.texture != null
+	foto.mostrar(id)
+	polaroid.visible = Visualizador.existe(id)
 	Polaroid.revelar(achado, "%s: %s" % [prova["nome"], prova["descricao"]])
 	atualizar()
 
