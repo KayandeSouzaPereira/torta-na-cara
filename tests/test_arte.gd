@@ -114,20 +114,24 @@ func test_objetos_de_pensar_so_aparecem_pensando() -> void:  # ART-14
 
 func test_pose_mantida_nao_se_perde() -> void:  # ART-14
 	# O exportador já descartou braços parados na mesma pose a animação inteira.
+	# Lê as trilhas sem pôr o modelo na cena: não precisa desenhar.
 	for id in _com_modelo():
-		var s := _suspeito(id)
-		var bracos := s.find_children("Braco*", "Node3D", true, false)
+		var modelo: Node = (load(Suspeito3D.PASTA % id) as PackedScene).instantiate()
+		var player: AnimationPlayer = modelo.find_child("AnimationPlayer", true, false)
 		var poses := {}
 		for nome: String in ["parado", "pensando"]:
-			s.animar(nome)
-			s.player.play(nome, 0.0)
-			s.player.seek(0.9, true)
-			poses[nome] = bracos.map(func(b: Node3D) -> Quaternion: return b.quaternion)
+			var animacao := player.get_animation(nome)
+			for i in animacao.get_track_count():
+				var caminho := str(animacao.track_get_path(i))
+				if caminho.get_file().begins_with("Braco") \
+						and animacao.track_get_type(i) == Animation.TYPE_ROTATION_3D:
+					poses[nome + caminho.get_file()] = animacao.rotation_track_interpolate(i, 0.9)
 		var mudou := 0.0
-		for i in bracos.size():
-			mudou = maxf(mudou, (poses["parado"][i] as Quaternion).angle_to(poses["pensando"][i]))
+		for braco: String in ["BracoD", "BracoE"]:
+			mudou = maxf(mudou, (poses["parado" + braco] as Quaternion).angle_to(
+				poses["pensando" + braco]))
 		verificar(mudou > 0.5, "%s: braços não se mexem ao pensar" % id)
-		s.free()
+		modelo.free()
 
 
 func test_os_tres_suspeitos_tem_modelo() -> void:
