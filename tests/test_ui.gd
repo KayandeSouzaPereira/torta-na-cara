@@ -47,7 +47,7 @@ func test_toda_prova_tem_foto_e_o_texto_se_revela() -> void:  # ART-16, UI-09
 	arvore.root.add_child(salao)
 	var id: String = salao.botoes_ponto.keys()[0]
 	salao.examinar(id)
-	verificar(salao.polaroid.visible and salao.foto.texture == Polaroid.foto(id), "polaroid")
+	verificar(salao.polaroid.visible and salao.foto.id == id, "polaroid")
 	verificar(salao.achado.text.contains(partida.motor.prova(id)["descricao"]), "descrição")
 	verificar(salao.achado.visible_ratio < 1.0, "apareceu de uma vez")
 	var clique := InputEventMouseButton.new()
@@ -120,6 +120,50 @@ func test_configuracao_salva_video_e_audio() -> void:  # UI-10
 	tela.free()
 	Config.new().aplicar()  # devolve o padrão aos outros testes
 	DirAccess.remove_absolute("user://teste_opcoes.cfg")
+
+
+func test_pista_gira_e_abre_de_perto() -> void:  # UI-11
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_lupa.cfg")
+	arvore.root.add_child(partida)
+	var vista := Visualizador.new()
+	arvore.root.add_child(vista)
+	for p: Dictionary in partida.motor.dados()["provas"]:
+		partida.coletar_prova(p["id"])
+		vista.mostrar(p["id"])
+		igual(vista.pivo.get_child_count(), 1, "sem modelo: " + p["id"])
+	var antes := vista.pivo.rotation.y
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(vista.pivo.rotation.y != antes, "não gira")
+	antes = vista.pivo.rotation.y
+	vista.girar(Vector2(20, 0))
+	verificar(absf(wrapf(vista.pivo.rotation.y - antes - 0.24, -PI, PI)) < 0.001, "arraste")
+	vista.free()
+	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
+	sala.partida = partida
+	arvore.root.add_child(sala)
+	var id: String = sala.caderno.botoes_prova.keys()[0]
+	sala.caderno.botoes_prova[id].button_pressed = true
+	sala.caderno.botao_de_perto.pressed.emit()
+	verificar(sala.lupa.visible and sala.lupa.vista.id == id, "não abriu")
+	sala.visible = false
+	verificar(not sala.lupa.visible, "ficou aberta")
+	sala.free()
+	partida.free()
+
+
+func test_suor_so_com_tensao_alta() -> void:  # ART-18
+	var s := Suspeito3D.new()
+	arvore.root.add_child(s)
+	s.mostrar("banha")
+	await arvore.process_frame
+	verificar(not s.suor.emitting, "suando calmo")
+	s.definir_emocao("chocado")
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(s.suor.emitting, "sem suor")
+	s.free()
 
 
 func _rolavel(no: Node) -> bool:

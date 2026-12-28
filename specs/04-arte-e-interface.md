@@ -14,6 +14,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-15** O interrogatório é *noir*: sala na penumbra, um foco quente com sombra sobre o suspeito e o luar frio da persiana. Na sala há janela, mural do caso, relógio, arquivo, cabide e, na mesa, gravador, café, pasta e cinzeiro.
 - **ART-16** Cada prova tem uma foto, `assets/provas/<id>.png`, gerada por `art/blender/provas.py`.
 - **ART-17** Enquanto o suspeito fala, soa um blá-blá de sílabas sintetizadas pelo jogo, uma por grupo de vogais, até 28. O timbre vem do campo `voz` do suspeito no caso; a emoção muda tom e pressa, pergunta sobe no fim e o palhaço soluça.
+- **ART-18** Partículas: poeira no foco e fumaça do café na sala, gotas de suor com tensão alta, respingo de chantilly quando uma mentira cai e confete no título.
 - **ART-14** A respiração acelera e aprofunda com a tensão (emoção, fôlego gasto e mentiras derrubadas). Cada suspeito pensa do seu jeito: leque no rosto, balão e creme batido no fuê.
 - **UI-08** A ficha do topo mostra a emoção e a tensão do suspeito.
 - **ART-13** *Cel shading*: a luz cai em faixas e um traço escuro contorna os volumes. Texturas de cores chapadas, com detalhe só onde identifica o objeto.
@@ -60,6 +61,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
 
 - **UI-10** A Configuração tem as abas IA, Vídeo (tela cheia, sincronização vertical, tremor) e Áudio (volume, voz dos suspeitos, ouvir um exemplo). Vale ao salvar.
+- **UI-11** Na polaroid do salão a pista é um modelo 3D que gira sozinho e acompanha o arraste do mouse. No interrogatório, "Examinar de perto" abre a mesma vista, grande, com a descrição.
 - **UI-09** As pistas aparecem como polaroids, no salão e na aba de provas. Ao clicar, a descrição é escrita letra a letra; um clique no texto ou outro na foto completa.
 - **UI-07** A interface imita um dossiê de detetive: fichas, bloco de notas pautado com espiral e pasta. Anotações em letra à mão (Patrick Hand), títulos e carimbos em máquina de escrever (Special Elite).
 

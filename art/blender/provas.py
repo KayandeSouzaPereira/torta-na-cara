@@ -119,6 +119,7 @@ def fotografar(nome, desenhar):
     m = c.Malha(c.material("provas", atlas()))
     desenhar(m)
     m.objeto("Prova")
+    c.exportar("prova_" + nome)  # o mesmo objeto gira no jogo (UI-11)
     # Enquadra pelo que foi desenhado.
     minimo = Vector([min(v[i] for v in m.verts) for i in range(3)])
     maximo = Vector([max(v[i] for v in m.verts) for i in range(3)])
