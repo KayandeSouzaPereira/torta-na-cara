@@ -49,8 +49,12 @@ static func url_permitida(url: String) -> bool:
 		"^(https?)://([A-Za-z0-9.\\-]+)(:[0-9]{1,5})?(/[^\\s?#]*)?$").search(url)
 	if partes == null:
 		return false
-	return partes.get_string(1) == "https" \
-		or partes.get_string(2).to_lower() in ["localhost", "127.0.0.1"]
+	return partes.get_string(1) == "https" or url_local(url)
+
+
+static func url_local(url: String) -> bool:
+	return RegEx.create_from_string(
+		"^https?://(?i:localhost|127\\.0\\.0\\.1)(:[0-9]{1,5})?(/[^\\s?#]*)?$").search(url) != null
 
 
 ## Provedor de acordo com a configuração. `no` hospeda as requisições.

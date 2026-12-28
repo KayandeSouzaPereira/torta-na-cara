@@ -86,6 +86,39 @@ func test_codigo_do_jogo_nao_escreve_em_log() -> void:  # IA-05
 				verificar(escrita.search(fonte) == null, "escreve em log: " + arquivo)
 
 
+func test_aquece_o_modelo_local_e_a_pergunta_espera() -> void:  # IA-17
+	var s := _servidor([])  # a carga fica sem resposta até estourar o tempo
+	var p := ProvedorHTTP.new(s, s.url(), "modelo-x", "")
+	p.tempo_aquecimento = 0.5
+	p.tempo_maximo = 0.3
+	p.aquecer()
+	verificar(p.aquecendo, "não começou a aquecer")
+	p.aquecer()  # não repete enquanto carrega
+	await arvore.create_timer(0.25).timeout
+	igual(s.pedidos.size(), 1, "pedidos durante a carga")
+	verificar(s.pedidos[0].contains("\"max_tokens\":1"), "carga pede mais que 1 token")
+	s.respostas = [[200, OK_CORPO]]
+	var r := await p.gerar(MENSAGENS)
+	igual([r.erro, r.texto], [ProvedorIA.Erro.NENHUM, "oi"], "resposta depois da carga")
+	verificar(not p.aquecendo, "continuou aquecendo")
+	igual(s.pedidos.size(), 2, "pedidos")
+	s.queue_free()
+
+
+func test_servico_remoto_nao_e_aquecido() -> void:  # IA-17
+	var no := Node.new()
+	arvore.root.add_child(no)
+	var p := ProvedorHTTP.new(no, "https://api.exemplo.com/v1", "m", CHAVE)
+	p.aquecer()
+	verificar(not p.aquecendo and no.get_child_count() == 0, "mandou pedido")
+	for url in ["http://localhost:11434/v1", "http://127.0.0.1/v1"]:
+		verificar(Config.url_local(url), "não é local: " + url)
+	for url in ["https://localhost.exemplo.com/v1", "https://127.0.0.1.exemplo.com",
+			"http://localhost@exemplo.com/v1"]:
+		verificar(not Config.url_local(url), "virou local: " + url)
+	no.queue_free()
+
+
 func test_so_https_fora_da_maquina() -> void:  # IA-06
 	for url in ["https://api.exemplo.com/v1", "http://localhost:11434/v1", "http://127.0.0.1/v1"]:
 		verificar(Config.url_permitida(url), "recusou " + url)

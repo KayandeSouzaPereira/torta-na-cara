@@ -5,9 +5,13 @@ extends ProvedorIA
 const MAX_TOKENS := 200
 const TEMPERATURA := 0.8
 const TEMPO_MAXIMO := 30.0
+const TEMPO_AQUECIMENTO := 180.0
 const OPCIONAIS: Array[String] = ["temperature", "max_tokens"]
 
+signal aquecido
+
 var tempo_maximo: float = TEMPO_MAXIMO
+var tempo_aquecimento: float = TEMPO_AQUECIMENTO
 
 var _no: Node
 var _base_url: String
@@ -22,12 +26,28 @@ func _init(no: Node, base_url: String, modelo: String, chave: String) -> void:
 	_chave = chave
 
 
+## Só na própria máquina: em serviço remoto o pedido extra gastaria cota.
+func aquecer() -> void:
+	if aquecendo or not Config.url_local(_base_url):
+		return
+	var _vivo := self  # A partida pode trocar de provedor no meio da espera.
+	aquecendo = true
+	await _enviar({
+		"model": _modelo, "messages": [{"role": "user", "content": "ok"}], "max_tokens": 1,
+	}, tempo_aquecimento)
+	aquecendo = false
+	aquecido.emit()
+
+
 func gerar(mensagens: Array[Dictionary]) -> ProvedorIA.Retorno:
+	# O tempo máximo da pergunta só começa a contar com o modelo carregado.
+	if aquecendo:
+		await aquecido
 	var corpo := {
 		"model": _modelo, "messages": mensagens,
 		"max_tokens": MAX_TOKENS, "temperature": TEMPERATURA,
 	}
-	var resposta: Array = await _enviar(corpo)
+	var resposta: Array = await _enviar(corpo, tempo_maximo)
 	# Parâmetro opcional recusado: tira e repete uma vez (IA-03).
 	if resposta[0] == HTTPRequest.RESULT_SUCCESS and resposta[1] in [400, 422]:
 		var erro: String = (resposta[3] as PackedByteArray).get_string_from_utf8()
@@ -37,12 +57,12 @@ func gerar(mensagens: Array[Dictionary]) -> ProvedorIA.Retorno:
 				corpo.erase(nome)
 				removeu = true
 		if removeu:
-			resposta = await _enviar(corpo)
+			resposta = await _enviar(corpo, tempo_maximo)
 	return _interpretar(resposta)
 
 
 ## [resultado, código HTTP, cabeçalhos, corpo]
-func _enviar(corpo: Dictionary) -> Array:
+func _enviar(corpo: Dictionary, tempo: float) -> Array:
 	var falha := [HTTPRequest.RESULT_CANT_CONNECT, 0, PackedStringArray(), PackedByteArray()]
 	if not Config.url_permitida(_base_url) or not _no.is_inside_tree():
 		return falha
@@ -53,7 +73,7 @@ func _enviar(corpo: Dictionary) -> Array:
 			return falha
 		cabecalhos.append("Authorization: Bearer " + _chave)
 	var pedido := HTTPRequest.new()
-	pedido.timeout = tempo_maximo
+	pedido.timeout = tempo
 	# Sem redirecionamento, para a chave não seguir para outro endereço.
 	pedido.max_redirects = 0
 	_no.add_child(pedido)

@@ -163,7 +163,8 @@ func atualizar() -> void:
 	botao_perguntar.disabled = not campo.editable
 	botao_salao.disabled = ocupado
 	botao_acusar.disabled = ocupado
-	situacao.text = DELEGADO if not investigando else ("Pensando..." if ocupado else "")
+	var espera := "Carregando o modelo..." if partida.servico.provedor.aquecendo else "Pensando..."
+	situacao.text = DELEGADO if not investigando else (espera if ocupado else "")
 	conversa.clear()
 	# add_text não interpreta marcação: o texto da IA aparece como veio.
 	for linha: String in _conversas.get(atual, []):

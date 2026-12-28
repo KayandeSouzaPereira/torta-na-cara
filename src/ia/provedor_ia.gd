@@ -12,6 +12,15 @@ class Retorno:
 	var sem_ia: bool = false
 
 
+## Verdadeiro enquanto o modelo local é carregado (IA-17).
+var aquecendo: bool = false
+
+
+## Adianta a carga do modelo, quando há o que carregar (IA-17).
+func aquecer() -> void:
+	pass
+
+
 ## Pode ser corrotina: chame sempre com await.
 func gerar(_mensagens: Array[Dictionary]) -> Retorno:
 	return Retorno.new()
