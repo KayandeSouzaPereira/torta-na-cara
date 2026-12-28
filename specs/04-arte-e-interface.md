@@ -29,6 +29,8 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-10** No interrogatório, o suspeito fica sentado numa cadeira, atrás de uma mesa, dentro da sala.
 - **ART-11** Arrastar o mouse sobre o suspeito gira a vista em volta dele. Dois cliques voltam à vista de frente. Trocar de suspeito também.
 
+- **ART-12** A tela de título mostra o salão com o Barão estendido no chão, torta na cara, sem sangue, e o nome do jogo numa fonte estilizada.
+
 ## Silhuetas
 
 - **Chantilly:** penteado em espiral, como cobertura de bolo, e leque.

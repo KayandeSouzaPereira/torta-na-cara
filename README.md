@@ -38,4 +38,4 @@ Regras de trabalho em `AGENTS.md`, specs em `specs/`.
 blender -b --python-exit-code 1 -P art/blender/banha.py
 ```
 
-Há um script por modelo (`banha`, `chantilly`, `soluco`, `sala_interrogatorio`). Cada um gera o `.glb` em `assets/models/` e as prévias em `art/previews/`. O render PS1 pode ser visto sozinho em `scenes/teste_ps1.tscn`.
+Há um script por modelo (`banha`, `chantilly`, `soluco`, `sala_interrogatorio`, `cena_do_crime`). Cada um gera o `.glb` em `assets/models/` e as prévias em `art/previews/`. O render PS1 pode ser visto sozinho em `scenes/teste_ps1.tscn`.
