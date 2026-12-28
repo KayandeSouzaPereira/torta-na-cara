@@ -106,7 +106,7 @@ func animar(nome: String) -> void:
 		animacao = "parado"
 	for objeto in _objetos_de_pensar:
 		objeto.visible = animacao == "pensando"
-	player.play(animacao, 0.15)
+	player.play(animacao, 0.3)
 
 
 func tensao() -> float:
@@ -156,5 +156,7 @@ static func vestir(modelo: Node) -> ShaderMaterial:
 			var material := Ps1.material(original.albedo_texture)
 			if original.resource_name == "rosto":
 				achado = material
+			elif original.resource_name == "brilho":
+				material.set_shader_parameter("brilho", 1.0)
 			malha.set_surface_override_material(i, material)
 	return achado

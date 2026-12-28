@@ -58,7 +58,7 @@ def espiral(m, base_z):
     z, raio = base_z, 0.56
     for i in range(voltas):
         desvio = (0.07 * math.cos(i * 1.7), 0.05 + 0.07 * math.sin(i * 1.7))
-        m.tubo(z, z + 0.10, raio * 0.86, raio, lados, CABELO, fundo=True, centro=desvio)
+        m.tubo(z, z + 0.10, raio * 0.86, raio, lados, CABELO, fundo=i == 0, centro=desvio)
         m.tubo(z + 0.10, z + 0.19, raio, raio * 0.72, lados, CABELO, centro=desvio)
         z, raio = z + 0.17, raio * 0.83
     m.tubo(z, z + 0.20, raio, 0.0, lados, CABELO, centro=(0.06, 0.02))
@@ -125,50 +125,74 @@ def modelo():
     p.rosto_plano(rosto_mat, cabeca, 0.31, -0.31, 1.76, 2.30)
 
     bracos = []
-    for nome, lado in (("BracoD", -1), ("BracoE", 1)):
+    for lado in (-1, 1):
         x = lado * 0.55
-        m = c.Malha(corpo_mat)
-        m.caixa((x, 0, 1.45), (0.26, 0.30, 0.26), VESTIDO)  # manga bufante
-        m.caixa((x, 0, 1.08), (0.17, 0.19, 0.56), MAO)
-        m.caixa((x, 0, 0.74), (0.19, 0.21, 0.18), MAO)
-        if lado < 0:  # leque na mão
-            pass  # o leque é um objeto à parte, para ficar em pé quando o braço sobe
-        else:  # o anelão da viúva
-            m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
-            m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)
-        braco = m.objeto(nome, origem=(x, 0, 1.52), pai=tronco)
-        bracos.append(braco)
-        if lado < 0:
+
+        def superior(m):
+            m.caixa((x, 0, 1.45), (0.26, 0.30, 0.26), VESTIDO)  # manga bufante
+            m.caixa((x, 0, 1.22), (0.17, 0.19, 0.28), MAO)
+
+        def inferior(m):
+            m.caixa((x, 0, 0.95), (0.15, 0.17, 0.34), MAO)
+            m.caixa((x, 0, 0.74), (0.19, 0.21, 0.18), MAO)
+            if lado > 0:  # o anelão da viúva
+                m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
+                m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)
+        ombro, antebraco = p.membro(corpo_mat, lado, x, 1.52, 1.12, tronco, superior, inferior)
+        bracos += [ombro, antebraco]
+        if lado < 0:  # o leque é um objeto à parte, para ficar em pé quando o braço sobe
             m = c.Malha(corpo_mat)
             leque_aberto(m, x, -0.14, 0.72)
-            leque = m.objeto("Leque", origem=(x, -0.10, 0.72), pai=braco)
+            leque = m.objeto("Leque", origem=(x, -0.10, 0.72), pai=antebraco)
 
     p.sentar(tronco)
     return [raiz, tronco, cabeca, *bracos, leque]
 
 
-def em_pe(braco):
-    """Rotação do leque que desfaz a do braço."""
-    giro = Euler([math.radians(g) for g in braco], "XYZ").to_matrix().inverted()
-    return tuple(math.degrees(a) for a in giro.to_euler("XYZ"))
+def abanando(ombro, cotovelo, vira=0):
+    """Braço do leque numa pose, com o leque em pé apesar do braço."""
+    def matriz(graus):
+        return Euler([math.radians(g) for g in graus], "XYZ").to_matrix()
+    desfaz = (matriz(ombro) @ matriz(cotovelo)).inverted()
+    giro = (desfaz @ matriz((0, vira, 0))).to_euler("XYZ")
+    return {**p.braco("D", ombro, cotovelo),
+            "Leque": {"rot": tuple(math.degrees(a) for a in giro)}}
 
 
 def escondida():
-    def pose(braco, cabeca):
-        return {"BracoD": {"rot": braco}, "Leque": {"rot": em_pe(braco)}, "Cabeca": {"rot": cabeca}}
-    atras = pose((-105, 0, 42), (10, 0, 0))
-    espia = pose((-92, 0, 40), (-4, 16, -14))
+    def pose(ombro, cabeca):
+        return {**abanando(ombro, (-31, 0, 10)), "Cabeca": {"rot": cabeca}}
+    atras = pose((-106, 50, 20), (10, 0, 0))
+    espia = pose((-92, 44, 16), (-4, 16, -14))
     return {0: atras, 16: atras, 24: espia, 34: espia, 44: atras, 56: atras}
+
+
+def languida():
+    """Calma de novela: abana-se sem pressa, ajeita o penteado e suspira para o alto."""
+    colo = p.braco("E", (-10, -6, 0), (-62, 0, -42))
+    cabelo = p.braco("E", (-95, -42, 0), (-105, 0, -30))
+
+    def pose(vira, esquerdo=colo, cabeca=(0, -10, 0), tronco=(0, -3, 0), sobe=0.0):
+        return {**abanando((-26, 20, 20), (-55, 0, 10), vira), **esquerdo,
+                "Cabeca": {"rot": cabeca},
+                "Tronco": {"rot": tronco, "esc": (1, 1, 1 + sobe)}}
+    return {0: pose(-12), 12: pose(16), 24: pose(-12), 36: pose(16),
+            48: pose(-6), 62: pose(0, cabelo, (6, 14, 10), (0, 4, 0)),
+            70: pose(8, p.braco("E", (-104, -36, 0), (-112, 0, -36)), (4, 18, 12), (0, 5, 0)),
+            80: pose(0, cabelo, (6, 14, 10), (0, 4, 0)), 94: pose(-12),
+            106: pose(10, cabeca=(-20, -6, -12), tronco=(-7, 0, 0), sobe=0.05),
+            120: pose(-12)}
 
 
 def main():
     c.limpar_cena()
-    # Tique: abana o leque junto ao rosto.
-    abre = {"BracoD": {"rot": (-105, -30, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
-    fecha = {"BracoD": {"rot": (-105, 8, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
-    quadros = {q: (abre if (q // 5) % 2 else fecha) for q in range(5, 36, 5)}
+    # Tique: abana o leque junto ao rosto, depressa.
+    def abana(z):
+        return {**abanando((-66, 40, 20), (-55, 0, z), z - 12),
+                "Cabeca": {"rot": (-8, 8, 0)}}
+    quadros = {q: abana(34 if (q // 5) % 2 else -4) for q in range(5, 36, 5)}
+    # Fora das poses próprias, o leque acompanha a mão.
     p.concluir("chantilly", modelo(), "Chantilly",
-               {"tique": quadros, "pensando": escondida()})
-
+               {"tique": quadros, "pensando": escondida(), "parado": languida()})
 
 main()

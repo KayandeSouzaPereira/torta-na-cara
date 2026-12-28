@@ -8,8 +8,47 @@ EMOCOES = ["neutro", "feliz", "bravo", "triste",
 ESCURO, BRANCO, AGUA = (48, 34, 34), (255, 253, 246), (120, 180, 232)
 # Quanto o corpo sobe para sentar no assento da cadeira.
 ASSENTO = 0.40
-# Braços um pouco à frente, com as mãos sobre o colo.
-REPOUSO = {"BracoD": (-28, 4, 0), "BracoE": (-28, -4, 0)}
+# Cotovelos dobrados, com as mãos sobre o colo.
+REPOUSO = {"BracoD": (-12, 5, 0), "BracoE": (-12, -5, 0),
+           "AntebracoD": (-48, 0, 0), "AntebracoE": (-48, 0, 0)}
+
+
+def braco(lado, ombro, cotovelo):
+    """Pose de um braço. X negativo no cotovelo dobra para a frente; em Z, o lado D
+    fecha para o centro com valor positivo e o lado E com negativo."""
+    return {"Braco" + lado: {"rot": ombro}, "Antebraco" + lado: {"rot": cotovelo}}
+
+
+def par(ombro, cotovelo):
+    """Os dois braços em espelho; os valores são os do lado D."""
+    def espelho(r):
+        return (r[0], -r[1], -r[2])
+    return {**braco("D", ombro, cotovelo), **braco("E", espelho(ombro), espelho(cotovelo))}
+
+
+def dobrar(poses):
+    """Pose que só diz para onde o braço aponta ganha um cotovelo: o ombro cede
+    metade e o antebraço completa, e a mão acaba quase no mesmo lugar."""
+    saida = dict(poses)
+    for lado in "DE":
+        ombro = poses.get("Braco" + lado)
+        if ombro is None or "Antebraco" + lado in poses:
+            continue
+        x, y, z = ombro["rot"]
+        dobra = 15 if x > 0 else (28 if x < -100 else 44)
+        saida.update(braco(lado, (x + dobra / 2, y, z), (-dobra, 0, 0)))
+    return saida
+
+
+def membro(mat, lado, x, z_ombro, z_cotovelo, pai, superior, inferior):
+    """Braço em duas peças. `superior(m)` e `inferior(m)` desenham cada uma."""
+    nome = "D" if lado < 0 else "E"
+    m = c.Malha(mat)
+    superior(m)
+    ombro = m.objeto("Braco" + nome, origem=(x, 0, z_ombro), pai=pai)
+    m = c.Malha(mat)
+    inferior(m)
+    return ombro, m.objeto("Antebraco" + nome, origem=(x, 0, z_cotovelo), pai=ombro)
 
 
 def atlas(nome, pintores, fundo):
@@ -136,15 +175,16 @@ def animacoes(objetos, nome_raiz, extras=None):
     def bracos(x, y=0):
         return {"BracoD": {"rot": (x, y, 0)}, "BracoE": {"rot": (x, -y, 0)}}
 
-    def animar(nome, quadros):
-        for quadro, poses in (extras or {}).get(nome, {}).items():
-            quadros[quadro] = {**quadros.get(quadro, {}), **poses}
-        c.animar(objetos, nome, quadros, REPOUSO)
+    extras = dict(extras or {})
 
-    animar("parado", {
-        0: bracos(-28, 4),
-        24: {**bracos(-30, 7), "Tronco": {"esc": (1.01, 1.02, 1.025)}},
-        48: bracos(-28, 4)})
+    def animar(nome, quadros):
+        for quadro, poses in extras.get(nome, {}).items():
+            quadros[quadro] = {**quadros.get(quadro, {}), **poses}
+        c.animar(objetos, nome, {q: dobrar(v) for q, v in quadros.items()}, REPOUSO)
+
+    # O jeito calmo e o de pensar são inteiros de cada um.
+    for nome in ("parado", "pensando"):
+        animar(nome, extras.pop(nome))
     # Três jeitos de falar, para o corpo não repetir sempre o mesmo.
     animar("falando", {
         0: {},
@@ -164,24 +204,19 @@ def animacoes(objetos, nome_raiz, extras=None):
         return {"BracoE": {"rot": (-115, -25 * lado, 0)}, "Tronco": {"rot": (4, 12 * lado, 6 * lado)},
                 "Cabeca": {"rot": (0, -14 * lado, 0)}}
     animar("falando3", {0: {}, 8: mao(1), 16: mao(-1), 24: mao(1), 32: {}})
-    queixo = {"rot": (-125, -35, 0)}
-    if "pensando" in (extras or {}):  # cada um pensa do seu jeito
-        c.animar(objetos, "pensando", extras.pop("pensando"), REPOUSO)
-    else:
-        animar("pensando", {
-            0: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}},
-            24: {"BracoE": queixo, "Cabeca": {"rot": (-6, 10, 8)}},
-            48: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}}})
+    def enxuga(z):
+        return braco("E", (-75, -10, 0), (-115, 0, z))
     suar = {0: {}}
     for i, quadro in enumerate(range(4, 41, 4)):
         lado = 1 if i % 2 else -1
         suar[quadro] = {"Cabeca": {"rot": (5, 0, 14 * lado)},
                         "Tronco": {"pos": (0.03 * lado, 0, 0), "esc": (0.98, 1, 0.99)},
-                        "BracoE": {"rot": (-140, -30, 0)}}
+                        **enxuga(-30 - 15 * lado)}
     suar[46] = {}
     animar("suar", suar)
-    alto = {**bracos(-150, 15), "Tronco": {"rot": (-6, 0, 0)}}
-    baixo = {**bracos(-58, 6), "Tronco": {"rot": (18, 0, 0)}, "Cabeca": {"rot": (6, 0, 0)}}
+    alto = {**par((-100, 15, 0), (-80, 0, 0)), "Tronco": {"rot": (-6, 0, 0)}}
+    baixo = {**par((-45, 8, 0), (-22, 0, 0)), "Tronco": {"rot": (18, 0, 0)},
+             "Cabeca": {"rot": (6, 0, 0)}}
     animar("bater_mesa", {0: {}, 8: alto, 12: baixo, 18: alto, 22: baixo, 30: baixo, 38: {}})
     # Desmaia de lado, sem sair da cadeira.
     caido = {"Tronco": {"rot": (-12, 48, 0)}, "Cabeca": {"rot": (-18, 24, 0)},
@@ -194,28 +229,28 @@ def animacoes(objetos, nome_raiz, extras=None):
         12: {**bracos(-30, 90), "Tronco": {"pos": (0, 0, 0.12)}},
         24: {"Cabeca": {"rot": (26, 0, 0)}, "Tronco": {"rot": (12, 0, 0)}},
         36: {}})
-    ombros = {**bracos(-45, 55), "Tronco": {"pos": (0, 0, 0.12)}, "Cabeca": {"rot": (0, 14, 0)}}
+    ombros = {**par((-8, 20, 0), (-82, 0, -48)), "Tronco": {"pos": (0, 0, 0.12)}, "Cabeca": {"rot": (0, 14, 0)}}
     animar("dar_de_ombros", {0: {}, 8: ombros, 22: ombros, 30: {}})
 
     def sacode(rot, sobe):
-        return {**bracos(-55, -24), "Cabeca": {"rot": (-20, rot, 0)},
+        return {**par((-8, 26, 0), (-78, 0, 55)), "Cabeca": {"rot": (-20, rot, 0)},
                 "Tronco": {"rot": (-16, rot, 0), "pos": (0, 0, sobe), "esc": (1.04, 1, 1 - sobe / 2)}}
     animar("rir", {0: {}, 6: sacode(12, 0.14), 11: sacode(-12, 0.0), 16: sacode(12, 0.14),
                    21: sacode(-12, 0.0), 26: sacode(12, 0.14), 34: {}})
 
     def pranto(lado):
-        return {**bracos(-132, -28), "Cabeca": {"rot": (26, 12 * lado, 0)},
+        return {**par((-55, -8, 12), (-118, 0, 22)), "Cabeca": {"rot": (26, 12 * lado, 0)},
                 "Tronco": {"rot": (20, 9 * lado, 0)}}
     animar("chorar", {0: {}, 10: pranto(1), 18: pranto(-1), 26: pranto(1), 34: pranto(-1),
                       42: pranto(1), 52: {}})
 
     def nao(lado):
         return {"Cabeca": {"rot": (0, 0, 34 * lado)}, "Tronco": {"rot": (-6, 0, 22 * lado)},
-                **bracos(-100, 0), "BracoD": {"rot": (-105, 40 * lado, 0)},
-                "BracoE": {"rot": (-105, 40 * lado, 0)}}
+                **braco("D", (-35, 8, 0), (-100, 0, 30 * lado)),
+                **braco("E", (-35, -8, 0), (-100, 0, 30 * lado))}
     animar("negar", {0: {}, 6: nao(1), 12: nao(-1), 18: nao(1), 24: nao(-1), 32: {}})
 
-    dedo = {"BracoE": {"rot": (-96, -6, 0)}, "BracoD": {"rot": (25, 30, 0)},
+    dedo = {**braco("E", (-96, -6, 0), (0, 0, 0)), **braco("D", (20, 45, 0), (-75, 0, 70)),
             "Tronco": {"rot": (24, 0, -14)}, "Cabeca": {"rot": (8, 0, 6)}}
     soco = {**dedo, "Tronco": {"rot": (32, 0, -16)}}
     animar("apontar", {0: {}, 7: dedo, 12: soco, 17: dedo, 22: soco, 30: dedo, 40: {}})
@@ -265,7 +300,7 @@ def animacoes(objetos, nome_raiz, extras=None):
                       12: {**para_tras, **bracos(-140, 60)}, 18: para_tras,
                       24: {**para_tras, **bracos(-140, 60)}, 32: para_tras, 44: {}})
 
-    cruzado = {"BracoD": {"rot": (-62, -48, 0)}, "BracoE": {"rot": (-78, 48, 0)},
+    cruzado = {**braco("D", (-22, 8, 0), (-88, 0, 78)), **braco("E", (-32, -8, 0), (-92, 0, -78)),
                "Cabeca": {"rot": (4, -14, 10)}, "Tronco": {"rot": (-5, 0, 0)}}
     animar("cruzar_bracos", {0: {}, 10: cruzado, 45: cruzado, 55: {}})
 

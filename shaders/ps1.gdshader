@@ -7,6 +7,8 @@ uniform vec2 uv_escala = vec2(1.0);
 uniform vec2 uv_deslocamento = vec2(0.0);
 // 0 desliga o tremor, 1 arredonda os vértices para a grade de 320x240 (ART-04).
 uniform float intensidade : hint_range(0.0, 1.0) = 1.0;
+// 1 faz a superfície brilhar sozinha: lâmpada e luar.
+uniform float brilho = 0.0;
 
 void vertex() {
 	vec4 recorte = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
@@ -19,6 +21,7 @@ void vertex() {
 void fragment() {
 	ALBEDO = texture(albedo, UV * uv_escala + uv_deslocamento).rgb;
 	ROUGHNESS = 1.0;
+	EMISSION = ALBEDO * brilho;
 }
 
 // Cel shading: a luz cai em três faixas, sem degradê (ART-13).

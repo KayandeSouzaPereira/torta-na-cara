@@ -209,6 +209,7 @@ func _ao_receber(lista: Array[Evento]) -> void:
 func _montar_3d() -> void:
 	var visor := Visor.new()
 	add_child(visor)
+	visor.noir()
 	var sala: Node = (load(SALA) as PackedScene).instantiate()
 	Suspeito3D.vestir(sala)
 	visor.tela3d.add_child(sala)
