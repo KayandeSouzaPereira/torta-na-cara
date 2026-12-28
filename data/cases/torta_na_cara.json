@@ -16,6 +16,7 @@
   "suspeitos": [
     {
       "id": "chantilly",
+      "voz": {"tom": 330, "boca": 1.15, "ritmo": 8.0, "trinado": 1.0},
       "nome": "Madame Chantilly",
       "papel": "viúva do Barão",
       "persona": "Dramática como uma novela. Desmaia por qualquer motivo, mas sempre em cima de um sofá. Fala de si mesma como 'uma viúva destroçada' e se preocupa demais com o próprio penteado.",
@@ -29,6 +30,7 @@
     },
     {
       "id": "soluco",
+      "voz": {"tom": 235, "boca": 1.0, "ritmo": 8.5, "nasal": 0.8, "soluco": 0.07},
       "nome": "Palhaço Soluço",
       "papel": "animador da festa",
       "persona": "Palhaço falido e tristonho. Soluça no meio das frases quando está nervoso ('hic!'). Faz piadas ruins e pede desculpa por elas.",
@@ -42,6 +44,7 @@
     },
     {
       "id": "banha",
+      "voz": {"tom": 110, "boca": 0.82, "ritmo": 7.5},
       "nome": "Chef Bartolomeu Banha",
       "papel": "cozinheiro da mansão",
       "persona": "Enorme, orgulhoso e ofendido por natureza. Trata cada prato como um filho. Fala alto e usa termos franceses errados.",

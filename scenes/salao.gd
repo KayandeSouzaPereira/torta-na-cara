@@ -5,6 +5,8 @@ var botoes_ponto: Dictionary = {}  # id da prova -> Button
 var botao_interrogar: Button
 var botao_titulo: Button
 var achado: Label
+var polaroid: PanelContainer
+var foto: TextureRect
 
 
 func montar() -> void:
@@ -24,7 +26,21 @@ func montar() -> void:
 	for fato: String in partida.motor.dados()["fatos_publicos"]:
 		rotulo(notas, "- " + fato)
 	notas.add_child(HSeparator.new())
-	achado = rotulo(notas)
+	var mesa_de_fotos := HBoxContainer.new()
+	mesa_de_fotos.add_theme_constant_override("separation", 14)
+	notas.add_child(mesa_de_fotos)
+	polaroid = PanelContainer.new()
+	polaroid.add_theme_stylebox_override("panel", Polaroid.moldura(Color.WHITE, 4))
+	polaroid.size_flags_vertical = SIZE_SHRINK_BEGIN
+	polaroid.visible = false
+	mesa_de_fotos.add_child(polaroid)
+	foto = TextureRect.new()
+	foto.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	foto.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	foto.custom_minimum_size = Vector2(160, 160)
+	polaroid.add_child(foto)
+	achado = rotulo(mesa_de_fotos)
+	achado.size_flags_horizontal = SIZE_EXPAND_FILL
 
 	var pasta := Folha.new(Folha.Tipo.PASTA)
 	pasta.custom_minimum_size.x = 390
@@ -53,7 +69,9 @@ func examinar(id: String) -> void:
 	partida.coletar_prova(id)
 	var prova := partida.motor.prova(id)
 	botoes_ponto[id].text = "✔ " + prova["nome"]
-	achado.text = "%s: %s" % [prova["nome"], prova["descricao"]]
+	foto.texture = Polaroid.foto(id)
+	polaroid.visible = foto.texture != null
+	Polaroid.revelar(achado, "%s: %s" % [prova["nome"], prova["descricao"]])
 	atualizar()
 
 

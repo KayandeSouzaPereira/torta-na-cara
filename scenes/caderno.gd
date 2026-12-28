@@ -5,12 +5,16 @@ var botoes_depoimento: Dictionary = {}  # id -> Button
 var botoes_prova: Dictionary = {}
 var botao_confrontar: Button
 var abas: TabContainer
+## Ficha com a descrição da pista escolhida.
+var descricao: Label
 var partida: Tela.PartidaJogo
 
 var _depoimento: String = ""
 var _prova: String = ""
+var _relida: String = ""
 var _lista_depoimentos: VBoxContainer
-var _lista_provas: VBoxContainer
+var _lista_provas: GridContainer
+var _ficha: PanelContainer
 
 
 func _ready() -> void:
@@ -18,7 +22,24 @@ func _ready() -> void:
 	abas.size_flags_vertical = SIZE_EXPAND_FILL
 	add_child(abas)
 	_lista_depoimentos = _aba(abas, "Depoimentos")
-	_lista_provas = _aba(abas, "Provas")
+	var pagina := VBoxContainer.new()
+	pagina.name = "Provas"
+	abas.add_child(pagina)
+	_ficha = PanelContainer.new()
+	_ficha.add_theme_stylebox_override("panel", Estilo.cartao(Estilo.PAPEL_CLARO, Estilo.VERMELHO, 2))
+	pagina.add_child(_ficha)
+	descricao = Tela.rotulo(_ficha)
+	descricao.add_theme_font_size_override("font_size", 20)
+	var rolagem := ScrollContainer.new()
+	rolagem.size_flags_vertical = SIZE_EXPAND_FILL
+	rolagem.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	pagina.add_child(rolagem)
+	_lista_provas = GridContainer.new()
+	_lista_provas.columns = 2
+	_lista_provas.size_flags_horizontal = SIZE_EXPAND_FILL
+	_lista_provas.add_theme_constant_override("h_separation", 8)
+	_lista_provas.add_theme_constant_override("v_separation", 8)
+	rolagem.add_child(_lista_provas)
 	botao_confrontar = Tela.botao(self, "Confrontar", confrontar)
 	atualizar()
 
@@ -45,10 +66,13 @@ func atualizar() -> void:
 	var grupo_provas := ButtonGroup.new()
 	for id in motor.provas():
 		var p := motor.prova(id)
-		var b := _item(_lista_provas, "%s: %s" % [p["nome"], p["descricao"]],
-			grupo_provas, _prova == id)
+		var b := _item(_lista_provas, p["nome"], grupo_provas, _prova == id)
+		Polaroid.vestir(b, id)
+		b.add_theme_constant_override("icon_max_width", 68)
 		b.toggled.connect(_escolher_prova.bind(id))
+		b.pressed.connect(_ler_prova.bind(id))
 		botoes_prova[id] = b
+	_ficha.visible = botoes_prova.has(_prova)
 	_atualizar_botao()
 
 
@@ -73,7 +97,16 @@ func _escolher_depoimento(ligado: bool, id: String) -> void:
 func _escolher_prova(ligado: bool, id: String) -> void:
 	if ligado:
 		_prova = id
+		_ficha.visible = true
+		Polaroid.revelar(descricao, partida.motor.prova(id)["descricao"])
 		_atualizar_botao()
+
+
+## Clicar de novo na mesma foto mostra o texto inteiro.
+func _ler_prova(id: String) -> void:
+	if _prova == id and _relida == id:
+		Polaroid.completar(descricao)
+	_relida = id
 
 
 func _atualizar_botao() -> void:
