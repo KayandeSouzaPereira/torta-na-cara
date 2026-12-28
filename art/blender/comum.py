@@ -213,7 +213,9 @@ def exportar(nome):
     destino.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.export_scene.gltf(
         filepath=str(destino), export_format="GLB",
-        export_animation_mode="NLA_TRACKS", export_yup=True, export_extras=False)
+        export_animation_mode="NLA_TRACKS", export_yup=True, export_extras=False,
+        # Senão, uma pose mantida do começo ao fim se perde.
+        export_optimize_animation_size=False, export_optimize_animation_keep_anim_object=True)
 
 
 def previa(nome, alvo, distancia, largura=480, altura=600):

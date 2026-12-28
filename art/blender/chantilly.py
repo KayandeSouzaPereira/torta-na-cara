@@ -7,6 +7,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 
+from mathutils import Euler
+
 import comum as c
 import personagem as p
 
@@ -130,14 +132,33 @@ def modelo():
         m.caixa((x, 0, 1.08), (0.17, 0.19, 0.56), MAO)
         m.caixa((x, 0, 0.74), (0.19, 0.21, 0.18), MAO)
         if lado < 0:  # leque na mão
-            leque_aberto(m, x, -0.14, 0.72)
+            pass  # o leque é um objeto à parte, para ficar em pé quando o braço sobe
         else:  # o anelão da viúva
             m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
             m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)
-        bracos.append(m.objeto(nome, origem=(x, 0, 1.52), pai=tronco))
+        braco = m.objeto(nome, origem=(x, 0, 1.52), pai=tronco)
+        bracos.append(braco)
+        if lado < 0:
+            m = c.Malha(corpo_mat)
+            leque_aberto(m, x, -0.14, 0.72)
+            leque = m.objeto("Leque", origem=(x, -0.10, 0.72), pai=braco)
 
     p.sentar(tronco)
-    return [raiz, tronco, cabeca, *bracos]
+    return [raiz, tronco, cabeca, *bracos, leque]
+
+
+def em_pe(braco):
+    """Rotação do leque que desfaz a do braço."""
+    giro = Euler([math.radians(g) for g in braco], "XYZ").to_matrix().inverted()
+    return tuple(math.degrees(a) for a in giro.to_euler("XYZ"))
+
+
+def escondida():
+    def pose(braco, cabeca):
+        return {"BracoD": {"rot": braco}, "Leque": {"rot": em_pe(braco)}, "Cabeca": {"rot": cabeca}}
+    atras = pose((-105, 0, 42), (10, 0, 0))
+    espia = pose((-92, 0, 40), (-4, 16, -14))
+    return {0: atras, 16: atras, 24: espia, 34: espia, 44: atras, 56: atras}
 
 
 def main():
@@ -146,7 +167,8 @@ def main():
     abre = {"BracoD": {"rot": (-105, -30, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
     fecha = {"BracoD": {"rot": (-105, 8, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
     quadros = {q: (abre if (q // 5) % 2 else fecha) for q in range(5, 36, 5)}
-    p.concluir("chantilly", modelo(), "Chantilly", {"tique": quadros})
+    p.concluir("chantilly", modelo(), "Chantilly",
+               {"tique": quadros, "pensando": escondida()})
 
 
 main()

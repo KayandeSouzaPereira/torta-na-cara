@@ -137,8 +137,23 @@ def modelo():
         m.caixa((x, 0, 0.68), (0.26, 0.24, 0.24), LUVA)
         bracos.append(m.objeto(nome, origem=(x, 0, 1.50), pai=tronco))
 
+    m = c.Malha(corpo_mat)  # balão: só aparece enquanto ele pensa
+    m.tubo(1.66, 1.90, 0.02, 0.26, 6, CABELO, centro=(0, -0.62))
+    m.tubo(1.90, 2.14, 0.26, 0.04, 6, CABELO, centro=(0, -0.62))
+    m.caixa((0, -0.38, 1.88), (0.06, 0.20, 0.06), SAPATO)  # bico
+    balao = m.objeto("Pensar_Balao", origem=(0, -0.34, 1.88), pai=cabeca)
+
     p.sentar(tronco)
-    return [raiz, tronco, cabeca, *bracos, *garfos]
+    return [raiz, tronco, cabeca, *bracos, *garfos, balao]
+
+
+def soprando():
+    maos = {"BracoD": {"rot": (-92, 36, 0)}, "BracoE": {"rot": (-92, -36, 0)}}
+
+    def pose(tamanho, inclina):
+        return {**maos, "Pensar_Balao": {"esc": (tamanho,) * 3}, "Cabeca": {"rot": (inclina, 0, 0)}}
+    return {0: pose(0.35, 6), 10: pose(0.9, -4), 16: pose(0.75, 6), 28: pose(1.4, -6),
+            34: pose(1.2, 4), 46: pose(1.9, -10), 50: pose(0.2, 12), 56: pose(0.35, 6)}
 
 
 def queda():
@@ -160,6 +175,7 @@ def main():
     # Tique: soluça, e o corpo dá um pulinho.
     hic = {"Tronco": {"pos": (0, 0, 0.16)}, "Cabeca": {"rot": (-16, 0, 0)}}
     extras["tique"] = {6: hic, 10: {}, 22: hic, 26: {}}
+    extras["pensando"] = soprando()
     p.concluir("soluco", objetos, "Soluco", extras)
 
 

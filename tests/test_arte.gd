@@ -80,6 +80,56 @@ func test_reacoes_do_corpo_se_alternam() -> void:  # ART-07
 		s.free()
 
 
+func test_respiracao_segue_a_tensao() -> void:  # ART-14
+	for id in _com_modelo():
+		var s := _suspeito(id)
+		var calmo := s.tensao()
+		s.definir_emocao("chocado")
+		verificar(s.tensao() > calmo, id + ": emoção")
+		s.definir_emocao("neutro")
+		s.desgaste = 0.8
+		igual(s.tensao(), 0.8, "desgaste")
+		var tronco: Node3D = s.find_child("Tronco", true, false)
+		var alturas := {}
+		for i in 40:
+			await arvore.process_frame
+			alturas[snappedf(tronco.scale.y, 0.001)] = true
+			verificar(tronco.scale.y > 0.85 and tronco.scale.y < 1.15, "escala acumulou")
+		verificar(alturas.size() > 3, id + ": não respira")
+		s.free()
+
+
+func test_objetos_de_pensar_so_aparecem_pensando() -> void:  # ART-14
+	var total := 0
+	for id in _com_modelo():
+		var s := _suspeito(id)
+		for objeto: Node3D in s.find_children("Pensar_*", "Node3D", true, false):
+			total += 1
+			verificar(not objeto.visible, "%s à mostra" % objeto.name)
+			s.animar("pensando")
+			verificar(objeto.visible, "%s escondido" % objeto.name)
+			s.animar("parado")
+	verificar(total >= 3, "tigela, fuê e balão")
+
+
+func test_pose_mantida_nao_se_perde() -> void:  # ART-14
+	# O exportador já descartou braços parados na mesma pose a animação inteira.
+	for id in _com_modelo():
+		var s := _suspeito(id)
+		var bracos := s.find_children("Braco*", "Node3D", true, false)
+		var poses := {}
+		for nome: String in ["parado", "pensando"]:
+			s.animar(nome)
+			s.player.play(nome, 0.0)
+			s.player.seek(0.9, true)
+			poses[nome] = bracos.map(func(b: Node3D) -> Quaternion: return b.quaternion)
+		var mudou := 0.0
+		for i in bracos.size():
+			mudou = maxf(mudou, (poses["parado"][i] as Quaternion).angle_to(poses["pensando"][i]))
+		verificar(mudou > 0.5, "%s: braços não se mexem ao pensar" % id)
+		s.free()
+
+
 func test_os_tres_suspeitos_tem_modelo() -> void:
 	igual(_com_modelo().size(), Caso.caso()["suspeitos"].size(), "modelos")
 

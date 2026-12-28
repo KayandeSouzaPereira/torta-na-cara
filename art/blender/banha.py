@@ -1,5 +1,6 @@
 """Chef Banha, sentado: quase quadrado, chapéu mais alto que o corpo e só uma luva.
 Uso: blender -b -P art/blender/banha.py"""
+import math
 import sys
 from pathlib import Path
 
@@ -123,8 +124,34 @@ def modelo():
                 m.caixa((x - 0.08 + 0.08 * i, -0.06, 0.50), (0.07, 0.12, 0.10), MAO)
         bracos.append(m.objeto(nome, origem=(x, 0, 1.52), pai=tronco))
 
+    # Tigela e fuê: só aparecem enquanto ele pensa.
+    m = c.Malha(corpo_mat)
+    m.tubo(0.98, 1.26, 0.24, 0.40, 8, FAIXA, fundo=True, centro=(0, -0.76))
+    m.tubo(1.26, 1.27, 0.37, 0.37, 8, CHAPEU, tampa=True, centro=(0, -0.76))  # creme
+    tigela = m.objeto("Pensar_Tigela", origem=(0, -0.76, 1.10), pai=tronco)
+
+    m = c.Malha(corpo_mat)
+    for dx in (-0.09, 0.0, 0.09):
+        m.caixa((dx, -0.76, 1.36), (0.025, 0.025, 0.20), SAPATO)
+    m.caixa((0, -0.76, 1.47), (0.21, 0.04, 0.03), SAPATO)
+    m.caixa((0.06, -0.76, 1.62), (0.08, 0.07, 0.30), COLHER)
+    fue = m.objeto("Pensar_Fue", origem=(0, -0.76, 1.36), pai=tronco)
+
     p.sentar(tronco)
-    return [raiz, tronco, cabeca, *bracos]
+    return [raiz, tronco, cabeca, *bracos, tigela, fue]
+
+
+def batendo():
+    quadros = {}
+    for i in range(9):
+        a = 2 * math.pi * i / 4  # duas voltas
+        dx, dy = 0.12 * math.cos(a), 0.09 * math.sin(a)
+        quadros[i * 3] = {
+            "Pensar_Fue": {"pos": (dx, dy, 0), "rot": (0, 12 * math.cos(a), 0)},
+            "BracoD": {"rot": (-50, 0, 30)},
+            "BracoE": {"rot": (-92 + 45 * dy, 0, -34 + 40 * dx)},
+            "Cabeca": {"rot": (14, 0, 6 * math.cos(a))}}
+    return quadros
 
 
 def main():
@@ -135,6 +162,7 @@ def main():
     # Em repouso a mão da luva fica erguida, para a mesa não a esconder.
     erguida = {"BracoD": {"rot": (-62, 16, 0)}}
     p.concluir("banha", modelo(), "Banha", {
+        "pensando": batendo(),
         "parado": {0: erguida, 24: {"BracoD": {"rot": (-65, 18, 0)}}, 48: erguida},
         "tique": {0: erguida, 10: olhar, 18: virar, 26: olhar, 34: virar, 40: erguida}})
 

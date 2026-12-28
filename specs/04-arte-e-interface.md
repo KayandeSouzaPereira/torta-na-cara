@@ -11,6 +11,8 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-03** A interface fica fora do SubViewport, em 960x720, para o texto continuar legível.
 - **ART-04** Um shader `ps1.gdshader` arredonda os vértices para a grade de 320x240, com intensidade ajustável. Textura *affine* é opcional.
 - **ART-05** Uma opção reduz o tremor para quem se sente mal com ele.
+- **ART-14** A respiração acelera e aprofunda com a tensão (emoção, fôlego gasto e mentiras derrubadas). Cada suspeito pensa do seu jeito: leque no rosto, balão e creme batido no fuê.
+- **UI-08** A ficha do topo mostra a emoção e a tensão do suspeito.
 - **ART-13** *Cel shading*: a luz cai em faixas e um traço escuro contorna os volumes. Texturas de cores chapadas, com detalhe só onde identifica o objeto.
 
 ## Modelos

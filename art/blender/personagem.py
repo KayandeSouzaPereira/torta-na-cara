@@ -165,10 +165,13 @@ def animacoes(objetos, nome_raiz, extras=None):
                 "Cabeca": {"rot": (0, -14 * lado, 0)}}
     animar("falando3", {0: {}, 8: mao(1), 16: mao(-1), 24: mao(1), 32: {}})
     queixo = {"rot": (-125, -35, 0)}
-    animar("pensando", {
-        0: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}},
-        24: {"BracoE": queixo, "Cabeca": {"rot": (-6, 10, 8)}},
-        48: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}}})
+    if "pensando" in (extras or {}):  # cada um pensa do seu jeito
+        c.animar(objetos, "pensando", extras.pop("pensando"), REPOUSO)
+    else:
+        animar("pensando", {
+            0: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}},
+            24: {"BracoE": queixo, "Cabeca": {"rot": (-6, 10, 8)}},
+            48: {"BracoE": queixo, "Cabeca": {"rot": (0, -10, -8)}}})
     suar = {0: {}}
     for i, quadro in enumerate(range(4, 41, 4)):
         lado = 1 if i % 2 else -1

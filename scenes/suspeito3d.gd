@@ -18,6 +18,14 @@ const REACOES_DA_EMOCAO := {
 	"desconfiado": ["cruzar_bracos", "apontar"],
 	"ofendido": ["negar", "pular"],
 }
+## Quanto cada emoção acelera a respiração, de 0 a 1 (ART-14).
+const TENSAO_DA_EMOCAO := {
+	"neutro": 0.1, "feliz": 0.15, "triste": 0.35, "desconfiado": 0.45,
+	"ofendido": 0.6, "bravo": 0.75, "nervoso": 0.85, "chocado": 1.0,
+}
+## Respirações por segundo e quanto o tronco incha, do calmo ao tenso.
+const RITMO := Vector2(0.25, 1.4)
+const FUNDO_DO_FOLEGO := Vector2(0.015, 0.06)
 ## Segundos parado até o tique do personagem (leque, luva, soluço).
 const ESPERA_DO_TIQUE := 7.0
 
@@ -26,6 +34,12 @@ var emocao: String = "neutro"
 var animacao: String = "parado"
 var rosto: ShaderMaterial
 var player: AnimationPlayer
+## Cansaço do interrogatório, de 0 a 1. A tela informa.
+var desgaste: float = 0.0
+
+var _tronco: Node3D
+var _objetos_de_pensar: Array[Node] = []
+var _fase: float = 0.0
 
 var _vezes: Dictionary = {}  # emoção -> quantas reações já houve
 var _cubo: MeshInstance3D
@@ -39,6 +53,9 @@ func mostrar(p_id: String) -> void:
 	id = p_id
 	rosto = null
 	player = null
+	desgaste = 0.0
+	_tronco = null
+	_objetos_de_pensar = []
 	_cubo = null
 	_fala_restante = 0.0
 	_vezes = {}
@@ -54,6 +71,10 @@ func mostrar(p_id: String) -> void:
 		for nome in EM_LACO:
 			if player.has_animation(nome):
 				player.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+		_tronco = modelo.find_child("Tronco", true, false)
+		_objetos_de_pensar = modelo.find_children("Pensar_*", "Node3D", true, false)
+		# Depois de a animação escrever a pose, a respiração entra por cima.
+		player.mixer_applied.connect(_respirar)
 		player.animation_finished.connect(func(_nome: StringName) -> void: animar("parado"))
 	else:
 		_cubo = MeshInstance3D.new()
@@ -83,7 +104,20 @@ func animar(nome: String) -> void:
 		return
 	if not player.has_animation(nome):
 		animacao = "parado"
+	for objeto in _objetos_de_pensar:
+		objeto.visible = animacao == "pensando"
 	player.play(animacao, 0.15)
+
+
+func tensao() -> float:
+	return clampf(maxf(TENSAO_DA_EMOCAO[emocao], desgaste), 0.0, 1.0)
+
+
+func _respirar() -> void:
+	if _tronco == null:
+		return
+	var ar := sin(_fase * TAU) * lerpf(FUNDO_DO_FOLEGO.x, FUNDO_DO_FOLEGO.y, tensao())
+	_tronco.scale *= Vector3(1.0 + ar * 0.5, 1.0 + ar, 1.0 + ar)
 
 
 ## Reação a uma fala: o gesto pedido, o da emoção, ou só mexer a boca e os braços.
@@ -99,6 +133,7 @@ func reagir(p_emocao: String, gesto: String) -> void:
 
 
 func _process(delta: float) -> void:
+	_fase = fmod(_fase + delta * lerpf(RITMO.x, RITMO.y, tensao()), 1.0)
 	if _cubo != null:
 		_cubo.rotate_y(delta * (4.0 if animacao == "pensando" else 0.6))
 	if animacao == "parado" and player != null:
