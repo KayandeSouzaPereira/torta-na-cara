@@ -4,7 +4,7 @@ extends ProvedorIA
 
 const MAX_TOKENS := 200
 const TEMPERATURA := 0.8
-const TEMPO_MAXIMO := 12.0
+const TEMPO_MAXIMO := 30.0
 const OPCIONAIS: Array[String] = ["temperature", "max_tokens"]
 
 var tempo_maximo: float = TEMPO_MAXIMO
