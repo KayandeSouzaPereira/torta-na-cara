@@ -6,7 +6,8 @@ from pathlib import Path
 
 PADRAO = Path(__file__).resolve().parent.parent / "data/cases/torta_na_cara.json"
 EMOCOES = {"neutro", "feliz", "bravo", "triste", "nervoso", "chocado", "desconfiado", "ofendido"}
-GESTOS = {"nenhum", "suar", "bater_mesa", "desmaiar", "derrubar_garfos", "dar_de_ombros"}
+GESTOS = {"nenhum", "suar", "bater_mesa", "desmaiar", "derrubar_garfos", "dar_de_ombros",
+          "rir", "chorar", "negar", "apontar", "assustar", "cruzar_bracos"}
 GATILHOS = {"abertura", "topico", "revelacao"}
 
 

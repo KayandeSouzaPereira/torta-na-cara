@@ -17,7 +17,7 @@ ABACATE, ESCURO = (112, 130, 52), (48, 34, 34)
 BRANCO = (255, 253, 246)
 
 # Células do atlas do corpo (4x4 de 32 px).
-JALECO, FRENTE, MAO, CHAPEU, CALCA, SAPATO, LUVA, LENCO, FAIXA = range(9)
+JALECO, FRENTE, MAO, CHAPEU, CALCA, SAPATO, LUVA, LENCO, FAIXA, COLHER = range(10)
 
 
 def atlas_corpo():
@@ -35,20 +35,16 @@ def atlas_corpo():
     t.ret(x, y + 27, 32, 5, SOMBRA)
     x, y = pintar(FRENTE, CREME)
     t.linha(x + 9, y, x + 9, y + 31, SOMBRA, 2)
-    for j in range(4, 30, 7):
-        t.elipse(x + 14, y + j, 2, 2, VINHO)
-        t.elipse(x + 23, y + j, 2, 2, VINHO)
     t.elipse(x + 27, y + 19, 2, 3, MOSTARDA)  # mancha de molho
     pintar(MAO, PELE)
     pintar(CHAPEU, BRANCO)
     pintar(CALCA, ESCURO)
     pintar(SAPATO, (30, 20, 22))
     x, y = pintar(LUVA, ABACATE)
-    t.elipse(x + 10, y + 20, 6, 4, BRANCO)  # chantilly
-    t.elipse(x + 22, y + 12, 4, 3, BRANCO)
     pintar(LENCO, VINHO)
     x, y = pintar(FAIXA, MOSTARDA)
     t.ret(x, y + 12, 32, 6, VINHO)
+    pintar(COLHER, (168, 112, 62))
     return t.imagem("banha_corpo")
 
 
@@ -61,6 +57,18 @@ def bigode(emocao, linha):
 
 
 ESTILO = {"pele": PELE, "rosado": ROSADO, "boca": VINHO, "depois": bigode}
+
+
+def luva_de_forno(m, x, y):
+    """Punho largo, palma, ponta arredondada e o polegar bem afastado."""
+    m.caixa((x, y, 0.84), (0.50, 0.38, 0.20), FAIXA)  # punho
+    m.caixa((x, y, 0.60), (0.38, 0.30, 0.28), LUVA)  # palma
+    m.tubo(0.36, 0.46, 0.22, 0.25, 8, LUVA, fundo=True, centro=(x, y))
+    m.tubo(0.26, 0.36, 0.11, 0.22, 8, LUVA, fundo=True, centro=(x, y))  # ponta
+    m.caixa((x + 0.27, y - 0.03, 0.62), (0.14, 0.20, 0.16), LUVA)  # raiz do polegar
+    m.caixa((x + 0.36, y - 0.04, 0.50), (0.14, 0.20, 0.24), LUVA, topo_escala=1.1)
+    m.caixa((x - 0.28, y, 0.94), (0.06, 0.06, 0.16), FAIXA)  # alça de pendurar
+    m.caixa((x - 0.04, y - 0.17, 0.45), (0.18, 0.06, 0.14), CHAPEU)  # chantilly
 
 
 def modelo():
@@ -79,6 +87,16 @@ def modelo():
     m.caixa((0, 0, 1.02), (1.50, 0.90, 1.24), JALECO, frente=FRENTE, topo_escala=0.92)
     m.caixa((0, -0.02, 0.48), (1.54, 0.94, 0.14), FAIXA)
     m.caixa((0, -0.40, 1.58), (0.52, 0.12, 0.18), LENCO)
+    for dx in (-0.16, 0.16):  # jaleco trespassado
+        for z in (0.80, 1.04, 1.28):
+            m.caixa((dx, -0.47, z), (0.09, 0.06, 0.09), LENCO)
+    for dx in (-0.20, 0.20):  # colarinho e pontas do lenço
+        m.caixa((dx * 1.5, -0.40, 1.66), (0.26, 0.12, 0.12), JALECO)
+        m.caixa((dx * 0.45, -0.47, 1.45), (0.12, 0.08, 0.18), LENCO, topo_escala=1.4)
+    # colher de pau no bolso
+    m.caixa((0.52, -0.48, 0.80), (0.30, 0.10, 0.22), SAPATO)
+    m.caixa((0.52, -0.49, 1.05), (0.06, 0.05, 0.40), COLHER)
+    m.caixa((0.52, -0.49, 1.30), (0.17, 0.06, 0.20), COLHER, topo_escala=0.6)
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -98,10 +116,11 @@ def modelo():
         m = c.Malha(corpo_mat)
         m.caixa((x, 0, 1.17), (0.30, 0.34, 0.78), JALECO)
         if mao == LUVA:
-            m.caixa((x - 0.10, -0.16, 0.58), (0.56, 0.52, 0.52), LUVA)
-            m.caixa((x + 0.20, -0.30, 0.70), (0.16, 0.22, 0.26), LUVA)
+            luva_de_forno(m, x - 0.10, -0.16)
         else:
             m.caixa((x, 0, 0.66), (0.26, 0.28, 0.26), MAO)
+            for i in range(3):  # dedos gorduchos
+                m.caixa((x - 0.08 + 0.08 * i, -0.06, 0.50), (0.07, 0.12, 0.10), MAO)
         bracos.append(m.objeto(nome, origem=(x, 0, 1.52), pai=tronco))
 
     p.sentar(tronco)
@@ -110,7 +129,14 @@ def modelo():
 
 def main():
     c.limpar_cena()
-    p.concluir("banha", modelo(), "Banha")
+    # Tique: levanta a luva e confere o estrago.
+    olhar = {"BracoD": {"rot": (-105, -25, 0)}, "Cabeca": {"rot": (14, 0, -20)}}
+    virar = {"BracoD": {"rot": (-105, 30, 0)}, "Cabeca": {"rot": (14, 0, -20)}}
+    # Em repouso a mão da luva fica erguida, para a mesa não a esconder.
+    erguida = {"BracoD": {"rot": (-62, 16, 0)}}
+    p.concluir("banha", modelo(), "Banha", {
+        "parado": {0: erguida, 24: {"BracoD": {"rot": (-65, 18, 0)}}, 48: erguida},
+        "tique": {0: erguida, 10: olhar, 18: virar, 26: olhar, 34: virar, 40: erguida}})
 
 
 main()

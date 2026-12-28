@@ -14,7 +14,7 @@ PELE, ROSADO, BATOM = (236, 186, 160), (226, 120, 130), (168, 24, 72)
 VINHO, MOSTARDA, ABACATE = (122, 30, 48), (214, 160, 36), (112, 130, 52)
 CREME, SOMBRA = (255, 250, 236), (222, 208, 180)
 
-VESTIDO, CORPETE, MAO, CABELO, BARRA, SAPATO, LEQUE, PEROLA = range(8)
+VESTIDO, CORPETE, MAO, CABELO, BARRA, SAPATO, LEQUE, PEROLA, JOIA = range(9)
 
 
 def atlas_corpo():
@@ -39,7 +39,7 @@ def atlas_corpo():
         t.ret(x, y, 32, 4, ABACATE)
 
     return p.atlas("chantilly", [vestido, corpete, PELE, cabelo, MOSTARDA, (60, 14, 28),
-                                 leque, CREME], VINHO)
+                                 leque, CREME, (214, 36, 60)], VINHO)
 
 
 def pinta(emocao, linha):
@@ -62,6 +62,27 @@ def espiral(m, base_z):
     m.tubo(z, z + 0.20, raio, 0.0, lados, CABELO, centro=(0.06, 0.02))
 
 
+def leque_aberto(m, x, y, z):
+    """Varetas, pano em gomos e renda na borda."""
+    def no(raio, graus, dy=0.0):
+        a = math.radians(graus)
+        return (x + raio * math.cos(a), y + dy, z + raio * math.sin(a))
+
+    def dos_dois_lados(pontos, celula):
+        m.face(pontos, celula)
+        m.face(list(reversed(pontos)), celula)
+
+    for i in range(8):
+        a0, a1 = 20 + 17 * i, 37 + 17 * i
+        meio = (a0 + a1) / 2
+        dos_dois_lados([no(0.16, a0), no(0.54, a0), no(0.54, a1), no(0.16, a1)],
+                       LEQUE if i % 2 else VESTIDO)
+        dos_dois_lados([no(0.54, a0), no(0.64, meio), no(0.54, a1)], PEROLA)  # renda
+        dos_dois_lados([no(0.0, a0, -0.01), no(0.56, a0 - 1.2, -0.01),
+                        no(0.56, a0 + 1.2, -0.01)], SAPATO)  # vareta
+    m.caixa((x, y - 0.02, z), (0.10, 0.08, 0.10), BARRA)
+
+
 def modelo():
     corpo_mat = c.material("corpo", atlas_corpo())
     rosto_mat = c.material("rosto", p.atlas_rosto("chantilly", ESTILO))
@@ -80,6 +101,10 @@ def modelo():
     m.caixa((0, 0, 0.87), (0.62, 0.48, 0.10), BARRA)  # faixa na cintura
     m.caixa((0, 0, 1.25), (0.72, 0.52, 0.66), VESTIDO, frente=CORPETE, topo_escala=1.25)
     m.caixa((0, 0, 1.66), (0.22, 0.20, 0.18), MAO)  # pescoço
+    for i in range(7):  # colar de pérolas
+        a = math.radians(200 + i * 23.3)
+        m.caixa((0.27 * math.cos(a), -0.38, 1.60 + 0.20 * math.sin(a)), (0.09, 0.07, 0.09), PEROLA)
+    m.caixa((0, -0.39, 1.36), (0.11, 0.06, 0.14), JOIA)
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -89,6 +114,11 @@ def modelo():
         m.caixa((x, 0.10, 2.10), (0.16, 0.44, 0.48), CABELO)
     m.caixa((0, 0.34, 2.06), (0.84, 0.14, 0.60), CABELO)
     espiral(m, 2.30)
+    for lado in (-1, 1):  # laço preto do luto
+        m.caixa((0.30 + 0.14 * lado, -0.44, 2.48), (0.22, 0.10, 0.18), SAPATO, topo_escala=0.6)
+    m.caixa((0.30, -0.46, 2.48), (0.09, 0.09, 0.09), SAPATO)
+    m.tubo(3.42, 3.56, 0.10, 0.12, 6, JOIA, tampa=True, fundo=True, centro=(0.06, 0.02))  # cereja
+    m.caixa((0.10, 0.02, 3.64), (0.03, 0.03, 0.16), SAPATO)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.73), pai=tronco)
     p.rosto_plano(rosto_mat, cabeca, 0.31, -0.31, 1.76, 2.30)
 
@@ -100,14 +130,10 @@ def modelo():
         m.caixa((x, 0, 1.08), (0.17, 0.19, 0.56), MAO)
         m.caixa((x, 0, 0.74), (0.19, 0.21, 0.18), MAO)
         if lado < 0:  # leque na mão
-            centro = (x, -0.14, 0.72)
-            for i in range(6):
-                a0, a1 = math.radians(30 + 20 * i), math.radians(50 + 20 * i)
-                pontos = [centro,
-                          (x + 0.52 * math.cos(a0), -0.14, 0.72 + 0.52 * math.sin(a0)),
-                          (x + 0.52 * math.cos(a1), -0.14, 0.72 + 0.52 * math.sin(a1))]
-                m.face(pontos, LEQUE, uv=[(0.5, 0), (1, 1), (0, 1)])
-                m.face(list(reversed(pontos)), LEQUE, uv=[(0, 1), (1, 1), (0.5, 0)])
+            leque_aberto(m, x, -0.14, 0.72)
+        else:  # o anelão da viúva
+            m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
+            m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)
         bracos.append(m.objeto(nome, origem=(x, 0, 1.52), pai=tronco))
 
     p.sentar(tronco)
@@ -116,7 +142,11 @@ def modelo():
 
 def main():
     c.limpar_cena()
-    p.concluir("chantilly", modelo(), "Chantilly")
+    # Tique: abana o leque junto ao rosto.
+    abre = {"BracoD": {"rot": (-105, -30, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
+    fecha = {"BracoD": {"rot": (-105, 8, 0)}, "Cabeca": {"rot": (-8, 8, 0)}}
+    quadros = {q: (abre if (q // 5) % 2 else fecha) for q in range(5, 36, 5)}
+    p.concluir("chantilly", modelo(), "Chantilly", {"tique": quadros})
 
 
 main()

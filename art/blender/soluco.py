@@ -1,5 +1,6 @@
 """Palhaço Soluço, sentado: magro, sapatos enormes e calça larga cheia de garfos.
 Uso: blender -b -P art/blender/soluco.py"""
+import math
 import sys
 from pathlib import Path
 
@@ -76,18 +77,25 @@ def modelo():
         pernas.caixa((x, -0.70, 0.22), (0.14, 0.14, 0.14), ROSTO)  # tornozelo fino
         pernas.caixa((x, -0.98, 0.11), (0.52, 0.96, 0.22), SAPATO)  # sapatão
         pernas.caixa((x, -1.42, 0.17), (0.40, 0.20, 0.30), SAPATO)  # bico
+        pernas.caixa((x, -1.50, 0.18), (0.30, 0.08, 0.20), LUVA)  # biqueira branca
+        for y in (-0.80, -0.96):
+            pernas.caixa((x, y, 0.235), (0.34, 0.06, 0.04), CHAPEU)  # cadarço
     pernas.objeto("Pernas", pai=raiz)
 
     garfos = []
     for i, (x, y, z, inclina) in enumerate(GARFOS):
         m = c.Malha(corpo_mat)
-        m.caixa((x, y, z + 0.14), (0.05, 0.03, 0.30), GARFO)
-        m.face([(x - 0.08, y - 0.02, z + 0.28), (x + 0.08, y - 0.02, z + 0.28),
-                (x + 0.08 + inclina, y - 0.02, z + 0.46), (x - 0.08 + inclina, y - 0.02, z + 0.46)],
-               GARFO)
-        m.face([(x + 0.08, y - 0.02, z + 0.28), (x - 0.08, y - 0.02, z + 0.28),
-                (x - 0.08 + inclina, y - 0.02, z + 0.46), (x + 0.08 + inclina, y - 0.02, z + 0.46)],
-               GARFO)
+        # chapas de dois lados: cabo, travessa e três dentes
+        for dx, baixo, largura, altura in ((0.0, 0.0, 0.06, 0.30),
+                                           (inclina * 0.3, 0.28, 0.18, 0.08),
+                                           (inclina * 0.7 - 0.07, 0.36, 0.035, 0.14),
+                                           (inclina * 0.7, 0.36, 0.035, 0.14),
+                                           (inclina * 0.7 + 0.07, 0.36, 0.035, 0.14)):
+            cx, z0, meia = x + dx, z + baixo, largura / 2
+            pontos = [(cx - meia, y, z0), (cx + meia, y, z0),
+                      (cx + meia, y, z0 + altura), (cx - meia, y, z0 + altura)]
+            m.face(pontos, GARFO)
+            m.face(list(reversed(pontos)), GARFO)
         garfos.append(m.objeto(f"Garfo{i}", origem=(x, y, z + 0.2), pai=raiz))
 
     m = c.Malha(corpo_mat)
@@ -96,6 +104,13 @@ def modelo():
     m.caixa((-0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
     m.caixa((0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
     m.caixa((0, 0, 1.66), (0.16, 0.16, 0.18), ROSTO)  # pescoço fino
+    for i in range(10):  # gola de babados
+        a = 2 * math.pi * i / 10
+        m.caixa((0.27 * math.cos(a), 0.23 * math.sin(a), 1.62), (0.19, 0.19, 0.08),
+                LUVA if i % 2 else SAPATO)
+    for x in (-0.17, 0.17):  # suspensórios
+        m.caixa((x, -0.22, 1.16), (0.07, 0.04, 0.76), SAPATO)
+        m.caixa((x, -0.25, 0.80), (0.10, 0.05, 0.10), CHAPEU)
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -104,9 +119,15 @@ def modelo():
         m.caixa((x, 0.02, 2.10), (0.24, 0.36, 0.34), CABELO, topo_escala=0.6)
     m.tubo(2.33, 2.37, 0.30, 0.30, 8, CHAPEU, tampa=True)
     m.tubo(2.37, 2.66, 0.18, 0.15, 8, CHAPEU, tampa=True)
-    m.caixa((0.12, -0.17, 2.62), (0.10, 0.06, 0.26), GRAVATA)  # flor murcha
+    m.caixa((0.14, -0.17, 2.56), (0.05, 0.05, 0.22), GRAVATA)  # flor murcha, caída
+    for dx, dz in ((-0.09, 0.0), (0.09, 0.0), (0.0, 0.09), (0.0, -0.09)):
+        m.caixa((0.22 + dx, -0.20, 2.62 + dz), (0.09, 0.05, 0.09), LUVA)
+    m.caixa((0.22, -0.23, 2.62), (0.08, 0.05, 0.08), CABELO)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.72), pai=tronco)
     p.rosto_plano(rosto_mat, cabeca, 0.28, -0.28, 1.74, 2.31)
+    nariz = c.Malha(corpo_mat)
+    nariz.caixa((0, -0.33, 1.99), (0.13, 0.11, 0.12), SAPATO)
+    nariz.objeto("Nariz", origem=(0, -0.33, 1.99), pai=cabeca)
 
     bracos = []
     for nome, lado in (("BracoD", -1), ("BracoE", 1)):
@@ -136,6 +157,9 @@ def main():
     objetos = modelo()
     extras = queda()
     # Os garfos usam os mesmos quadros do corpo, para uma pose não apagar a outra.
+    # Tique: soluça, e o corpo dá um pulinho.
+    hic = {"Tronco": {"pos": (0, 0, 0.16)}, "Cabeca": {"rot": (-16, 0, 0)}}
+    extras["tique"] = {6: hic, 10: {}, 22: hic, 26: {}}
     p.concluir("soluco", objetos, "Soluco", extras)
 
 

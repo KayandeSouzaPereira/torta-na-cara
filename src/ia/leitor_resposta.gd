@@ -6,7 +6,8 @@ const LIMITE := 240
 const EMOCOES: Array[String] = [
 	"neutro", "feliz", "bravo", "triste", "nervoso", "chocado", "desconfiado", "ofendido"]
 const GESTOS: Array[String] = [
-	"nenhum", "suar", "bater_mesa", "desmaiar", "derrubar_garfos", "dar_de_ombros"]
+	"nenhum", "suar", "bater_mesa", "desmaiar", "derrubar_garfos", "dar_de_ombros",
+	"rir", "chorar", "negar", "apontar", "assustar", "cruzar_bracos"]
 ## Sobre o texto já normalizado (sem acento, minúsculas, sem pontuação).
 const CONFISSOES: Array[String] = [
 	"\\beu (mesmo |mesma |que |quem )?(o |ele |lhe )?(matei|assassinei)\\b",
