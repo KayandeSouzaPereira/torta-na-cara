@@ -9,6 +9,7 @@ var base_url: String = ""
 var modelo: String = ""
 var chave_salva: String = ""
 var sem_ia: bool = true
+var reduzir_tremor: bool = false  # ART-05
 
 
 func _init(p_caminho: String = "user://config.cfg") -> void:
@@ -23,6 +24,7 @@ func carregar() -> void:
 	modelo = cfg.get_value("ia", "modelo", "")
 	chave_salva = cfg.get_value("ia", "chave", "")
 	sem_ia = cfg.get_value("ia", "sem_ia", true)
+	reduzir_tremor = cfg.get_value("video", "reduzir_tremor", false)
 
 
 func salvar() -> Error:
@@ -31,6 +33,7 @@ func salvar() -> Error:
 	cfg.set_value("ia", "modelo", modelo)
 	cfg.set_value("ia", "chave", chave_salva)
 	cfg.set_value("ia", "sem_ia", sem_ia)
+	cfg.set_value("video", "reduzir_tremor", reduzir_tremor)
 	return cfg.save(caminho)
 
 
