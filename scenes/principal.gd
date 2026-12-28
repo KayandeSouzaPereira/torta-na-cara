@@ -20,7 +20,7 @@ func _ready() -> void:
 	theme = Estilo.tema()
 	if partida == null:
 		partida = get_node("/root/Partida")
-	Ps1.reduzir_tremor(partida.config.reduzir_tremor)
+	partida.config.aplicar()
 	ir("titulo")
 
 

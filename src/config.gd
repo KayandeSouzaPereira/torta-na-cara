@@ -1,6 +1,6 @@
 class_name Config
 extends RefCounted
-## Configuração da IA. O arquivo é texto puro (IA-04). Nunca registre a chave (IA-05).
+## Configuração da IA, do vídeo e do áudio. O arquivo é texto puro (IA-04). Nunca registre a chave (IA-05).
 
 const VARIAVEL := "DETETIVE_IA_CHAVE"
 
@@ -10,6 +10,11 @@ var modelo: String = ""
 var chave_salva: String = ""
 var sem_ia: bool = true
 var reduzir_tremor: bool = false  # ART-05
+# UI-10
+var tela_cheia: bool = false
+var vsync: bool = true
+var volume: float = 0.8  # de 0 a 1
+var voz_ligada: bool = true
 
 
 func _init(p_caminho: String = "user://config.cfg") -> void:
@@ -25,6 +30,10 @@ func carregar() -> void:
 	chave_salva = cfg.get_value("ia", "chave", "")
 	sem_ia = cfg.get_value("ia", "sem_ia", true)
 	reduzir_tremor = cfg.get_value("video", "reduzir_tremor", false)
+	tela_cheia = cfg.get_value("video", "tela_cheia", false)
+	vsync = cfg.get_value("video", "vsync", true)
+	volume = clampf(cfg.get_value("audio", "volume", 0.8), 0.0, 1.0)
+	voz_ligada = cfg.get_value("audio", "voz", true)
 
 
 func salvar() -> Error:
@@ -34,7 +43,31 @@ func salvar() -> Error:
 	cfg.set_value("ia", "chave", chave_salva)
 	cfg.set_value("ia", "sem_ia", sem_ia)
 	cfg.set_value("video", "reduzir_tremor", reduzir_tremor)
+	cfg.set_value("video", "tela_cheia", tela_cheia)
+	cfg.set_value("video", "vsync", vsync)
+	cfg.set_value("audio", "volume", volume)
+	cfg.set_value("audio", "voz", voz_ligada)
 	return cfg.save(caminho)
+
+
+## Põe em prática o vídeo e o áudio.
+func aplicar() -> void:
+	Ps1.reduzir_tremor(reduzir_tremor)
+	aplicar_volume(volume)
+	Voz.ligada = voz_ligada
+	if DisplayServer.get_name() == "headless":
+		return
+	DisplayServer.window_set_vsync_mode(
+		DisplayServer.VSYNC_ENABLED if vsync else DisplayServer.VSYNC_DISABLED)
+	var cheia := DisplayServer.window_get_mode() == DisplayServer.WINDOW_MODE_FULLSCREEN
+	if tela_cheia != cheia:  # não desfaz uma janela maximizada
+		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if tela_cheia
+			else DisplayServer.WINDOW_MODE_WINDOWED)
+
+
+static func aplicar_volume(valor: float) -> void:
+	AudioServer.set_bus_volume_db(0, linear_to_db(valor))
+	AudioServer.set_bus_mute(0, valor <= 0.0)
 
 
 ## A variável de ambiente vale mais que o arquivo (IA-04).

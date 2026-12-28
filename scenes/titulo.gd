@@ -43,7 +43,7 @@ func montar() -> void:
 	menu.add_theme_constant_override("separation", 8)
 	coluna.add_child(menu)
 	botao_jogar = botao(menu, "Jogar", func() -> void: ir.emit("jogar"))
-	botao_configurar = botao(menu, "Configurar IA", func() -> void: ir.emit("configuracao"))
+	botao_configurar = botao(menu, "Configuração", func() -> void: ir.emit("configuracao"))
 	botao(menu, "Sair", func() -> void: get_tree().quit())
 	var etiqueta := Folha.new(Folha.Tipo.FICHA)
 	menu.add_child(etiqueta)
