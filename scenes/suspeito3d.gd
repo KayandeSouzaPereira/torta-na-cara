@@ -1,0 +1,96 @@
+class_name Suspeito3D
+extends Node3D
+## Modelo de um suspeito. Sem modelo ainda, um cubo ocupa o lugar.
+
+const PASTA := "res://assets/models/%s.glb"
+const EM_LACO: Array[String] = ["parado", "falando", "pensando"]
+const TEMPO_DE_FALA := 2.5
+## Atlas do rosto: 4 colunas por 2 linhas (ART-06).
+const COLUNAS := 4
+
+var id: String = ""
+var emocao: String = "neutro"
+var animacao: String = "parado"
+var rosto: ShaderMaterial
+var player: AnimationPlayer
+
+var _cubo: MeshInstance3D
+var _fala_restante: float = 0.0
+
+
+func mostrar(p_id: String) -> void:
+	if p_id == id:
+		return
+	id = p_id
+	rosto = null
+	player = null
+	_cubo = null
+	_fala_restante = 0.0
+	for filho in get_children():
+		remove_child(filho)
+		filho.queue_free()
+	var caminho := PASTA % id
+	if ResourceLoader.exists(caminho):
+		var modelo: Node = (load(caminho) as PackedScene).instantiate()
+		add_child(modelo)
+		_vestir(modelo)
+		player = modelo.find_child("AnimationPlayer", true, false)
+		for nome in EM_LACO:
+			if player.has_animation(nome):
+				player.get_animation(nome).loop_mode = Animation.LOOP_LINEAR
+		player.animation_finished.connect(func(_nome: StringName) -> void: animar("parado"))
+	else:
+		_cubo = MeshInstance3D.new()
+		_cubo.mesh = BoxMesh.new()
+		_cubo.material_override = Ps1.material(null)
+		_cubo.position.y = 1.8
+		_cubo.rotation.x = 0.4
+		add_child(_cubo)
+	definir_emocao("neutro")
+	animar("parado")
+
+
+func definir_emocao(nome: String) -> void:
+	var i := maxi(0, LeitorResposta.EMOCOES.find(nome))
+	emocao = LeitorResposta.EMOCOES[i]
+	if rosto != null:
+		rosto.set_shader_parameter("uv_deslocamento",
+			Vector2(0.25 * (i % COLUNAS), 0.5 * floorf(i / float(COLUNAS))))
+
+
+## Animação ausente cai em "parado" (ART-07).
+func animar(nome: String) -> void:
+	_fala_restante = TEMPO_DE_FALA if nome == "falando" else 0.0
+	animacao = nome
+	if player == null:
+		return
+	if not player.has_animation(nome):
+		animacao = "parado"
+	player.play(animacao, 0.15)
+
+
+## Reação a uma fala: o gesto, ou só mexer a boca e os braços.
+func reagir(p_emocao: String, gesto: String) -> void:
+	definir_emocao(p_emocao)
+	animar("falando" if gesto == "nenhum" else gesto)
+
+
+func _process(delta: float) -> void:
+	if _cubo != null:
+		_cubo.rotate_y(delta * (4.0 if animacao == "pensando" else 0.6))
+	if _fala_restante > 0.0:
+		_fala_restante -= delta
+		if _fala_restante <= 0.0:
+			animar("parado")
+
+
+## Troca os materiais importados pelo shader PS1.
+func _vestir(modelo: Node) -> void:
+	for no in modelo.find_children("*", "MeshInstance3D", true, false):
+		var malha := no as MeshInstance3D
+		for i in malha.mesh.get_surface_count():
+			var original := malha.mesh.surface_get_material(i) as BaseMaterial3D
+			var material := Ps1.material(original.albedo_texture)
+			if original.resource_name == "rosto":
+				rosto = material
+			malha.set_surface_override_material(i, material)
