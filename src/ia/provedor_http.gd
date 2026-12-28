@@ -26,6 +26,12 @@ func _init(no: Node, base_url: String, modelo: String, chave: String) -> void:
 	_chave = chave
 
 
+func igual_a(outro: ProvedorIA) -> bool:
+	var http := outro as ProvedorHTTP
+	return http != null and http._base_url == _base_url \
+		and http._modelo == _modelo and http._chave == _chave
+
+
 ## Só na própria máquina: em serviço remoto o pedido extra gastaria cota.
 func aquecer() -> void:
 	if aquecendo or not Config.url_local(_base_url):

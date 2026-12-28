@@ -28,7 +28,12 @@ func nova(provedor: ProvedorIA = null) -> void:
 	sessao += 1
 	motor = MotorCaso.new()
 	motor.carregar(JSON.parse_string(FileAccess.get_file_as_string(CASO)))
-	servico = ServicoIA.new(provedor if provedor != null else config.criar_provedor(self))
+	if provedor == null:
+		provedor = config.criar_provedor(self)
+		# Uma carga em andamento continua valendo na partida nova (IA-17).
+		if servico != null and servico.provedor.aquecendo and provedor.igual_a(servico.provedor):
+			provedor = servico.provedor
+	servico = ServicoIA.new(provedor)
 
 
 ## Sem await: o jogo segue enquanto o modelo carrega (IA-17).

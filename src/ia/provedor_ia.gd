@@ -21,6 +21,11 @@ func aquecer() -> void:
 	pass
 
 
+## Mesmo serviço, modelo e chave.
+func igual_a(_outro: ProvedorIA) -> bool:
+	return false
+
+
 ## Pode ser corrotina: chame sempre com await.
 func gerar(_mensagens: Array[Dictionary]) -> Retorno:
 	return Retorno.new()

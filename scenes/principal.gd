@@ -33,7 +33,8 @@ func ir(destino: String) -> void:
 			ir("salao")
 		"titulo":
 			_descartar()
-			partida.encerrar()
+			partida.nova()  # relê a configuração, que pode ter mudado
+			partida.aquecer()  # IA-17
 			_mostrar(_criar("titulo"))
 		"configuracao":
 			var tela: Configuracao = load("res://scenes/configuracao.tscn").instantiate()
