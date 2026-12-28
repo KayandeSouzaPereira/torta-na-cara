@@ -67,6 +67,19 @@ func test_animacoes() -> void:  # ART-07
 		s.free()
 
 
+func test_reacoes_do_corpo_se_alternam() -> void:  # ART-07
+	for id in _com_modelo():
+		var s := _suspeito(id)
+		for emocao: String in LeitorResposta.EMOCOES:
+			var vistas := {}
+			for nome: String in Suspeito3D.REACOES_DA_EMOCAO[emocao]:
+				s.reagir(emocao, "nenhum")
+				igual(s.animacao, nome, "%s com %s" % [id, emocao])
+				vistas[s.animacao] = true
+			verificar(vistas.size() >= 2, "%s sempre igual" % emocao)
+		s.free()
+
+
 func test_os_tres_suspeitos_tem_modelo() -> void:
 	igual(_com_modelo().size(), Caso.caso()["suspeitos"].size(), "modelos")
 
