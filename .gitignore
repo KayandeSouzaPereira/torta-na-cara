@@ -1,0 +1,6 @@
+.godot/
+*.tmp
+__pycache__/
+tests/relatorios/
+config.cfg
+/build/

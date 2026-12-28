@@ -1,0 +1,275 @@
+{
+  "versao": 1,
+  "id": "torta_na_cara",
+  "titulo": "Torta na Cara",
+  "regras": {
+    "folego_max": 8,
+    "folego_por_acerto": 3,
+    "credibilidade_max": 5
+  },
+  "fatos_publicos": [
+    "O Barão Arquibaldo Merengue morreu na própria festa, no salão da mansão, com uma torta na cara.",
+    "A luz do salão ficou apagada das 21h10 às 21h15. Quando voltou, o Barão estava morto.",
+    "A festa começou às 20h. A polícia chegou às 22h.",
+    "Mais cedo, ao meio-dia, houve um almoço de prova do cardápio."
+  ],
+  "suspeitos": [
+    {
+      "id": "chantilly",
+      "nome": "Madame Chantilly",
+      "papel": "viúva do Barão",
+      "persona": "Dramática como uma novela. Desmaia por qualquer motivo, mas sempre em cima de um sofá. Fala de si mesma como 'uma viúva destroçada' e se preocupa demais com o próprio penteado.",
+      "tabu": "Fica nervosa e muda de assunto quando perguntam onde ela estava no apagão.",
+      "recusa": "Ai! Desmaiei. Volte quando eu acordar.",
+      "reservas": [
+        "Não me faça chorar, inspetor, esta maquiagem é importada!",
+        "Uma viúva destroçada não responde a isso sem um leque.",
+        "Ai, meu coração! Ou é o espartilho. Repita a pergunta."
+      ]
+    },
+    {
+      "id": "soluco",
+      "nome": "Palhaço Soluço",
+      "papel": "animador da festa",
+      "persona": "Palhaço falido e tristonho. Soluça no meio das frases quando está nervoso ('hic!'). Faz piadas ruins e pede desculpa por elas.",
+      "tabu": "Fica nervoso e soluça mais quando perguntam o que ele carrega ou por que faz barulho ao andar.",
+      "recusa": "Hic! Hic! Hic! Agora só com um copo d'água de cabeça para baixo.",
+      "reservas": [
+        "Hic! Desculpa, essa pergunta me deu soluço.",
+        "Eu responderia com uma piada, mas a última matou a plateia. Desculpa. Hic!",
+        "Pode repetir? O nariz tampou o ouvido."
+      ]
+    },
+    {
+      "id": "banha",
+      "nome": "Chef Bartolomeu Banha",
+      "papel": "cozinheiro da mansão",
+      "persona": "Enorme, orgulhoso e ofendido por natureza. Trata cada prato como um filho. Fala alto e usa termos franceses errados.",
+      "tabu": "Fica na defensiva quando criticam sua comida ou perguntam sobre o preparo da torta. Nega ter feito mal ao Barão.",
+      "recusa": "BASTA! Meu suflê está murchando de tanto ouvir você!",
+      "reservas": [
+        "Sacrebife! Isso é pergunta que se faça a um artista?",
+        "Eu não falo de boca cheia, e estou sempre de boca cheia.",
+        "Você interrompeu o descanso da minha massa!"
+      ]
+    }
+  ],
+  "topicos": [
+    {
+      "id": "almoco",
+      "descricao": "O almoço de prova do meio-dia ou a opinião do Barão sobre a comida",
+      "palavras_chave": ["almoço", "almoco", "suflê", "sufle", "ketchup", "comida", "cardápio", "cardapio"]
+    },
+    {
+      "id": "torta",
+      "descricao": "A torta: quem fez, quando ou como foi preparada",
+      "palavras_chave": ["torta", "receita", "forno", "sobremesa"]
+    },
+    {
+      "id": "luz",
+      "descricao": "O apagão: quem apagou a luz e quem sabia que ela apagaria",
+      "palavras_chave": ["luz", "apagão", "apagao", "escuro", "interruptor"]
+    }
+  ],
+  "provas": [
+    {
+      "id": "torta_gelada",
+      "nome": "Torta de miolo gelado",
+      "descricao": "Por fora, chantilly derretido. Por dentro, dura e gelada como um paralelepípedo no inverno.",
+      "inicial": true
+    },
+    {
+      "id": "laudo_galo",
+      "nome": "Laudo do galo",
+      "descricao": "Galo de 12 cm na testa do Barão. Causa: pancada de objeto muito duro. Observação do legista: 'cheiro de baunilha'.",
+      "inicial": true
+    },
+    {
+      "id": "bigode_batom",
+      "nome": "Bigode postiço com batom",
+      "descricao": "Caído na porta da despensa fria. A marca de batom é 'Viúva Alegre', feito sob encomenda para Madame Chantilly.",
+      "inicial": true
+    },
+    {
+      "id": "garfo_prata",
+      "nome": "Trilha de garfos de prata",
+      "descricao": "Vai do bufê, ao lado do passa-pratos, até o palco. No último garfo há tinta branca de palhaço.",
+      "inicial": true
+    },
+    {
+      "id": "ketchup_monogramado",
+      "nome": "Ketchup de bolso do Barão",
+      "descricao": "Frasco com monograma. Etiqueta escrita pelo Barão: 'Para salvar os pratos do Banha'.",
+      "inicial": true
+    },
+    {
+      "id": "etiqueta_freezer",
+      "nome": "Etiqueta do freezer",
+      "descricao": "'TORTA. NÃO MEXER. Congelar até virar pedra. Posta às 13h. Ass.: B. Banha'.",
+      "inicial": false
+    },
+    {
+      "id": "luva_chantilly",
+      "nome": "Luva de forno com chantilly",
+      "descricao": "Tamanho GGG, com 'B. Banha' bordado. Caiu do passa-pratos para o salão durante o apagão.",
+      "inicial": false
+    },
+    {
+      "id": "caderno_chef",
+      "nome": "Caderno de receitas do chef",
+      "descricao": "Página de hoje: 'Ele pôs KETCHUP no meu suflê. A vingança é um prato que se serve congelado'.",
+      "inicial": false
+    }
+  ],
+  "depoimentos": [
+    {
+      "id": "D1",
+      "suspeito": "chantilly",
+      "gatilho": "abertura",
+      "texto": "Quando a luz apagou, eu estava no salão, segurando a mão do meu marido. Não saí do lado dele nem um segundo!",
+      "verdadeiro": false,
+      "refutado_por": ["bigode_batom"],
+      "ao_refutar": {
+        "fala": "Está bem! Eu estava na despensa fria, aos beijos com o garçom! Olhe, até arranquei isto do freezer, no escuro, achando que era um bilhete de amor.",
+        "emocao": "chocado",
+        "gesto": "desmaiar",
+        "fato": "Você confessou ao inspetor que passou o apagão beijando o garçom na despensa fria e entregou a etiqueta que arrancou do freezer.",
+        "libera_provas": ["etiqueta_freezer"],
+        "libera_depoimentos": []
+      },
+      "termos_secretos": ["garçom", "beij", "despensa", "freezer", "etiqueta"]
+    },
+    {
+      "id": "D2",
+      "suspeito": "chantilly",
+      "gatilho": "topico",
+      "topico": "almoco",
+      "texto": "No almoço, meu marido pôs ketchup no suflê do chef. O silêncio foi tão grande que deu para ouvir o suflê murchar.",
+      "verdadeiro": true,
+      "refutado_por": []
+    },
+    {
+      "id": "D3",
+      "suspeito": "soluco",
+      "gatilho": "abertura",
+      "texto": "Eu, hic, fiquei no palco o apagão inteiro, fazendo malabarismo no escuro. Ninguém viu, mas foi lindo!",
+      "verdadeiro": false,
+      "refutado_por": ["garfo_prata"],
+      "ao_refutar": {
+        "fala": "Hic! Eu roubei a prataria do bufê! Aí uma luva enorme caiu do passa-pratos na minha cabeça, e eu roubei a luva também. Desculpa. Tome.",
+        "emocao": "triste",
+        "gesto": "derrubar_garfos",
+        "fato": "Você confessou ao inspetor que roubou a prataria do bufê durante o apagão e entregou a luva que caiu do passa-pratos na sua cabeça.",
+        "libera_provas": ["luva_chantilly"],
+        "libera_depoimentos": []
+      },
+      "termos_secretos": ["roub", "prataria", "garfo", "luva"]
+    },
+    {
+      "id": "D4",
+      "suspeito": "soluco",
+      "gatilho": "topico",
+      "topico": "luz",
+      "texto": "Fui eu que apaguei a luz, às 21h10. Era parte do número! O roteiro ficou pregado na cozinha a semana toda.",
+      "verdadeiro": true,
+      "refutado_por": []
+    },
+    {
+      "id": "D5",
+      "suspeito": "banha",
+      "gatilho": "abertura",
+      "texto": "No apagão, eu estava no fundo da cozinha, lavando panela. Nem cheguei perto do passa-pratos!",
+      "verdadeiro": false,
+      "refutado_por": ["luva_chantilly"],
+      "ao_refutar": {
+        "fala": "Certo, a luva é minha! Fui até o passa-pratos... conferir a decoração. No escuro. Com as duas mãos. É assim que os franceses fazem!",
+        "emocao": "nervoso",
+        "gesto": "suar",
+        "fato": "Você admitiu ao inspetor que esteve no passa-pratos durante o apagão e que a luva é sua. Diz que foi só conferir a decoração.",
+        "libera_provas": [],
+        "libera_depoimentos": []
+      },
+      "termos_secretos": ["luva"]
+    },
+    {
+      "id": "D6",
+      "suspeito": "banha",
+      "gatilho": "topico",
+      "topico": "torta",
+      "texto": "Minha torta saiu do forno na hora da festa, fofinha como uma nuvem. Não machucaria nem uma mosca!",
+      "verdadeiro": false,
+      "refutado_por": ["torta_gelada", "laudo_galo", "etiqueta_freezer"],
+      "ao_refutar": {
+        "fala": "Está bem, estava congelada! É alta gastronomia! Mas alguém deve ter posto a torta no freezer sem eu saber.",
+        "emocao": "bravo",
+        "gesto": "bater_mesa",
+        "fato": "Você admitiu ao inspetor que a torta estava congelada. Diz que outra pessoa a colocou no freezer.",
+        "libera_provas": [],
+        "libera_depoimentos": ["D7"]
+      },
+      "termos_secretos": ["congel", "freezer"]
+    },
+    {
+      "id": "D7",
+      "suspeito": "banha",
+      "gatilho": "revelacao",
+      "texto": "Não fui eu que congelei a torta. Qualquer um entra na minha cozinha!",
+      "verdadeiro": false,
+      "refutado_por": ["etiqueta_freezer", "caderno_chef"],
+      "ao_refutar": {
+        "fala": "Essa letra pode ser de qualquer Bartolomeu Banha! Há dezenas de nós!",
+        "emocao": "nervoso",
+        "gesto": "suar",
+        "fato": "O inspetor provou que foi você quem congelou a torta. Você insiste que a letra é de outro Bartolomeu Banha.",
+        "libera_provas": [],
+        "libera_depoimentos": []
+      },
+      "termos_secretos": []
+    },
+    {
+      "id": "D8",
+      "suspeito": "banha",
+      "gatilho": "topico",
+      "topico": "almoco",
+      "texto": "O Barão amava a minha comida! Nunca mudou um grão de sal!",
+      "verdadeiro": false,
+      "refutado_por": ["ketchup_monogramado"],
+      "ao_refutar": {
+        "fala": "KETCHUP! No meu suflê! Eu chorei dentro da batedeira! Escrevi tudo aqui no meu caderno, leia a minha dor! Espere. Devolva o caderno.",
+        "emocao": "bravo",
+        "gesto": "bater_mesa",
+        "fato": "Você admitiu ao inspetor que ficou furioso porque o Barão pôs ketchup no seu suflê, e ele ficou com o seu caderno de receitas.",
+        "libera_provas": ["caderno_chef"],
+        "libera_depoimentos": []
+      },
+      "termos_secretos": ["ketchup", "caderno", "vingan"]
+    }
+  ],
+  "acusacao": {
+    "culpado": "banha",
+    "categorias": {
+      "arma": ["etiqueta_freezer"],
+      "oportunidade": ["luva_chantilly"],
+      "motivo": ["caderno_chef"]
+    },
+    "minimo_para_condenar": 2,
+    "finais": {
+      "perfeito": {
+        "titulo": "Justiça servida gelada",
+        "texto": "Banha arranca o chapéu: 'Sim! Fui eu! Congelei a torta, esperei a luz apagar e arremessei pelo passa-pratos! Ele pôs KETCHUP no meu SUFLÊ!' O júri chora. Até o ketchup chora."
+      },
+      "bom": {
+        "titulo": "Condenado, com farelos",
+        "texto": "Banha é preso, mas uma ponta ficou solta. O delegado dá parabéns e, em seguida, uma tortada."
+      },
+      "fraco": {
+        "titulo": "O culpado escapou",
+        "texto": "Era ele! Mas faltaram provas. Banha é solto e abre um restaurante chamado 'Inocente'."
+      },
+      "errado": {
+        "titulo": "Torta de climão",
+        "texto": "Você prendeu a pessoa errada. No dia seguinte, chega à delegacia uma torta de presente. Ela está muito, muito dura."
+      }
+    }
+  }
+}
