@@ -119,6 +119,31 @@ func test_servico_remoto_nao_e_aquecido() -> void:  # IA-17
 	no.queue_free()
 
 
+func test_carga_comeca_no_titulo_e_vale_na_partida() -> void:  # IA-17
+	var s := _servidor([])
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_carga.cfg")
+	partida.config.base_url = s.url()
+	partida.config.modelo = "m"
+	partida.config.sem_ia = false
+	arvore.root.add_child(partida)
+	var principal: Control = load("res://scenes/principal.tscn").instantiate()
+	principal.partida = partida
+	arvore.root.add_child(principal)
+	var do_titulo: ProvedorIA = partida.servico.provedor
+	verificar(do_titulo.aquecendo, "o título não começou a carga")
+	principal.ir("jogar")
+	verificar(partida.servico.provedor == do_titulo, "a partida perdeu a carga")
+	await arvore.create_timer(0.25).timeout
+	igual(s.pedidos.size(), 1, "pedidos de carga")
+	partida.config.modelo = "outro"
+	principal.ir("titulo")
+	verificar(partida.servico.provedor != do_titulo, "modelo trocado não carregou")
+	principal.free()
+	partida.free()
+	s.queue_free()
+
+
 func test_so_https_fora_da_maquina() -> void:  # IA-06
 	for url in ["https://api.exemplo.com/v1", "http://localhost:11434/v1", "http://127.0.0.1/v1"]:
 		verificar(Config.url_permitida(url), "recusou " + url)
