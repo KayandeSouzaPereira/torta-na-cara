@@ -18,6 +18,7 @@ var campo_url: LineEdit
 var campo_modelo: LineEdit
 var campo_chave: LineEdit
 var caixa_sem_ia: CheckBox
+var caixa_tremor: CheckBox
 var botao_testar: Button
 var situacao: Label
 
@@ -30,10 +31,10 @@ func _ready() -> void:
 	var margem := MarginContainer.new()
 	margem.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
 	for lado in ["left", "right", "top", "bottom"]:
-		margem.add_theme_constant_override("margin_" + lado, 40)
+		margem.add_theme_constant_override("margin_" + lado, 24)
 	add_child(margem)
 	var coluna := VBoxContainer.new()
-	coluna.add_theme_constant_override("separation", 12)
+	coluna.add_theme_constant_override("separation", 8)
 	margem.add_child(coluna)
 
 	_rotulo(coluna, "Configurar IA")
@@ -49,6 +50,11 @@ func _ready() -> void:
 	_rotulo(coluna, "Chave")
 	campo_chave = _campo(coluna, config.chave_salva, "deixe vazio em servidor local")
 	campo_chave.secret = true  # IA-05
+
+	caixa_tremor = CheckBox.new()
+	caixa_tremor.text = "Reduzir o tremor da imagem"
+	caixa_tremor.button_pressed = config.reduzir_tremor
+	coluna.add_child(caixa_tremor)
 
 	botao_testar = _botao(coluna, "Testar conexão", testar)
 	situacao = _rotulo(coluna, "")
@@ -86,6 +92,8 @@ func salvar() -> void:
 	config.modelo = campo_modelo.text.strip_edges()
 	config.chave_salva = campo_chave.text.strip_edges()
 	config.sem_ia = caixa_sem_ia.button_pressed
+	config.reduzir_tremor = caixa_tremor.button_pressed
+	Ps1.reduzir_tremor(config.reduzir_tremor)
 	if config.salvar() != OK:
 		situacao.text = "Não foi possível salvar a configuração."
 		return

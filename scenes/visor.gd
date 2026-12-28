@@ -1,0 +1,43 @@
+class_name Visor
+extends SubViewportContainer
+## O 3D é desenhado em 320x240 e ampliado 3x sem suavização (ART-02). A interface
+## fica por cima, fora daqui (ART-03).
+
+const AMPLIACAO := 3
+const TAMANHO := Vector2(960, 720)
+const FUNDO := Color(0.24, 0.07, 0.11)  # vinho
+
+var tela3d: SubViewport
+var camera: Camera3D
+
+
+func _init() -> void:
+	stretch = true
+	stretch_shrink = AMPLIACAO
+	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	size = TAMANHO
+
+	tela3d = SubViewport.new()
+	tela3d.own_world_3d = true
+	tela3d.msaa_3d = Viewport.MSAA_DISABLED
+	tela3d.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+	add_child(tela3d)
+
+	camera = Camera3D.new()
+	camera.fov = 40.0
+	tela3d.add_child(camera)
+
+	var ambiente := Environment.new()
+	ambiente.background_mode = Environment.BG_COLOR
+	ambiente.background_color = FUNDO
+	ambiente.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	ambiente.ambient_light_color = Color(0.55, 0.52, 0.5)
+	var mundo := WorldEnvironment.new()
+	mundo.environment = ambiente
+	tela3d.add_child(mundo)
+
+	var luz := DirectionalLight3D.new()
+	luz.rotation = Vector3(-0.6, 0.5, 0.0)
+	luz.light_energy = 0.6
+	tela3d.add_child(luz)

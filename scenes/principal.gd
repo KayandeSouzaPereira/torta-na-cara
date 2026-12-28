@@ -21,6 +21,7 @@ func _ready() -> void:
 	theme.default_font_size = 20  # UI-01
 	if partida == null:
 		partida = get_node("/root/Partida")
+	Ps1.reduzir_tremor(partida.config.reduzir_tremor)
 	ir("titulo")
 
 
