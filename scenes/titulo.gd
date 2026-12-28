@@ -6,8 +6,8 @@ const FONTE := preload("res://assets/fonts/Shrikhand-Regular.ttf")
 const CREME := Color(1.0, 0.96, 0.86)
 const VINHO := Color(0.42, 0.06, 0.14)
 const MOSTARDA := Color(0.93, 0.68, 0.18)
-const ALVO := Vector3(0.0, 0.6, 0.0)
-const DISTANCIA := 12.0
+const ALVO := Vector3(-0.35, 0.55, 0.0)
+const DISTANCIA := 9.6
 const INCLINACAO := -0.45
 
 var botao_jogar: Button

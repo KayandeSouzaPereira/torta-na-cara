@@ -7,6 +7,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
+from mathutils import Vector
+
 import comum as c
 
 MOSTARDA, VINHO, ABACATE = (190, 140, 40), (108, 30, 46), (104, 122, 56)
@@ -53,9 +55,9 @@ def atlas():
     for j in (14, 21, 28):
         t.elipse(x + 16, y + j, 2, 2, ESCURO)
     pintar(PELE_C, PELE)
-    x, y = pintar(CABELO, (196, 196, 204))
+    x, y = pintar(CABELO, (96, 58, 38))
     for i in range(0, 32, 5):
-        t.linha(x + i, y, x + i + 4, y + 31, (150, 150, 162))
+        t.linha(x + i, y, x + i + 4, y + 31, (66, 38, 26))
     x, y = pintar(SAPATO, (26, 20, 24))
     t.elipse(x + 8, y + 8, 4, 2, (130, 130, 140))
     pintar(OURO, (232, 190, 72))
@@ -89,7 +91,7 @@ def salao(m):
     m.face([(-3.4, -2.3, 0.02), (3.4, -2.3, 0.02), (3.4, 1.3, 0.02), (-3.4, 1.3, 0.02)], TAPETE)
 
     # mesas de festa com bolo
-    for mx in (-4.6, 4.6):
+    for mx in (-4.0, 4.0):
         m.tubo(0.0, 1.3, 1.15, 0.95, 10, TOALHA, tampa=True, centro=(mx, 3.4))
         z, raio = 1.3, 0.62
         for _andar in range(3):
@@ -115,6 +117,99 @@ def salao(m):
         m.caixa((0.95 * math.cos(a), 3.6 + 0.95 * math.sin(a), 5.80), (0.12, 0.12, 0.16), OURO)
 
 
+# A cabeça está virada para a câmera: u aponta para a direita, v para o alto do
+# rosto e w para fora dele.
+CABECA = Vector((-1.95, -0.60, 0.98))
+ESCALA = 1.4
+U = Vector((1.0, 0.0, 0.0))
+V = Vector((0.0, 0.707, 0.707))
+W = U.cross(V)
+
+
+def no_rosto(u, v, w):
+    return CABECA + (U * u + V * v + W * w) * ESCALA
+
+
+def caixa_no_rosto(m, centro, tamanho, celula):
+    cu, cv, cw = centro
+    u, v, w = (t / 2 for t in tamanho)
+    p = [no_rosto(cu + i * u, cv + j * v, cw + k * w)
+         for k in (-1, 1) for j in (-1, 1) for i in (-1, 1)]
+    for a, b, c_, d in ((4, 5, 7, 6), (1, 0, 2, 3), (0, 4, 6, 2), (5, 1, 3, 7),
+                        (6, 7, 3, 2), (0, 1, 5, 4)):
+        m.face([p[a], p[b], p[c_], p[d]], celula)
+
+
+def mancha(m, centro, raios, borda, topo, celula):
+    """Borrão de bordas irregulares: um leque do miolo alto até a borda rente."""
+    cu, cv = centro
+    n = len(raios)
+    pontos = [no_rosto(cu + r * math.cos(2 * math.pi * i / n),
+                       cv + r * math.sin(2 * math.pi * i / n), borda)
+              for i, r in enumerate(raios)]
+    meio = no_rosto(cu, cv, topo)
+    for i in range(n):
+        m.face([meio, pontos[i], pontos[(i + 1) % n]], celula)
+
+
+def tortada(m):
+    """A torta foi atirada: esborrachada no rosto, escorrendo, com a forma
+    escorregando para o lado e a massa em pedaços."""
+    caixa_no_rosto(m, (0, 0, -0.40), (0.96, 0.96, 0.80), PELE_C)
+    caixa_no_rosto(m, (0, 0.52, -0.42), (1.02, 0.14, 0.80), CABELO)
+    for lado in (-0.53, 0.53):
+        caixa_no_rosto(m, (lado, 0.12, -0.46), (0.12, 0.70, 0.66), CABELO)
+    # o que sobrou à vista: um olho em xis e o bigode
+    for giro in (-1, 1):
+        for passo in range(-2, 3):
+            caixa_no_rosto(m, (0.27 + passo * 0.045, 0.22 + giro * passo * 0.045, 0.02),
+                           (0.07, 0.07, 0.03), SAPATO)
+    for u, v in ((-0.22, -0.24), (-0.08, -0.20), (0.08, -0.20), (0.22, -0.24)):
+        caixa_no_rosto(m, (u, v, 0.03), (0.17, 0.08, 0.04), CABELO)
+
+    mancha(m, (-0.14, 0.08), [0.78, 0.40, 0.66, 0.36, 0.56, 0.34, 0.70, 0.30,
+                              0.46, 0.24, 0.52, 0.28, 0.36, 0.22, 0.62, 0.34],
+           0.04, 0.30, CHANTILLY)
+    mancha(m, (-0.20, 0.10), [0.34, 0.24, 0.38, 0.20, 0.30, 0.22, 0.36, 0.20], 0.20, 0.42, CHANTILLY)
+    for u, v, comprimento in ((-0.44, -0.30, 0.42), (-0.14, -0.38, 0.26), (0.40, -0.02, 0.34)):
+        caixa_no_rosto(m, (u, v - comprimento / 2, 0.07), (0.11, comprimento, 0.07), CHANTILLY)
+        caixa_no_rosto(m, (u, v - comprimento, 0.08), (0.16, 0.12, 0.10), CHANTILLY)
+    caixa_no_rosto(m, (-0.02, 0.36, 0.34), (0.20, 0.20, 0.20), CEREJA)
+    for u, v, w, t in ((-0.46, 0.34, 0.16, 0.20), (-0.30, -0.06, 0.34, 0.17),
+                       (-0.60, 0.02, 0.10, 0.14), (0.06, 0.46, 0.10, 0.13)):
+        caixa_no_rosto(m, (u, v, w), (t, t * 0.7, 0.10), MASSA)
+
+    # a forma, amassada de quina, deslizando pelo lado do rosto
+    centro = Vector((-3.10, -1.10, 0.52))
+    eixo_a = Vector((0.45, -0.20, 0.87)).normalized()
+    eixo_b = Vector((0.0, 1.0, 0.23)).normalized()
+
+    def anel(raio, fundura):
+        frente = eixo_a.cross(eixo_b)
+        return [centro + (eixo_a * math.cos(2 * math.pi * i / 12)
+                          + eixo_b * math.sin(2 * math.pi * i / 12)) * raio + frente * fundura
+                for i in range(12)]
+    fora, dentro = anel(0.68, 0.0), anel(0.46, 0.25)
+    for i in range(12):
+        j = (i + 1) % 12
+        for faixa, celula in (([fora[i], fora[j], dentro[j], dentro[i]], FORMA),):
+            m.face(faixa, celula)
+            m.face(list(reversed(faixa)), MASSA if i % 3 else FORMA)
+    m.face(dentro, FORMA)
+    m.face(list(reversed(dentro)), CHANTILLY)
+
+    # pedaços de massa e gotas lançados para longe do golpe
+    for x, y, z, t in ((-3.30, -1.30, 0.10, 0.26), (-2.55, -1.75, 0.08, 0.20),
+                       (-1.55, -1.70, 0.07, 0.18), (-0.95, -1.55, 0.06, 0.13),
+                       (-3.00, 0.45, 0.09, 0.22), (-2.20, 0.75, 0.07, 0.15),
+                       (-0.45, -0.50, 1.20, 0.16), (0.15, -0.05, 1.16, 0.11)):
+        m.caixa((x, y, z), (t, t * 0.8, t * 0.6), MASSA, topo_escala=0.6)
+        m.caixa((x + t * 0.8, y - t * 0.3, z), (t * 0.6, t * 0.6, t * 0.4), CHANTILLY)
+    for x, y, r in ((-3.55, -0.75, 0.30), (-2.10, -1.55, 0.36), (-1.35, -1.90, 0.16),
+                    (-3.60, -1.85, 0.14), (-2.90, -2.05, 0.20), (-3.95, -1.30, 0.10)):
+        disco(m, (x, y, 0.06), r, CHANTILLY, 7)
+
+
 def barao(m):
     """Deitado de costas, cabeça à esquerda de quem olha, pés para cima à direita."""
     y = -0.4
@@ -134,16 +229,7 @@ def barao(m):
         m.caixa((-0.55, y + dy, 0.22), (0.46, 0.95, 0.30), TERNO)
         m.caixa((-0.55, y + dy * 1.6, 0.20), (0.36, 0.36, 0.22), PELE_C)
 
-    hx = -1.75
-    m.caixa((hx, y, 0.45), (0.95, 0.90, 0.70), PELE_C)
-    m.caixa((hx - 0.55, y, 0.42), (0.22, 1.00, 0.66), CABELO)
-
-    # a torta, levemente torta, cobrindo o rosto
-    m.tubo(0.80, 1.00, 0.68, 0.80, 12, FORMA, fundo=True, centro=(hx, y))
-    m.tubo(1.00, 1.12, 0.82, 0.78, 12, MASSA, centro=(hx, y))
-    m.tubo(1.12, 1.34, 0.76, 0.46, 12, CHANTILLY, centro=(hx, y))
-    m.tubo(1.34, 1.52, 0.46, 0.10, 12, CHANTILLY, tampa=True, centro=(hx, y))
-    m.caixa((hx + 0.05, y - 0.05, 1.62), (0.22, 0.22, 0.20), CEREJA)
+    tortada(m)
 
     # respingos, monóculo e taça caída
     for x, dy, r in ((-3.0, -0.6, 0.28), (-2.6, 1.0, 0.18), (-0.9, -1.5, 0.22),
