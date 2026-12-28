@@ -29,6 +29,7 @@ func ir(destino: String) -> void:
 		"jogar":
 			_descartar()
 			partida.nova()
+			partida.aquecer()
 			ir("salao")
 		"titulo":
 			_descartar()

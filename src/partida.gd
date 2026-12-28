@@ -31,6 +31,11 @@ func nova(provedor: ProvedorIA = null) -> void:
 	servico = ServicoIA.new(provedor if provedor != null else config.criar_provedor(self))
 
 
+## Sem await: o jogo segue enquanto o modelo carrega (IA-17).
+func aquecer() -> void:
+	servico.provedor.aquecer()
+
+
 func encerrar() -> void:
 	sessao += 1
 
