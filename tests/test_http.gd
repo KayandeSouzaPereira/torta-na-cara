@@ -77,6 +77,15 @@ func test_tempo_esgotado() -> void:  # IA-03
 	s.queue_free()
 
 
+func test_codigo_do_jogo_nao_escreve_em_log() -> void:  # IA-05
+	var escrita := RegEx.create_from_string("\\b(print\\w*|push_error|push_warning)\\(")
+	for pasta: String in ["res://src", "res://src/ia", "res://src/motor", "res://scenes"]:
+		for arquivo in DirAccess.get_files_at(pasta):
+			if arquivo.ends_with(".gd"):
+				var fonte := FileAccess.get_file_as_string(pasta.path_join(arquivo))
+				verificar(escrita.search(fonte) == null, "escreve em log: " + arquivo)
+
+
 func test_so_https_fora_da_maquina() -> void:  # IA-06
 	for url in ["https://api.exemplo.com/v1", "http://localhost:11434/v1", "http://127.0.0.1/v1"]:
 		verificar(Config.url_permitida(url), "recusou " + url)
