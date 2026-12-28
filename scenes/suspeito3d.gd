@@ -7,6 +7,13 @@ const EM_LACO: Array[String] = ["parado", "falando", "pensando"]
 const TEMPO_DE_FALA := 2.5
 ## Atlas do rosto: 4 colunas por 2 linhas (ART-06).
 const COLUNAS := 4
+## Sem gesto, a emoção escolhe a reação do corpo (ART-07).
+const REACAO_DA_EMOCAO := {
+	"feliz": "rir", "triste": "chorar", "bravo": "apontar", "nervoso": "suar",
+	"chocado": "assustar", "desconfiado": "cruzar_bracos", "ofendido": "negar",
+}
+## Segundos parado até o tique do personagem (leque, luva, soluço).
+const ESPERA_DO_TIQUE := 7.0
 
 var id: String = ""
 var emocao: String = "neutro"
@@ -16,6 +23,7 @@ var player: AnimationPlayer
 
 var _cubo: MeshInstance3D
 var _fala_restante: float = 0.0
+var _ate_o_tique: float = ESPERA_DO_TIQUE
 
 
 func mostrar(p_id: String) -> void:
@@ -62,6 +70,7 @@ func definir_emocao(nome: String) -> void:
 func animar(nome: String) -> void:
 	_fala_restante = TEMPO_DE_FALA if nome == "falando" else 0.0
 	animacao = nome
+	_ate_o_tique = ESPERA_DO_TIQUE
 	if player == null:
 		return
 	if not player.has_animation(nome):
@@ -69,15 +78,19 @@ func animar(nome: String) -> void:
 	player.play(animacao, 0.15)
 
 
-## Reação a uma fala: o gesto, ou só mexer a boca e os braços.
+## Reação a uma fala: o gesto pedido, o da emoção, ou só mexer a boca e os braços.
 func reagir(p_emocao: String, gesto: String) -> void:
 	definir_emocao(p_emocao)
-	animar("falando" if gesto == "nenhum" else gesto)
+	animar(REACAO_DA_EMOCAO.get(emocao, "falando") if gesto == "nenhum" else gesto)
 
 
 func _process(delta: float) -> void:
 	if _cubo != null:
 		_cubo.rotate_y(delta * (4.0 if animacao == "pensando" else 0.6))
+	if animacao == "parado" and player != null:
+		_ate_o_tique -= delta
+		if _ate_o_tique <= 0.0:
+			animar("tique")
 	if _fala_restante > 0.0:
 		_fala_restante -= delta
 		if _fala_restante <= 0.0:

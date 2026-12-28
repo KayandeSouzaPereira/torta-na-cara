@@ -181,6 +181,36 @@ def animacoes(objetos, nome_raiz, extras=None):
     ombros = {**bracos(-45, 55), "Tronco": {"pos": (0, 0, 0.12)}, "Cabeca": {"rot": (0, 14, 0)}}
     animar("dar_de_ombros", {0: {}, 8: ombros, 22: ombros, 30: {}})
 
+    def sacode(rot, sobe):
+        return {**bracos(-55, -22), "Cabeca": {"rot": (-16, rot, 0)}, "Tronco": {"pos": (0, 0, sobe)}}
+    animar("rir", {0: {}, 6: sacode(7, 0.10), 11: sacode(-7, 0.0), 16: sacode(7, 0.10),
+                   21: sacode(-7, 0.0), 26: sacode(7, 0.10), 34: {}})
+
+    def pranto(lado):
+        return {**bracos(-132, -26), "Cabeca": {"rot": (22, 6 * lado, 0)},
+                "Tronco": {"rot": (8, 2 * lado, 0)}}
+    animar("chorar", {0: {}, 10: pranto(1), 18: pranto(-1), 26: pranto(1), 34: pranto(-1),
+                      42: pranto(1), 52: {}})
+
+    def nao(lado):
+        return {"Cabeca": {"rot": (0, 0, 28 * lado)}, "BracoD": {"rot": (-105, 24 * lado, 0)}}
+    animar("negar", {0: {}, 6: nao(1), 12: nao(-1), 18: nao(1), 24: nao(-1), 32: {}})
+
+    dedo = {"BracoE": {"rot": (-92, -6, 0)}, "Tronco": {"rot": (14, 0, -8)},
+            "Cabeca": {"rot": (6, 0, 0)}}
+    animar("apontar", {0: {}, 7: dedo, 30: dedo, 40: {}})
+
+    pulo = {**bracos(-105, 72), "Cabeca": {"rot": (-22, 0, 0)},
+            "Tronco": {"pos": (0, 0, 0.32), "rot": (-10, 0, 0), "esc": (0.95, 1, 1.07)}}
+    animar("assustar", {0: {}, 4: pulo, 16: pulo, 22: {"Tronco": {"esc": (1.05, 1, 0.94)}}, 30: {}})
+
+    cruzado = {"BracoD": {"rot": (-62, -48, 0)}, "BracoE": {"rot": (-78, 48, 0)},
+               "Cabeca": {"rot": (4, -14, 10)}, "Tronco": {"rot": (-5, 0, 0)}}
+    animar("cruzar_bracos", {0: {}, 10: cruzado, 45: cruzado, 55: {}})
+
+    # O tique de cada um vem em `extras`; sem ele, fica em repouso.
+    animar("tique", {0: {}, 40: {}})
+
 
 def concluir(nome, objetos, nome_raiz, extras=None):
     total = c.triangulos()
