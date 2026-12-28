@@ -1,6 +1,6 @@
 # Torta na Cara
 
-Jogo de detetive pastelão com interrogatório por IA. Etapa 1 pronta; render PS1 (T06) e Chef Banha (T07) esperando o Portão 2. Os outros suspeitos ainda são um cubo.
+Jogo de detetive pastelão com interrogatório por IA. Os três suspeitos aparecem sentados numa sala de interrogatório, e arrastar o mouse gira a vista. O salão ainda é em texto (T08).
 
 ## Jogar
 
@@ -38,4 +38,4 @@ Regras de trabalho em `AGENTS.md`, specs em `specs/`.
 blender -b --python-exit-code 1 -P art/blender/banha.py
 ```
 
-Gera `assets/models/banha.glb` e as prévias em `art/previews/`. O render PS1 pode ser visto sozinho em `scenes/teste_ps1.tscn`.
+Há um script por modelo (`banha`, `chantilly`, `soluco`, `sala_interrogatorio`). Cada um gera o `.glb` em `assets/models/` e as prévias em `art/previews/`. O render PS1 pode ser visto sozinho em `scenes/teste_ps1.tscn`.

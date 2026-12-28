@@ -1,0 +1,144 @@
+"""Palhaço Soluço, sentado: magro, sapatos enormes e calça larga cheia de garfos.
+Uso: blender -b -P art/blender/soluco.py"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+sys.dont_write_bytecode = True
+
+import comum as c
+import personagem as p
+
+PELE, BRANCO, VERMELHO = (226, 176, 146), (246, 242, 232), (204, 40, 44)
+AZUL, AMARELO, LARANJA = (70, 104, 150), (222, 188, 70), (222, 108, 34)
+ABACATE, PRATA, ESCURO = (112, 130, 52), (198, 204, 212), (48, 34, 34)
+
+CALCA, CAMISA, ROSTO, CABELO, SAPATO, GARFO, LUVA, GRAVATA, CHAPEU = range(9)
+
+
+def atlas_corpo():
+    def calca(t, x, y):
+        t.ret(x, y, 32, 32, AZUL)
+        for i in range(0, 32, 16):
+            t.ret(x + i + 3, y + 3, 9, 9, AMARELO)
+            t.ret(x + (i + 11) % 32, y + 19, 9, 9, ABACATE)
+
+    def camisa(t, x, y):
+        t.ret(x, y, 32, 32, AMARELO)
+        for i in range(2, 32, 8):
+            t.ret(x + i, y, 3, 32, (190, 150, 46))
+        for j in (8, 18, 28):
+            t.elipse(x + 16, y + j, 2, 2, VERMELHO)
+
+    def sapato(t, x, y):
+        t.ret(x, y, 32, 32, VERMELHO)
+        t.ret(x, y + 24, 32, 8, ESCURO)
+        t.elipse(x + 9, y + 8, 4, 3, BRANCO)
+
+    def garfo(t, x, y):
+        t.ret(x, y, 32, 32, PRATA)
+        t.ret(x + 4, y, 6, 32, BRANCO)
+
+    def gravata(t, x, y):
+        t.ret(x, y, 32, 32, ABACATE)
+        for i in range(6, 32, 10):
+            t.elipse(x + i, y + 16, 3, 3, BRANCO)
+
+    return p.atlas("soluco", [calca, camisa, BRANCO, LARANJA, sapato, garfo, BRANCO,
+                              gravata, (90, 90, 100)], AZUL)
+
+
+def pintura(elipse):
+    for x in (19, 44):
+        elipse(x, 25, 11, 13, (168, 190, 214))  # sombra triste nos olhos
+    elipse(32, 52, 17, 12, (240, 200, 196))  # contorno da boca
+
+
+def nariz_e_lagrima(emocao, linha):
+    linha(49, 33, 49, 38, (70, 104, 150), 3)  # lágrima pintada
+
+
+ESTILO = {"pele": BRANCO, "rosado": (232, 140, 130), "boca": VERMELHO, "nariz": VERMELHO,
+          "antes": pintura, "depois": nariz_e_lagrima}
+
+# Garfos espetados na calça: (x, y, z, inclinação em x)
+GARFOS = [(-0.50, -0.62, 1.00, 0.05), (-0.30, -0.30, 1.02, -0.07), (0.34, -0.55, 1.02, 0.08),
+          (0.56, -0.22, 0.98, 0.12), (-0.58, -0.20, 0.98, -0.12), (0.18, -0.20, 1.02, 0.02)]
+
+
+def modelo():
+    corpo_mat = c.material("corpo", atlas_corpo())
+    rosto_mat = c.material("rosto", p.atlas_rosto("soluco", ESTILO))
+    raiz = c.vazio("Soluco")
+
+    pernas = c.Malha(corpo_mat)
+    for x in (-0.33, 0.33):
+        pernas.caixa((x, -0.34, 0.93), (0.56, 0.84, 0.28), CALCA)  # calça larga
+        pernas.caixa((x, -0.70, 0.56), (0.42, 0.34, 0.64), CALCA, topo_escala=1.15)
+        pernas.caixa((x, -0.70, 0.22), (0.14, 0.14, 0.14), ROSTO)  # tornozelo fino
+        pernas.caixa((x, -0.98, 0.11), (0.52, 0.96, 0.22), SAPATO)  # sapatão
+        pernas.caixa((x, -1.42, 0.17), (0.40, 0.20, 0.30), SAPATO)  # bico
+    pernas.objeto("Pernas", pai=raiz)
+
+    garfos = []
+    for i, (x, y, z, inclina) in enumerate(GARFOS):
+        m = c.Malha(corpo_mat)
+        m.caixa((x, y, z + 0.14), (0.05, 0.03, 0.30), GARFO)
+        m.face([(x - 0.08, y - 0.02, z + 0.28), (x + 0.08, y - 0.02, z + 0.28),
+                (x + 0.08 + inclina, y - 0.02, z + 0.46), (x - 0.08 + inclina, y - 0.02, z + 0.46)],
+               GARFO)
+        m.face([(x + 0.08, y - 0.02, z + 0.28), (x - 0.08, y - 0.02, z + 0.28),
+                (x - 0.08 + inclina, y - 0.02, z + 0.46), (x + 0.08 + inclina, y - 0.02, z + 0.46)],
+               GARFO)
+        garfos.append(m.objeto(f"Garfo{i}", origem=(x, y, z + 0.2), pai=raiz))
+
+    m = c.Malha(corpo_mat)
+    m.caixa((0, 0, 0.60), (0.66, 0.46, 0.40), CALCA)
+    m.caixa((0, 0, 1.18), (0.50, 0.36, 0.80), CAMISA, topo_escala=1.12)
+    m.caixa((-0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
+    m.caixa((0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
+    m.caixa((0, 0, 1.66), (0.16, 0.16, 0.18), ROSTO)  # pescoço fino
+    tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
+
+    m = c.Malha(corpo_mat)
+    m.caixa((0, 0, 2.02), (0.60, 0.54, 0.62), ROSTO)
+    for x in (-0.38, 0.38):
+        m.caixa((x, 0.02, 2.10), (0.24, 0.36, 0.34), CABELO, topo_escala=0.6)
+    m.tubo(2.33, 2.37, 0.30, 0.30, 8, CHAPEU, tampa=True)
+    m.tubo(2.37, 2.66, 0.18, 0.15, 8, CHAPEU, tampa=True)
+    m.caixa((0.12, -0.17, 2.62), (0.10, 0.06, 0.26), GRAVATA)  # flor murcha
+    cabeca = m.objeto("Cabeca", origem=(0, 0, 1.72), pai=tronco)
+    p.rosto_plano(rosto_mat, cabeca, 0.28, -0.28, 1.74, 2.31)
+
+    bracos = []
+    for nome, lado in (("BracoD", -1), ("BracoE", 1)):
+        x = lado * 0.40
+        m = c.Malha(corpo_mat)
+        m.caixa((x, 0, 1.16), (0.15, 0.17, 0.76), CAMISA)
+        m.caixa((x, 0, 0.68), (0.26, 0.24, 0.24), LUVA)
+        bracos.append(m.objeto(nome, origem=(x, 0, 1.50), pai=tronco))
+
+    p.sentar(tronco)
+    return [raiz, tronco, cabeca, *bracos, *garfos]
+
+
+def queda():
+    """No gesto de derrubar garfos, eles saltam da calça e caem no chão."""
+    voando, chao = {}, {}
+    for i, (x, y, z, _inclina) in enumerate(GARFOS):
+        lado = -1 if x < 0 else 1
+        voando[f"Garfo{i}"] = {"pos": (0.45 * lado, -0.1, 0.45), "rot": (40, 90 * lado, 0)}
+        chao[f"Garfo{i}"] = {"pos": (0.75 * lado, -0.25 + 0.1 * (i % 3), -z - 0.15),
+                             "rot": (90, 30 * i, 0)}
+    return {"derrubar_garfos": {12: voando, 24: chao}}
+
+
+def main():
+    c.limpar_cena()
+    objetos = modelo()
+    extras = queda()
+    # Os garfos usam os mesmos quadros do corpo, para uma pose não apagar a outra.
+    p.concluir("soluco", objetos, "Soluco", extras)
+
+
+main()

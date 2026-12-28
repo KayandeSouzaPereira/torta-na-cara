@@ -2,6 +2,8 @@ extends Tela
 ## O 3D ocupa a janela e a interface fica por cima (ART-02, ART-03).
 
 const Caderno := preload("res://scenes/caderno.gd")
+const SALA := "res://assets/models/sala_interrogatorio.glb"
+const DICA_DE_GIRO := "Arraste para girar. Dois cliques voltam à frente."
 const DELEGADO := "O delegado encerra a investigação. Hora de acusar."
 
 var botoes_suspeito: Dictionary = {}  # id -> Button
@@ -13,6 +15,8 @@ var caderno: Caderno
 var conversa: RichTextLabel
 var situacao: Label
 var suspeito3d: Suspeito3D
+var orbita: Orbita
+var area_giro: Control
 
 var _nome: Label
 var _folego: Label
@@ -24,9 +28,13 @@ func montar() -> void:
 	_montar_3d()
 	var colunas := HBoxContainer.new()
 	colunas.add_theme_constant_override("separation", 16)
-	coluna_com_margem(12).add_child(colunas)
+	var margem := coluna_com_margem(12)
+	margem.add_child(colunas)
+	for no: Control in [margem, margem.get_parent(), colunas]:
+		no.mouse_filter = MOUSE_FILTER_PASS
 	colunas.size_flags_vertical = SIZE_EXPAND_FILL
 	var centro := VBoxContainer.new()
+	centro.mouse_filter = MOUSE_FILTER_PASS
 	centro.size_flags_horizontal = SIZE_EXPAND_FILL
 	colunas.add_child(centro)
 	var lado := VBoxContainer.new()
@@ -43,14 +51,16 @@ func montar() -> void:
 	topo.add_child(_folego)
 	_credibilidade = Label.new()
 	topo.add_child(_credibilidade)
-	var vao := Control.new()  # o suspeito aparece aqui
-	vao.size_flags_vertical = SIZE_EXPAND_FILL
-	vao.mouse_filter = MOUSE_FILTER_IGNORE
-	centro.add_child(vao)
+	area_giro = Control.new()  # o suspeito aparece aqui
+	area_giro.size_flags_vertical = SIZE_EXPAND_FILL
+	area_giro.mouse_default_cursor_shape = CURSOR_DRAG
+	area_giro.tooltip_text = DICA_DE_GIRO
+	area_giro.gui_input.connect(_ao_arrastar)
+	centro.add_child(area_giro)
 	var rodape := VBoxContainer.new()
 	_painel(centro).add_child(rodape)
 	conversa = RichTextLabel.new()
-	conversa.custom_minimum_size.y = 170
+	conversa.custom_minimum_size.y = 115
 	conversa.scroll_following = true
 	rodape.add_child(conversa)
 	situacao = rotulo(rodape)
@@ -102,7 +112,7 @@ func atualizar() -> void:
 	var investigando := motor.fase == MotorCaso.INVESTIGACAO
 	var ocupado := motor.pendente()
 	if not atual.is_empty():
-		suspeito3d.mostrar(atual)
+		_mostrar_suspeito(atual)
 	_nome.text = "" if atual.is_empty() else "%s, %s" % [
 		motor.suspeito(atual)["nome"], motor.suspeito(atual)["papel"]]
 	_folego.text = "Fôlego: %d" % motor.folego(atual)
@@ -135,6 +145,8 @@ func _ao_receber(lista: Array[Evento]) -> void:
 	for e in lista:
 		match e.tipo:
 			Evento.Tipo.FALA:
+				# A fala de abertura chega antes de a tela trocar o modelo.
+				_mostrar_suspeito(e.suspeito)
 				# Uma fala neutra no mesmo lote não apaga a reação anterior.
 				if not reagiu or e.emocao != "neutro" or e.gesto != "nenhum":
 					suspeito3d.reagir(e.emocao, e.gesto)
@@ -156,9 +168,26 @@ func _ao_receber(lista: Array[Evento]) -> void:
 func _montar_3d() -> void:
 	var visor := Visor.new()
 	add_child(visor)
+	var sala: Node = (load(SALA) as PackedScene).instantiate()
+	Suspeito3D.vestir(sala)
+	visor.tela3d.add_child(sala)
 	suspeito3d = Suspeito3D.new()
 	visor.tela3d.add_child(suspeito3d)
-	visor.camera.position = Vector3(2.2, 0.55, 11.8)
+	orbita = Orbita.new(visor.camera)
+	visor.tela3d.add_child(orbita)
+
+
+func _mostrar_suspeito(id: String) -> void:
+	if suspeito3d.id != id:
+		orbita.reiniciar()
+	suspeito3d.mostrar(id)
+
+
+func _ao_arrastar(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton and evento.double_click:
+		orbita.reiniciar()
+	elif evento is InputEventMouseMotion and evento.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		orbita.girar(evento.relative)
 
 
 func _ao_mudar_ocupado(ocupado: bool) -> void:

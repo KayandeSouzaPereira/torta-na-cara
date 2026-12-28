@@ -67,6 +67,78 @@ func test_animacoes() -> void:  # ART-07
 		s.free()
 
 
+func test_os_tres_suspeitos_tem_modelo() -> void:
+	igual(_com_modelo().size(), Caso.caso()["suspeitos"].size(), "modelos")
+
+
+func test_sala_dentro_do_orcamento() -> void:
+	var sala: Node = load("res://assets/models/sala_interrogatorio.glb").instantiate()
+	var total := 0
+	for no in sala.find_children("*", "MeshInstance3D", true, false):
+		var malha: Mesh = no.mesh
+		for i in malha.get_surface_count():
+			total += (malha.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
+			var m := malha.surface_get_material(i) as BaseMaterial3D
+			igual(Vector2i(m.albedo_texture.get_size()), Vector2i(128, 128), "textura")
+	verificar(total > 0 and total <= 1000, "%d triângulos" % total)
+	sala.free()
+
+
+func _arrastar(area: Control, de: Vector2, ate: Vector2) -> void:
+	var apertar := InputEventMouseButton.new()
+	apertar.button_index = MOUSE_BUTTON_LEFT
+	apertar.pressed = true
+	apertar.position = de
+	arvore.root.push_input(apertar, true)
+	var mover := InputEventMouseMotion.new()
+	mover.button_mask = MOUSE_BUTTON_MASK_LEFT
+	mover.position = ate
+	mover.relative = ate - de
+	arvore.root.push_input(mover, true)
+	var soltar := apertar.duplicate()
+	soltar.pressed = false
+	soltar.position = ate
+	arvore.root.push_input(soltar, true)
+
+
+func test_arrastar_o_mouse_gira_a_vista() -> void:  # ART-11
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_giro.cfg")
+	arvore.root.add_child(partida)
+	for id in Caso.INICIAIS:
+		partida.coletar_prova(id)
+	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
+	sala.partida = partida
+	arvore.root.add_child(sala)
+	for i in 3:
+		await arvore.process_frame
+	var centro: Vector2 = sala.area_giro.get_global_rect().get_center()
+	# Pelo caminho real do mouse, para pegar controles que roubem o clique.
+	_arrastar(sala.area_giro, centro, centro + Vector2(100, 0))
+	verificar(absf(sala.orbita.rotation.y + 1.0) < 0.001, "girou %f" % sala.orbita.rotation.y)
+	sala.orbita.girar(Vector2(0, -10000))
+	igual(sala.orbita.rotation.x, Orbita.INCLINACAO_MAXIMA, "limite de inclinação")
+	sala.escolher("soluco")
+	igual(sala.orbita.rotation, Vector3(Orbita.INCLINACAO, 0, 0), "volta à frente na troca")
+	sala.free()
+	partida.free()
+
+
+func test_abertura_anima_o_suspeito_certo() -> void:
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_abertura.cfg")
+	arvore.root.add_child(partida)
+	for id in Caso.INICIAIS:
+		partida.coletar_prova(id)
+	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
+	sala.partida = partida
+	arvore.root.add_child(sala)
+	sala.escolher("banha")
+	igual([sala.suspeito3d.id, sala.suspeito3d.animacao], ["banha", "falando"], "abertura")
+	sala.free()
+	partida.free()
+
+
 func test_sem_modelo_aparece_o_cubo() -> void:
 	var s := _suspeito("ninguem")
 	igual(s.find_children("*", "MeshInstance3D", true, false).size(), 0 + 1, "cubo")
