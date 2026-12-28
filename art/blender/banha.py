@@ -40,17 +40,10 @@ def atlas_corpo():
         t.elipse(x + 23, y + j, 2, 2, VINHO)
     t.elipse(x + 27, y + 19, 2, 3, MOSTARDA)  # mancha de molho
     pintar(MAO, PELE)
-    x, y = pintar(CHAPEU, BRANCO)
-    for i in range(3, 32, 7):
-        t.ret(x + i, y, 2, 32, SOMBRA)
-    x, y = pintar(CALCA, ESCURO)
-    for i in range(0, 32, 8):
-        t.ret(x + i, y, 2, 32, (92, 76, 66))
-        t.ret(x, y + i, 32, 2, (92, 76, 66))
+    pintar(CHAPEU, BRANCO)
+    pintar(CALCA, ESCURO)
     pintar(SAPATO, (30, 20, 22))
     x, y = pintar(LUVA, ABACATE)
-    for i in range(0, 32, 8):
-        t.linha(x + i, y, x + i + 7, y + 7, MOSTARDA, 2)
     t.elipse(x + 10, y + 20, 6, 4, BRANCO)  # chantilly
     t.elipse(x + 22, y + 12, 4, 3, BRANCO)
     pintar(LENCO, VINHO)

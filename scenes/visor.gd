@@ -4,6 +4,7 @@ extends SubViewportContainer
 ## fica por cima, fora daqui (ART-03).
 
 const AMPLIACAO := 3
+const CONTORNO := preload("res://shaders/contorno.gdshader")
 const TAMANHO := Vector2(960, 720)
 const FUNDO := Color(0.24, 0.07, 0.11)  # vinho
 
@@ -28,6 +29,15 @@ func _init() -> void:
 	camera.fov = 40.0
 	tela3d.add_child(camera)
 
+	var traco := MeshInstance3D.new()
+	var quadro := QuadMesh.new()
+	quadro.size = Vector2(2, 2)  # cobre a tela no espaço de recorte
+	traco.mesh = quadro
+	traco.material_override = ShaderMaterial.new()
+	traco.material_override.shader = CONTORNO
+	traco.extra_cull_margin = 16384.0
+	camera.add_child(traco)
+
 	var ambiente := Environment.new()
 	ambiente.background_mode = Environment.BG_COLOR
 	ambiente.background_color = FUNDO
@@ -39,5 +49,5 @@ func _init() -> void:
 
 	var luz := DirectionalLight3D.new()
 	luz.rotation = Vector3(-0.6, 0.5, 0.0)
-	luz.light_energy = 0.6
+	luz.light_energy = 0.75
 	tela3d.add_child(luz)
