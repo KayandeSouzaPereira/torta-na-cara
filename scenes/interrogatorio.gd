@@ -4,6 +4,11 @@ extends Tela
 const Caderno := preload("res://scenes/caderno.gd")
 const SALA := "res://assets/models/sala_interrogatorio.glb"
 const DICA_DE_GIRO := "Arraste para girar. Dois cliques voltam à frente."
+const HUMOR := {
+	"neutro": "calma", "feliz": "alegria", "bravo": "raiva", "triste": "tristeza",
+	"nervoso": "nervosismo", "chocado": "choque", "desconfiado": "desconfiança",
+	"ofendido": "ofensa",
+}
 const DELEGADO := "O delegado encerra a investigação. Hora de acusar."
 
 var botoes_suspeito: Dictionary = {}  # id -> Button
@@ -19,6 +24,7 @@ var orbita: Orbita
 var area_giro: Control
 
 var _nome: Label
+var humor: Label
 var _folego: Label
 var _credibilidade: Label
 var _marcas_folego: Marcas
@@ -51,6 +57,7 @@ func montar() -> void:
 	var cabecalho := VBoxContainer.new()
 	ficha.add_child(cabecalho)
 	_nome = Estilo.datilografar(rotulo(cabecalho), 21)
+	humor = rotulo(cabecalho)  # UI-08
 	var topo := HBoxContainer.new()
 	topo.add_theme_constant_override("separation", 8)
 	cabecalho.add_child(topo)
@@ -135,6 +142,17 @@ func atualizar() -> void:
 	_nome.text = "" if atual.is_empty() else "%s, %s" % [
 		motor.suspeito(atual)["nome"], motor.suspeito(atual)["papel"]]
 	var regras: Dictionary = motor.dados()["regras"]
+	if not atual.is_empty():
+		# Fôlego gasto e mentiras derrubadas deixam o suspeito mais tenso.
+		var gasto := 1.0 - float(motor.folego(atual)) / float(motor.dados()["regras"]["folego_max"])
+		for d in motor.depoimentos_de(atual):
+			if motor.estado_depoimento(d) == MotorCaso.REFUTADO:
+				gasto += 0.25
+		suspeito3d.desgaste = clampf(gasto, 0.0, 1.0)
+	var nivel := suspeito3d.tensao()
+	humor.text = "Emoção: %s  |  Tensão: %s" % [HUMOR[suspeito3d.emocao],
+		"baixa" if nivel < 0.35 else ("média" if nivel < 0.7 else "alta")]
+	humor.add_theme_color_override("font_color", Estilo.TINTA if nivel < 0.7 else Estilo.VERMELHO)
 	_folego.text = "Fôlego: %d" % motor.folego(atual)
 	_marcas_folego.definir(motor.folego(atual), int(regras["folego_max"]))
 	_credibilidade.text = "Credibilidade: %d" % motor.credibilidade
