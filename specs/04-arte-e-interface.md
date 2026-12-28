@@ -1,0 +1,53 @@
+# SDD 04 — Arte e interface
+
+## Direção
+
+PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos anos 70, com mostarda, vinho e verde-abacate, e chantilly branco como cor de destaque.
+
+## Render
+
+- **ART-01** Renderizador Compatibility. Janela de 960x720 (4:3).
+- **ART-02** O 3D é desenhado num `SubViewport` de 320x240 e ampliado 3x com filtro *nearest*, sem anti-aliasing.
+- **ART-03** A interface fica fora do SubViewport, em 960x720, para o texto continuar legível.
+- **ART-04** Um shader `ps1.gdshader` arredonda os vértices para a grade de 320x240, com intensidade ajustável. Textura *affine* é opcional.
+- **ART-05** Uma opção reduz o tremor para quem se sente mal com ele.
+
+## Modelos
+
+| Item | Triângulos | Textura |
+| --- | --- | --- |
+| Personagem | até 800 | corpo 128x128 e rosto 256x128 |
+| Salão | até 3000 no total | até 4 de 128x128 |
+| Sala de interrogatório | até 1000 | 1 de 128x128 |
+| Prova | até 200 | 64x64 |
+
+- **ART-06** O rosto é um plano com atlas de 4 colunas por 2 linhas, cada quadro com 64x64. Ordem: neutro, feliz, bravo, triste; nervoso, chocado, desconfiado, ofendido. Trocar a emoção é mudar o UV.
+- **ART-07** Animações por personagem: `parado`, `falando`, `pensando` e uma para cada gesto. Gesto ausente cai em `parado`.
+- **ART-08** Modelos são gerados por script, um por arquivo: `blender -b -P art/blender/<nome>.py`. A saída é `assets/models/<nome>.glb`. Rodar de novo gera a mesma geometria.
+- **ART-09** Cada script também grava uma imagem de prévia em `art/previews/`, para revisão sem abrir o Blender.
+
+## Silhuetas
+
+- **Chantilly:** penteado em espiral, como cobertura de bolo, e leque.
+- **Soluço:** magro, sapatos enormes e calça larga cheia de garfos.
+- **Banha:** quase quadrado, chapéu de chef mais alto que o corpo e só uma luva.
+
+## Telas
+
+1. **Título:** Jogar, Configurar IA, Sair.
+2. **Salão:** câmera fixa com 5 pontos clicáveis. Ao coletar todos, surge "Interrogar".
+3. **Interrogatório:** suspeito no centro; embaixo, a fala e o campo de pergunta; no topo, fôlego do suspeito e credibilidade; na lateral, o caderno e os botões de suspeito.
+4. **Caderno:** abas Depoimentos e Provas. Selecionar um de cada habilita "Confrontar".
+5. **Acusação:** suspeito, três espaços de prova e confirmação.
+6. **Final:** título, texto e "Jogar de novo".
+
+- **UI-01** Fonte com todos os acentos do português, no mínimo 20 px, e licença que permita distribuição.
+- **UI-02** Texto aparece letra a letra. Um clique completa.
+- **UI-03** Enquanto a IA responde, o suspeito faz a animação "pensando" e o envio fica travado.
+- **UI-04** Emoção e estado nunca são indicados só por cor.
+- **UI-05** Depoimento anotado aparece com carimbo e som. Refutado aparece riscado, com o segredo ao lado.
+- **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
+
+## Som
+
+Fala em murmúrio sintetizado, com tom por personagem. Efeitos de carimbo, soluço, garfo caindo, torta e batida na mesa. Tudo original ou com licença registrada em `assets/LICENCAS.md`.
