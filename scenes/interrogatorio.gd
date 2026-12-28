@@ -19,6 +19,7 @@ var botao_acusar: Button
 var caderno: Caderno
 var conversa: RichTextLabel
 var situacao: Label
+var voz: Voz
 var suspeito3d: Suspeito3D
 var orbita: Orbita
 var area_giro: Control
@@ -119,6 +120,8 @@ func montar() -> void:
 
 
 func escolher(id: String) -> void:
+	if id != partida.motor.suspeito_atual():
+		voz.calar()
 	partida.entrar(id)
 	atualizar()
 
@@ -192,6 +195,7 @@ func _ao_receber(lista: Array[Evento]) -> void:
 				if not reagiu or e.emocao != "neutro" or e.gesto != "nenhum":
 					suspeito3d.reagir(e.emocao, e.gesto)
 					reagiu = true
+				voz.falar(e.texto, partida.motor.suspeito(e.suspeito).get("voz", {}), e.emocao)
 				var emocao := "" if e.emocao == "neutro" else " (%s)" % e.emocao
 				_anotar_linha("%s%s: %s" % [
 					partida.motor.suspeito(e.suspeito)["nome"], emocao, e.texto])
@@ -210,6 +214,12 @@ func _montar_3d() -> void:
 	var visor := Visor.new()
 	add_child(visor)
 	visor.noir()
+	voz = Voz.new()
+	add_child(voz)
+	# Fora do interrogatório ninguém fala.
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			voz.calar())
 	var sala: Node = (load(SALA) as PackedScene).instantiate()
 	Suspeito3D.vestir(sala)
 	visor.tela3d.add_child(sala)
