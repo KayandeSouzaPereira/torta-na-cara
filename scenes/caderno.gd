@@ -38,6 +38,8 @@ func atualizar() -> void:
 			texto = "REFUTADO: %s\n→ %s" % [texto, d["ao_refutar"]["fala"]]
 		var b := _item(_lista_depoimentos, texto, grupo_depoimentos, _depoimento == id)
 		b.disabled = refutado
+		if refutado:
+			b.draw.connect(_riscar.bind(b))  # UI-05
 		b.toggled.connect(_escolher_depoimento.bind(id))
 		botoes_depoimento[id] = b
 	var grupo_provas := ButtonGroup.new()
@@ -48,6 +50,14 @@ func atualizar() -> void:
 		b.toggled.connect(_escolher_prova.bind(id))
 		botoes_prova[id] = b
 	_atualizar_botao()
+
+
+## Depoimento derrubado: riscos de lápis vermelho e o carimbo.
+func _riscar(b: Button) -> void:
+	var cor := Color(Estilo.VERMELHO, 0.55)
+	b.draw_line(Vector2(8, b.size.y * 0.30), Vector2(b.size.x - 8, b.size.y * 0.22), cor, 2.0)
+	b.draw_line(Vector2(8, b.size.y * 0.36), Vector2(b.size.x - 8, b.size.y * 0.29), cor, 2.0)
+	Estilo.carimbar(b, "REFUTADO", Vector2(b.size.x - 90, b.size.y - 26), 20)
 
 
 func confrontar() -> void:
@@ -80,6 +90,7 @@ func _aba(abas: TabContainer, nome: String) -> VBoxContainer:
 	abas.add_child(rolagem)
 	var lista := VBoxContainer.new()
 	lista.size_flags_horizontal = SIZE_EXPAND_FILL
+	lista.add_theme_constant_override("separation", 8)
 	rolagem.add_child(lista)
 	return lista
 

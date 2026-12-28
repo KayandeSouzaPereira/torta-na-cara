@@ -9,8 +9,8 @@ var confirmacao: Label
 
 
 func montar() -> void:
-	var coluna := coluna_com_margem()
-	rotulo(coluna, "Acusação")
+	var coluna := folha_na_mesa(Folha.Tipo.FICHA, 680)
+	Estilo.datilografar(rotulo(coluna, "Ficha de acusação"))
 	rotulo(coluna, "Quem matou?")
 	opcao_suspeito = _lista(coluna)
 	for s: Dictionary in partida.motor.dados()["suspeitos"]:

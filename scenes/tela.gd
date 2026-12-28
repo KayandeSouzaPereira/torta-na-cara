@@ -35,6 +35,21 @@ func coluna_com_margem(margem: int = 32) -> VBoxContainer:
 	return coluna
 
 
+## Mesa de madeira com uma folha no meio. Devolve a coluna de dentro da folha.
+func folha_na_mesa(tipo: Folha.Tipo, largura: int) -> VBoxContainer:
+	add_child(Mesa.new())
+	var meio := CenterContainer.new()
+	meio.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	add_child(meio)
+	var folha := Folha.new(tipo)
+	folha.custom_minimum_size.x = largura
+	meio.add_child(folha)
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 8)
+	folha.add_child(coluna)
+	return coluna
+
+
 static func rotulo(pai: Control, texto: String = "") -> Label:
 	var r := Label.new()
 	r.text = texto

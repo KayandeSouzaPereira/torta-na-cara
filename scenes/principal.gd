@@ -17,8 +17,7 @@ var atual: Control
 
 func _ready() -> void:
 	set_anchors_and_offsets_preset(PRESET_FULL_RECT)
-	theme = Theme.new()
-	theme.default_font_size = 20  # UI-01
+	theme = Estilo.tema()
 	if partida == null:
 		partida = get_node("/root/Partida")
 	Ps1.reduzir_tremor(partida.config.reduzir_tremor)
