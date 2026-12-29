@@ -7,9 +7,9 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 ## Render
 
 - **ART-01** Renderizador Compatibility. Janela de 960x720 (4:3).
-- **ART-02** O 3D é desenhado num `SubViewport` de 320x240 e ampliado 3x com filtro *nearest*, sem anti-aliasing.
+- **ART-02** O 3D é desenhado num `SubViewport` de 480x360 e ampliado 2x com filtro *nearest*, sem anti-aliasing.
 - **ART-03** A interface fica fora do SubViewport, em 960x720, para o texto continuar legível.
-- **ART-04** Um shader `ps1.gdshader` arredonda os vértices para a grade de 320x240, com intensidade ajustável. Textura *affine* é opcional.
+- **ART-04** Um shader `ps1.gdshader` arredonda os vértices para a grade de 480x360, com intensidade ajustável. Textura *affine* é opcional.
 - **ART-05** Uma opção reduz o tremor para quem se sente mal com ele.
 - **ART-15** O interrogatório é *noir*: sala na penumbra, um foco quente com sombra sobre o suspeito e o luar frio da persiana. Na sala há janela, mural do caso, relógio, arquivo, cabide e, na mesa, gravador, café, pasta e cinzeiro.
 - **ART-16** Cada prova tem uma foto, `assets/provas/<id>.png`, gerada por `art/blender/provas.py`.
@@ -23,10 +23,10 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 
 | Item | Triângulos | Textura |
 | --- | --- | --- |
-| Personagem | até 800 | corpo 128x128 e rosto 256x128 |
-| Salão | até 3000 no total | até 4 de 128x128 |
-| Sala de interrogatório | até 1000 | 1 de 128x128 |
-| Prova | até 200 | 64x64 |
+| Personagem | até 6000 | corpo 128x128 e rosto 256x128 |
+| Salão | até 16000 no total | até 4 de 128x128 |
+| Sala de interrogatório | até 8000 | 1 de 128x128 |
+| Prova | até 2000 | 64x64 |
 
 - **ART-06** O rosto é um plano com atlas de 4 colunas por 2 linhas, cada quadro com 64x64. Ordem: neutro, feliz, bravo, triste; nervoso, chocado, desconfiado, ofendido. Trocar a emoção é mudar o UV.
 - **ART-07** Animações por personagem: `parado`, `falando`, `pensando` e uma para cada gesto. Gesto ausente cai em `parado`. Sem gesto, a emoção escolhe a reação e ela se alterna a cada fala (feliz ri ou comemora, nervoso treme ou se esconde). Toda fala mexe o corpo. Os braços dobram no cotovelo. Calmo, cada um se porta do seu jeito: o chef estufa o peito e alisa o bigode, a viúva se abana e ajeita o penteado, o palhaço murcha, mexe os dedos e soluça. Parado, cada um tem um tique: a luva, o leque e o soluço.

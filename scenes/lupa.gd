@@ -28,7 +28,7 @@ func _init() -> void:
 	coluna.custom_minimum_size.x = 420
 	coluna.add_theme_constant_override("separation", 8)
 	moldura.add_child(coluna)
-	vista = Visualizador.new(384, 3)
+	vista = Visualizador.new(384, 2)
 	vista.size_flags_horizontal = SIZE_SHRINK_CENTER
 	coluna.add_child(vista)
 	nome = Tela.rotulo(coluna)

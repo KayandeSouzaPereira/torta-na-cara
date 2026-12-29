@@ -122,7 +122,7 @@ def modelo():
     m.tubo(3.42, 3.56, 0.10, 0.12, 6, JOIA, tampa=True, fundo=True, centro=(0.06, 0.02))  # cereja
     m.caixa((0.10, 0.02, 3.64), (0.03, 0.03, 0.16), SAPATO)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.73), pai=tronco)
-    p.rosto_plano(rosto_mat, cabeca, 0.31, -0.31, 1.76, 2.30)
+    p.rosto_curvo(rosto_mat, cabeca, 2.02, (0.68, 0.60, 0.58), 0.31, 1.76, 2.30)
 
     bracos = []
     for lado in (-1, 1):
