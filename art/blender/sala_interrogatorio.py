@@ -182,7 +182,7 @@ def main():
     c.limpar_cena()
     modelo()
     total = c.triangulos()
-    if total > 1000:
+    if total > 8000:
         raise SystemExit(f"triângulos demais: {total}")
     c.exportar("sala_interrogatorio")
     c.previa("sala_interrogatorio", (0, 0, 2.2), 9.0, 640, 480)

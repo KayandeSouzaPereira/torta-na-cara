@@ -1,13 +1,13 @@
 extends TesteBase
 
 
-func test_visor_desenha_em_320x240() -> void:  # ART-01, ART-02
+func test_visor_desenha_em_480x360() -> void:  # ART-01, ART-02
 	igual(ProjectSettings.get_setting("rendering/renderer/rendering_method"),
 		"gl_compatibility", "renderizador")
 	var visor := Visor.new()
 	arvore.root.add_child(visor)
 	await arvore.process_frame
-	igual(visor.tela3d.size, Vector2i(320, 240), "resolução do 3D")
+	igual(visor.tela3d.size, Vector2i(480, 360), "resolução do 3D")
 	igual(visor.size, Vector2(960, 720), "tamanho na janela")
 	igual(visor.texture_filter, CanvasItem.TEXTURE_FILTER_NEAREST, "filtro")
 	igual(visor.tela3d.msaa_3d, Viewport.MSAA_DISABLED, "anti-aliasing")

@@ -124,7 +124,7 @@ def modelo():
         m.caixa((0.22 + dx, -0.20, 2.62 + dz), (0.09, 0.05, 0.09), LUVA)
     m.caixa((0.22, -0.23, 2.62), (0.08, 0.05, 0.08), CABELO)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.72), pai=tronco)
-    p.rosto_plano(rosto_mat, cabeca, 0.28, -0.28, 1.74, 2.31)
+    p.rosto_curvo(rosto_mat, cabeca, 2.02, (0.60, 0.54, 0.62), 0.28, 1.74, 2.31)
     nariz = c.Malha(corpo_mat)
     nariz.caixa((0, -0.33, 1.99), (0.13, 0.11, 0.12), SAPATO)
     nariz.objeto("Nariz", origem=(0, -0.33, 1.99), pai=cabeca)

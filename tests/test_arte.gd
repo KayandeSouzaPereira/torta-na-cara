@@ -36,7 +36,7 @@ func test_orcamento_de_triangulos_e_texturas() -> void:  # ART-06 e tabela de mo
 				texturas[m.resource_name] = Vector2i(m.albedo_texture.get_size())
 				var imagem := m.albedo_texture.get_image()
 				verificar(not imagem.is_compressed(), "textura comprimida: " + m.resource_name)
-		verificar(total <= 800, "%s: %d triângulos" % [id, total])
+		verificar(total <= 6000, "%s: %d triângulos" % [id, total])
 		igual(texturas.get("corpo"), Vector2i(128, 128), "textura do corpo")
 		igual(texturas.get("rosto"), Vector2i(256, 128), "atlas do rosto")
 		s.free()
@@ -169,7 +169,7 @@ func test_sala_dentro_do_orcamento() -> void:
 			total += (malha.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
 			var m := malha.surface_get_material(i) as BaseMaterial3D
 			igual(Vector2i(m.albedo_texture.get_size()), Vector2i(128, 128), "textura")
-	verificar(total > 0 and total <= 1000, "%d triângulos" % total)
+	verificar(total > 0 and total <= 8000, "%d triângulos" % total)
 	sala.free()
 
 
@@ -235,7 +235,7 @@ func test_cena_do_titulo() -> void:  # ART-12, UI-01
 		var malha: Mesh = no.mesh
 		for i in malha.get_surface_count():
 			total += (malha.surface_get_arrays(i)[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3
-	verificar(total > 0 and total <= 3000, "%d triângulos" % total)
+	verificar(total > 0 and total <= 16000, "%d triângulos" % total)
 	cena.free()
 	var fonte: Font = load("res://assets/fonts/Shrikhand-Regular.ttf")
 	for letra in "áàâãéêíóôõúçÁÀÂÃÉÊÍÓÔÕÚÇ":

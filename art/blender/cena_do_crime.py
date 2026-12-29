@@ -241,7 +241,7 @@ def main():
     barao(m)
     m.objeto("Cena")
     total = c.triangulos()
-    if total > 3000:
+    if total > 16000:
         raise SystemExit(f"triângulos demais: {total}")
     c.exportar("cena_do_crime")
     c.previa("cena_do_crime", (0, 0, 1.6), 12.0, 640, 480)

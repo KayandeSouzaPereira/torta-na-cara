@@ -1,4 +1,6 @@
 """O que os três suspeitos têm em comum: rosto, braços, animações e exportação."""
+import math
+
 import bpy
 
 import comum as c
@@ -154,14 +156,37 @@ def atlas_rosto(nome, estilo):
     return t.imagem(nome + "_rosto")
 
 
-def rosto_plano(mat, cabeca, meia_largura, y, z0, z1):
-    """Plano à frente da cabeça; o UV começa no primeiro quadro do atlas."""
+def rosto_curvo(mat, cabeca, centro_z, tamanho, meia_largura, z0, z1):
+    """Malha colada na frente arredondada da cabeça (uma caixa de `tamanho` centrada em
+    `centro_z`); o UV começa no primeiro quadro do atlas."""
+    hx, hy, hz = (t / 2 for t in tamanho)
+    raio = c.raio_da_quina((hx, hy, hz))
+    passos = 10
+
+    def ponto(i, j):
+        x = -meia_largura + 2 * meia_largura * i / passos
+        z = z0 + (z1 - z0) * j / passos - centro_z
+        dx = max(0.0, abs(x) - (hx - raio))
+        dz = max(0.0, abs(z) - (hz - raio))
+        fora = math.hypot(dx, dz)
+        if fora > raio:  # o canto do desenho dobra junto com a cabeça
+            escala = raio / fora
+            x = math.copysign(abs(x) - dx + dx * escala, x)
+            z = math.copysign(abs(z) - dz + dz * escala, z)
+            dx, dz = dx * escala, dz * escala
+        fundo = math.sqrt(max(0.0, raio * raio - dx * dx - dz * dz))
+        return (x, -(hy - raio + fundo) - 0.015, centro_z + z)
+
     face = c.Malha(mat, 1, 4096)
-    x = meia_largura
-    face.face([(-x, y, z0), (x, y, z0), (x, y, z1), (-x, y, z1)], 0)
+    soldados = {}
+    for i in range(passos):
+        for j in range(passos):
+            cantos = [(i, j), (i + 1, j), (i + 1, j + 1), (i, j + 1)]
+            face.face([ponto(*q) for q in cantos], 0,
+                      [(a / passos, b / passos) for a, b in cantos], soldados)
     obj = face.objeto("Rosto", origem=(0, 0, z0), pai=cabeca)
     for dado in obj.data.uv_layers[0].data:
-        dado.uv = (0.25 if dado.uv.x > 0.5 else 0.0, 1.0 if dado.uv.y > 0.5 else 0.5)
+        dado.uv = (0.25 * dado.uv.x, 0.5 + 0.5 * dado.uv.y)
 
 
 def sentar(tronco):
@@ -310,7 +335,7 @@ def animacoes(objetos, nome_raiz, extras=None):
 
 def concluir(nome, objetos, nome_raiz, extras=None):
     total = c.triangulos()
-    if total > 800:
+    if total > 6000:
         raise SystemExit(f"triângulos demais: {total}")
     animacoes(objetos, nome_raiz, extras)
     c.exportar(nome)

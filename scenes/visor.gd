@@ -1,9 +1,9 @@
 class_name Visor
 extends SubViewportContainer
-## O 3D é desenhado em 320x240 e ampliado 3x sem suavização (ART-02). A interface
+## O 3D é desenhado em 480x360 e ampliado 2x sem suavização (ART-02). A interface
 ## fica por cima, fora daqui (ART-03).
 
-const AMPLIACAO := 3
+const AMPLIACAO := 2
 const CONTORNO := preload("res://shaders/contorno.gdshader")
 const TAMANHO := Vector2(960, 720)
 const FUNDO := Color(0.24, 0.07, 0.11)  # vinho

@@ -109,7 +109,7 @@ def modelo():
     m.tubo(3.56, 3.70, 0.56, 0.30, 10, CHAPEU, tampa=True)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.66), pai=tronco)
 
-    p.rosto_plano(rosto_mat, cabeca, 0.34, -0.34, 1.67, 2.23)
+    p.rosto_curvo(rosto_mat, cabeca, 1.95, (0.74, 0.66, 0.62), 0.34, 1.67, 2.23)
 
     bracos = []
     for lado, mao in ((-1, LUVA), (1, MAO)):
