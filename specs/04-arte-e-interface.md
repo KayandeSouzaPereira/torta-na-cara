@@ -70,4 +70,4 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 
 ## Som
 
-Fala em murmúrio sintetizado, com tom por personagem. Efeitos de carimbo, soluço, garfo caindo, torta e batida na mesa. Tudo original ou com licença registrada em `assets/LICENCAS.md`.
+Fala em murmúrio sintetizado, com tom por personagem. Efeitos de carimbo, soluço, garfo caindo, torta e batida na mesa, mais queda, papel, erro e as duas vinhetas de final, todos sintetizados por `scenes/sons.gd`. Tudo original ou com licença registrada em `assets/LICENCAS.md`.

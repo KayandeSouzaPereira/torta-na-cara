@@ -285,6 +285,7 @@ func _ao_receber(lista: Array[Evento]) -> void:
 				# Uma fala neutra no mesmo lote não apaga a reação anterior.
 				if not reagiu or e.emocao != "neutro" or e.gesto != "nenhum":
 					suspeito3d.reagir(e.emocao, e.gesto)
+					Sons.tocar(Sons.DO_GESTO.get(e.gesto, ""))
 					reagiu = true
 				voz.falar(e.texto, partida.motor.suspeito(e.suspeito).get("voz", {}), e.emocao)
 				var emocao := "" if e.emocao == "neutro" else " (%s)" % e.emocao
@@ -300,8 +301,10 @@ func _ao_receber(lista: Array[Evento]) -> void:
 				Sons.tocar("torta")
 				_anotar_linha("[Mentira derrubada!]")
 			Evento.Tipo.PROVA_LIBERADA:
+				Sons.tocar("papel")
 				_anotar_linha("[Nova prova: %s]" % e.texto)
 			Evento.Tipo.CREDIBILIDADE:
+				Sons.tocar("erro")
 				_anotar_linha("[Você perdeu credibilidade]")
 	atualizar()
 

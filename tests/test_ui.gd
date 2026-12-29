@@ -132,6 +132,26 @@ func test_conversa_aparece_letra_a_letra_e_dicas_so_uma_vez() -> void:  # UI-02,
 	DirAccess.remove_absolute("user://teste_dicas.cfg")
 
 
+func test_todo_evento_tem_som() -> void:  # T11
+	for nome in Sons.NOMES:
+		var dados: PackedByteArray = Sons.som(nome).data
+		var pico := 0
+		for i in range(0, dados.size(), 2):
+			pico = maxi(pico, absi(dados.decode_s16(i)))
+		verificar(pico > 3000, nome + ": mudo")
+	for gesto: String in Sons.DO_GESTO:
+		verificar(gesto in LeitorResposta.GESTOS and Sons.DO_GESTO[gesto] in Sons.NOMES, gesto)
+	var sons := Sons.new()
+	arvore.root.add_child(sons)
+	Sons.tocar("carimbo")
+	igual(Sons.ultimo, "carimbo", "não tocou")
+	Sons.tocar("nao_existe")
+	igual(Sons.ultimo, "carimbo", "nome inválido")
+	await arvore.process_frame
+	sons.queue_free()
+	await arvore.create_timer(0.2).timeout
+
+
 func test_cada_suspeito_tem_voz_propria() -> void:  # ART-17
 	var caso: Array = load("res://tests/apoio.gd").caso()["suspeitos"]
 	var sons := {}
