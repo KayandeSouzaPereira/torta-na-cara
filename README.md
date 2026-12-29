@@ -251,7 +251,7 @@ São **90 testes automáticos**, executados por um executor próprio em GDScript
 | Arte | 21 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
 | HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
 | IA | 13 | Contexto sem dados proibidos e leitura de respostas malformadas |
-| Interface | 12 | Telas, salão, polaroids, dicas, voz, sons e configurações |
+| Interface | 13 | Telas, salão, polaroids, dicas, voz, sons e configurações |
 | Partida, PS1 e projeto | 9 | Integração e configuração de renderização |
 
 ### Agente jogador
