@@ -248,7 +248,7 @@ São **87 testes automáticos**, executados por um executor próprio em GDScript
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |
 | Motor do caso | 20 | Regras de fôlego, confronto e finais |
-| Arte | 18 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
+| Arte | 19 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
 | HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
 | IA | 13 | Contexto sem dados proibidos e leitura de respostas malformadas |
 | Interface | 12 | Telas, salão, polaroids, dicas, voz, sons e configurações |
@@ -285,6 +285,7 @@ Gerar um modelo, testar um modelo de linguagem e exportar o executável (requer 
 
 ```
 blender -b --python-exit-code 1 -P art/blender/banha.py
+blender -b --python-exit-code 1 -P art/blender/sprites.py
 godot --headless --path . -s tools/testar_ia_real.gd -- http://localhost:11434/v1 gemma3:latest
 godot --headless --path . --export-release "Windows" TortaNaCara.exe
 godot --headless --path . --export-release "Linux" TortaNaCara.x86_64
