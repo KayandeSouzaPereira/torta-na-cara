@@ -352,3 +352,14 @@ func test_investigados_esperam_nos_cantos() -> void:  # ART-23
 	igual(candelabros.size(), CenaDoCrime.CANDELABROS.size(), "candelabros")
 	mundo.free()
 
+
+func test_garcom_assiste_ao_fundo() -> void:  # ART-23
+	var mundo := Node3D.new()
+	arvore.root.add_child(mundo)
+	CenaDoCrime.montar(mundo, Caso.caso()["suspeitos"])
+	var garcom: Node3D = mundo.get_node_or_null("Garcom")
+	verificar(garcom != null, "sem garçom")
+	if garcom != null:
+		verificar(garcom.position.z < -3.5, "não está ao fundo")
+	mundo.free()
+
