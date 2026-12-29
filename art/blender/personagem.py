@@ -2,6 +2,7 @@
 import math
 
 import bpy
+from mathutils import Euler, Vector
 
 import comum as c
 
@@ -205,6 +206,37 @@ def dedos(m, x, z, largura, celula, polegar):
     m.caixa((x + polegar * (largura / 2 + 0.03), -0.06, z + 0.04), (0.08, 0.09, 0.14), celula)
 
 
+def giro(graus):
+    return Euler([math.radians(g) for g in graus], "XYZ").to_matrix()
+
+
+def alcancar(ombro, z_cotovelo, ponto, alvo, semente):
+    """Ângulos do ombro e do cotovelo que levam `ponto`, preso ao antebraço no modelo
+    em repouso, até `alvo`. Busca a partir de `semente`, sempre com o mesmo resultado."""
+    ombro, alvo = Vector(ombro), Vector(alvo)
+    braco_acima = Vector((0, 0, z_cotovelo - ombro.z))
+    resto = Vector(ponto) - Vector((ombro.x, 0, z_cotovelo))
+
+    def erro(a):
+        u = giro(a[:3])
+        f = giro((a[3], 0, a[4]))
+        return (ombro + u @ braco_acima + u @ f @ resto - alvo).length + 0.0001 * abs(a[1])
+
+    angulos, passo = list(semente), 24.0
+    while passo > 0.3:
+        melhorou = False
+        for i in range(5):
+            for sinal in (1, -1):
+                tentativa = list(angulos)
+                tentativa[i] += sinal * passo
+                # o cotovelo só dobra para a frente
+                if -155 <= tentativa[3] <= 0 and erro(tentativa) < erro(angulos) - 1e-6:
+                    angulos, melhorou = tentativa, True
+        if not melhorou:
+            passo /= 2
+    return tuple(angulos[:3]), (angulos[3], 0, angulos[4])
+
+
 def sentar(tronco):
     tronco.location.z += ASSENTO
 
@@ -223,8 +255,8 @@ def animacoes(objetos, nome_raiz, extras=None):
             quadros[quadro] = {**quadros.get(quadro, {}), **poses}
         c.animar(objetos, nome, {q: dobrar(v) for q, v in quadros.items()}, REPOUSO)
 
-    # O jeito calmo e o de pensar são inteiros de cada um.
-    for nome in ("parado", "pensando"):
+    # O jeito calmo, o de pensar e o de quem perdeu o fôlego são inteiros de cada um.
+    for nome in ("parado", "pensando", "esgotado"):
         animar(nome, extras.pop(nome))
     # Três jeitos de falar, para o corpo não repetir sempre o mesmo.
     animar("falando", {

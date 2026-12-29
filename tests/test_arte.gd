@@ -57,7 +57,7 @@ func test_troca_as_8_emocoes() -> void:  # ART-06
 func test_animacoes() -> void:  # ART-07
 	for id in _com_modelo():
 		var s := _suspeito(id)
-		var nomes := ["parado", "falando", "pensando"] + LeitorResposta.GESTOS.slice(1)
+		var nomes := ["parado", "falando", "pensando", "esgotado"] + LeitorResposta.GESTOS.slice(1)
 		for nome: String in nomes:
 			verificar(s.player.has_animation(nome), "%s: falta %s" % [id, nome])
 			s.animar(nome)
@@ -132,6 +132,20 @@ func test_bracos_tem_cotovelo() -> void:  # ART-07
 						animacao.rotation_track_interpolate(i, passo * 0.1)))
 		verificar(mudou > 0.3, id + ": calmo parado demais")
 		modelo.free()
+
+
+func test_sem_folego_muda_o_repouso() -> void:  # ART-19
+	for id in _com_modelo():
+		var s := _suspeito(id)
+		s.esgotar(true)
+		igual(s.animacao, "esgotado", id)
+		s.animar("negar")
+		igual(s.animacao, "negar", "o gesto ainda vale")
+		s.animar("parado")
+		igual(s.animacao, "esgotado", "volta esgotado")
+		s.esgotar(false)
+		igual(s.animacao, "parado", "recuperou")
+		s.free()
 
 
 func test_pose_mantida_nao_se_perde() -> void:  # ART-14

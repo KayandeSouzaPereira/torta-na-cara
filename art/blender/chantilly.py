@@ -188,9 +188,22 @@ def abanando(ombro, cotovelo, vira=0):
 def escondida():
     def pose(ombro, cabeca):
         return {**abanando(ombro, (-31, 0, 10)), "Cabeca": {"rot": cabeca}}
-    atras = pose((-106, 50, 20), (10, 0, 0))
-    espia = pose((-92, 44, 16), (-4, 16, -14))
+    atras = pose((-97, 50, 20), (10, 0, 0))
+    espia = pose((-84, 44, 16), (-4, 16, -14))
     return {0: atras, 16: atras, 24: espia, 34: espia, 44: atras, 56: atras}
+
+
+def desmaiada():
+    """Sem fôlego: desaba de lado com a mão na testa; volta a si, abana e apaga de novo."""
+    testa = p.braco("E", (-95, -20, 0), (-122, 0, -38))
+    caida = {**abanando((-6, 30, 0), (-18, 0, 0), 75), **testa,
+             "Tronco": {"rot": (-14, 34, 0)}, "Cabeca": {"rot": (-24, 22, 8)}}
+
+    def fraca(vira):
+        return {**abanando((-30, 14, 18), (-70, 0, 26), vira), **testa,
+                "Tronco": {"rot": (-8, 14, 0)}, "Cabeca": {"rot": (-6, 6, 0)}}
+    return {0: caida, 54: caida, 66: fraca(-10), 74: fraca(14), 82: fraca(-8), 96: caida,
+            120: caida}
 
 
 def languida():
@@ -219,6 +232,7 @@ def main():
     quadros = {q: abana(34 if (q // 5) % 2 else -4) for q in range(5, 36, 5)}
     # Fora das poses próprias, o leque acompanha a mão.
     p.concluir("chantilly", modelo(), "Chantilly",
-               {"tique": quadros, "pensando": escondida(), "parado": languida()})
+               {"tique": quadros, "pensando": escondida(), "parado": languida(),
+                "esgotado": desmaiada()})
 
 main()

@@ -6,6 +6,8 @@ extends AudioStreamPlayer
 const TAXA := 22050
 const DURACAO := 0.11
 const MAXIMO_DE_SILABAS := 28
+## Intervalo dos soluços sem parar, no compasso da animação.
+const COMPASSO_DO_SOLUCO := 0.9
 ## Formantes (Hz) de a, e, i, o, u.
 const VOGAIS: Array[Vector2] = [Vector2(750, 1300), Vector2(500, 1800),
 	Vector2(320, 2200), Vector2(520, 950), Vector2(350, 750)]
@@ -29,6 +31,8 @@ var _silabas: Array = []
 var _soluco: AudioStreamWAV
 var _chance_de_soluco: float = 0.0
 var _espera: float = 0.0
+var _sem_parar: bool = false
+var _ate_o_hic: float = 0.0
 var _pergunta: bool = false
 
 
@@ -51,13 +55,30 @@ func falar(texto: String, parametros: Dictionary, emocao: String) -> void:
 	volume_db = -5.0 if emocao in ["bravo", "chocado"] else -10.0
 
 
+## Liga o soluço contínuo se a voz for de quem soluça; vazio desliga.
+func soluco_sem_parar(parametros: Dictionary) -> void:
+	var liga := ligada and float(parametros.get("soluco", 0.0)) > 0.0
+	if liga and not _sem_parar:
+		_soluco = _hic(float(parametros.get("tom", 200.0)))
+		_ate_o_hic = 0.0
+	_sem_parar = liga
+
+
 func calar() -> void:
+	_sem_parar = false
 	fila = []
 	stop()
 
 
 func _process(delta: float) -> void:
 	if fila.is_empty():
+		if _sem_parar:
+			_ate_o_hic -= delta
+			if _ate_o_hic <= 0.0:
+				_ate_o_hic = COMPASSO_DO_SOLUCO
+				stream = _soluco
+				pitch_scale = 1.0
+				play()
 		return
 	_espera -= delta
 	if _espera > 0.0:

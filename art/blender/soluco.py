@@ -192,6 +192,23 @@ def tristonho():
             108: pose(cabeca=-2, encurva=2), 120: pose()}
 
 
+def solucando():
+    """Sem fôlego: um soluço atrás do outro, tapando a boca entre um e outro."""
+    boca = p.par((-52, 4, 20), (-112, 0, 22))
+    solta = p.par((-30, 42, 0), (-60, 0, 0))
+    quadros = {}
+    for i, lado in enumerate((1, -1, 1)):
+        q = i * 27  # o mesmo compasso do som
+        quadros[q] = {**solta, "Soluco": {"pos": (0, 0, 0.24)},
+                      "Tronco": {"rot": (-10, 6 * lado, 0), "esc": (0.95, 1, 1.08)},
+                      "Cabeca": {"rot": (-24, 10 * lado, 0)}}
+        quadros[q + 6] = {**boca, "Tronco": {"rot": (16, 0, 0), "esc": (1.05, 1, 0.94)},
+                          "Cabeca": {"rot": (18, -6 * lado, 0)}}
+        quadros[q + 22] = {**boca, "Tronco": {"rot": (10, 0, 0)}, "Cabeca": {"rot": (8, 4 * lado, 0)}}
+    quadros[81] = quadros[0]
+    return quadros
+
+
 def queda():
     """No gesto de derrubar garfos, eles saltam da calça e caem no chão."""
     voando, chao = {}, {}
@@ -213,6 +230,7 @@ def main():
     extras["tique"] = {6: hic, 10: {}, 22: hic, 26: {}}
     extras["pensando"] = soprando()
     extras["parado"] = tristonho()
+    extras["esgotado"] = solucando()
     p.concluir("soluco", objetos, "Soluco", extras)
 
 
