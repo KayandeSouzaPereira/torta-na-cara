@@ -5,11 +5,13 @@ extends RefCounted
 
 const CENA := "res://assets/models/cena_do_crime.glb"
 const CADEIRA := "res://assets/models/cadeira_festa.glb"
-const ESCALA_DO_SUSPEITO := 0.7
+const ESCALA_DO_SUSPEITO := 0.72
+## A cadeira foi modelada para quem senta na escala 0,7.
+const ESCALA_DA_CADEIRA := ESCALA_DO_SUSPEITO / 0.7
 ## Um canto para cada um, na ordem do caso: fundo à esquerda, fundo à direita e
 ## frente à direita. O quarto fica de reserva.
-const CANTOS: Array[Vector3] = [Vector3(-5.0, 0.0, -1.7), Vector3(5.0, 0.0, -1.7),
-	Vector3(4.6, 0.0, 1.8), Vector3(-4.6, 0.0, 1.8)]
+const CANTOS: Array[Vector3] = [Vector3(-5.0, 0.0, -1.7), Vector3(5.3, 0.0, -2.9),
+	Vector3(4.45, 0.0, 1.4), Vector3(-4.7, 0.0, 1.0)]
 const CANDELABROS: Array[Vector3] = [Vector3(-3.3, 0.0, -0.9), Vector3(3.4, 0.0, -0.9),
 	Vector3(-6.2, 0.0, -3.4), Vector3(6.2, 0.0, -3.4)]
 const COR_DA_VELA := Color(1.0, 0.62, 0.28)
@@ -24,7 +26,7 @@ static func montar(mundo: Node, suspeitos: Array) -> void:
 	for onde: Vector3 in CANDELABROS:
 		Enfeites.candelabro(mundo, onde)
 		var luz := OmniLight3D.new()
-		luz.position = onde + Vector3(0.0, 2.3, 0.35)
+		luz.position = onde + Vector3(0.0, 1.8, 0.35)
 		luz.light_color = COR_DA_VELA
 		luz.light_energy = 1.5
 		luz.omni_range = 3.6
@@ -40,6 +42,7 @@ static func _sentar(mundo: Node, id: String, onde: Vector3) -> void:
 	Suspeito3D.vestir(cadeira)
 	cadeira.position = onde
 	cadeira.rotation.y = giro
+	cadeira.scale = Vector3.ONE * ESCALA_DA_CADEIRA
 	mundo.add_child(cadeira)
 
 	var suspeito := Suspeito3D.new()

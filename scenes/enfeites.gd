@@ -47,7 +47,7 @@ func _animar(quadros: float, sobe: float = 0.0) -> void:
 
 ## Um candelabro de chão, de pé sobre o ponto dado.
 static func candelabro(pai: Node, onde: Vector3) -> void:
-	var e := novo(pai, "candelabro", onde + Vector3(0.0, 1.25, 0.0), 2.5, 4, true)
+	var e := novo(pai, "candelabro", onde + Vector3(0.0, 0.95, 0.0), 1.9, 4, true)
 	e._animar(7.0)
 
 
@@ -57,7 +57,7 @@ static func salao(pai: Node) -> void:
 		var a := TAU * i / 8.0
 		novo(pai, "chama", Vector3(0.95 * cos(a), 6.05, -3.6 - 0.95 * sin(a)), 0.34, 4)._animar(9.0)
 	for mesa: float in [-4.0, 4.0]:
-		novo(pai, "chama", Vector3(mesa + 0.28, 2.75, -3.4), 0.30, 4)._animar(8.0)
+		novo(pai, "chama", Vector3(mesa + 0.2, 1.95, -3.4), 0.26, 4)._animar(8.0)
 	for balao: Array in [["balao_verde", -6.0, 3.7, -4.6], ["balao_vermelho", -5.2, 4.3, -5.2],
 			["balao_ouro", 5.7, 4.1, -4.8], ["balao_vermelho", 6.5, 3.4, -5.3],
 			["balao_ouro", -6.7, 3.1, -5.0], ["balao_verde", 4.9, 4.5, -5.4]]:
