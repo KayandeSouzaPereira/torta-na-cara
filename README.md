@@ -231,7 +231,7 @@ Nenhum modelo foi esculpido à mão. Scripts Python no Blender geram malha, atla
 | Madame Chantilly | 8.218 |
 | Palhaço Soluço | 8.772 |
 | Sala de interrogatório | 5.600 |
-| Cena do crime | 9.532 |
+| Cena do crime | 12.676 |
 
 Poses que exigem contato, como a mão que mexe o batedor dentro da tigela, são resolvidas por uma busca numérica no próprio script.
 
@@ -243,7 +243,7 @@ Carimbo, torta, talheres, batida na mesa, queda, papel, erro e as vinhetas de fi
 
 ## Qualidade
 
-São **86 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+São **87 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
 
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |

@@ -15,8 +15,10 @@ MOSTARDA, VINHO, ABACATE = (190, 140, 40), (108, 30, 46), (104, 122, 56)
 CREME, MADEIRA, ESCURO = (255, 250, 236), (112, 68, 40), (30, 24, 30)
 PELE, VERMELHO = (226, 164, 128), (196, 34, 48)
 
+
 PAREDE, CORTINA, PISO, TOALHA, MASSA, CHANTILLY, CEREJA, FORMA = range(8)
 TERNO, PEITO, PELE_C, CABELO, SAPATO, OURO, TAPETE, BALAO_A = range(8, 16)
+ABACATE_C = BALAO_A
 
 
 def atlas():
@@ -90,14 +92,6 @@ def salao(m):
             m.tubo(z + 0.28, z + 0.36, raio + 0.04, raio + 0.04, 10, CEREJA, centro=(mx, 3.4))
             z, raio = z + 0.36, raio * 0.7
         m.caixa((mx, 3.4, z + 0.12), (0.18, 0.18, 0.22), CEREJA)
-
-    # balões com barbante
-    for x, y, z, celula in ((-6.0, 4.6, 4.2, BALAO_A), (-5.2, 5.2, 4.8, CEREJA),
-                            (5.7, 4.8, 4.6, OURO), (6.5, 5.3, 3.9, CEREJA),
-                            (-6.7, 5.0, 3.6, OURO), (4.9, 5.4, 5.0, BALAO_A)):
-        m.tubo(z - 0.42, z, 0.08, 0.40, 8, celula, centro=(x, y))
-        m.tubo(z, z + 0.42, 0.40, 0.06, 8, celula, tampa=True, centro=(x, y))
-        m.caixa((x, y, z - 1.2), (0.02, 0.02, 1.6), CHANTILLY)
 
     # lustre torto
     m.caixa((0, 3.6, 6.2), (0.05, 0.05, 1.6), OURO)
@@ -222,10 +216,125 @@ def cenario(m):
     m.caixa((5.3, 4.55, 2.17), (0.22, 0.22, 0.26), SAPATO)
 
 
+def cadeira(m, x, y, giro, caida=False):
+    """Cadeira de festa, de pé ou tombada de costas."""
+    cos, sen = math.cos(giro), math.sin(giro)
+
+    def em(a, b, z):
+        if caida:  # o encosto deita no chão
+            b, z = z - 0.05, -b + 0.42
+        return (x + a * cos - b * sen, y + a * sen + b * cos, z)
+    for a in (-0.30, 0.30):
+        for b in (-0.30, 0.30):
+            m.osso(em(a, b, 0.0), em(a, b, 0.62), 0.045, 0.055, CABELO, lados=5)
+        m.osso(em(a, 0.30, 0.62), em(a, 0.34, 1.45), 0.055, 0.050, CABELO, lados=5)
+    m.osso(em(-0.36, 0.0, 0.66), em(0.36, 0.0, 0.66), 0.34, 0.34, CEREJA, lados=4)
+    for z in (1.05, 1.38):
+        m.osso(em(-0.34, 0.33, z), em(0.34, 0.33, z), 0.085, 0.085, CABELO, lados=6)
+
+
+def mesinha(m, x, y):
+    """Mesa de convidado, com pratos, taças e uma garrafa."""
+    m.tubo(0.0, 0.88, 0.62, 0.50, 8, TOALHA, tampa=True, centro=(x, y))
+    for dx, dy in ((-0.24, -0.12), (0.22, 0.18)):
+        m.tubo(0.89, 0.93, 0.14, 0.18, 6, FORMA, tampa=True, centro=(x + dx, y + dy))
+        m.tubo(0.88, 1.14, 0.03, 0.09, 4, OURO, tampa=True, centro=(x + dx + 0.20, y + dy - 0.12))
+    m.tubo(0.88, 1.26, 0.10, 0.10, 6, BALAO_A, tampa=True, centro=(x - 0.02, y + 0.20))
+    m.tubo(1.26, 1.44, 0.10, 0.035, 6, BALAO_A, tampa=True, centro=(x - 0.02, y + 0.20))
+
+
+def presente(m, centro, lado, papel, fita):
+    x, y, z = centro
+    m.caixa((x, y, z + lado / 2), (lado, lado, lado), papel)
+    for tam in ((lado * 0.18, lado + 0.02, lado + 0.02), (lado + 0.02, lado * 0.18, lado + 0.02)):
+        m.caixa((x, y, z + lado / 2), tam, fita)
+
+
+def enfeites(m):
+    """A festa interrompida. Nada fica onde o jogo pousa as pistas."""
+    cadeira(m, -4.9, 0.3, 0.5, caida=True)
+    cadeira(m, -5.6, 1.9, 1.2)
+    cadeira(m, 5.0, 1.7, -1.1)
+    cadeira(m, 4.7, -2.1, -0.4, caida=True)
+    mesinha(m, -5.6, -0.8)
+    mesinha(m, 5.5, 0.1)
+    presente(m, (-6.0, 4.3, 0.0), 0.9, ABACATE_C, OURO)
+    presente(m, (-5.1, 4.6, 0.0), 0.6, CEREJA, CHANTILLY)
+    presente(m, (-5.9, 4.3, 0.9), 0.5, OURO, CEREJA)
+
+    y = 6.12
+    # o retrato do aniversariante, ainda inteiro
+    m.caixa((-0.9, y, 3.45), (1.35, 0.10, 1.65), OURO)
+    m.caixa((-0.9, y - 0.07, 3.45), (1.10, 0.06, 1.40), CORTINA)
+    m.esfera((-0.9, y - 0.12, 3.62), (0.34, 0.06, 0.38), PELE_C)
+    m.caixa((-0.9, y - 0.16, 3.10), (0.70, 0.08, 0.50), TERNO)
+    m.caixa((-0.9, y - 0.21, 3.30), (0.26, 0.04, 0.10), CEREJA)
+    for dx in (-0.12, 0.12):
+        m.caixa((-0.9 + dx, y - 0.19, 3.70), (0.07, 0.03, 0.08), SAPATO)
+        m.caixa((-0.9 + dx * 1.1, y - 0.20, 3.50), (0.22, 0.04, 0.07), CABELO)
+    # relógio parado na hora do apagão
+    m.osso((4.1, y, 3.6), (4.1, y - 0.10, 3.6), 0.48, 0.48, OURO, lados=10)
+    m.osso((4.1, y - 0.10, 3.6), (4.1, y - 0.12, 3.6), 0.39, 0.39, CHANTILLY, lados=10)
+    m.osso((4.1, y - 0.15, 3.6), (4.36, y - 0.15, 3.74), 0.030, 0.015, SAPATO, lados=4)
+    m.osso((4.1, y - 0.15, 3.6), (4.22, y - 0.15, 3.94), 0.025, 0.010, SAPATO, lados=4)
+    # bandeirinhas em duas voltas
+    cores = (CEREJA, OURO, BALAO_A, CHANTILLY)
+    for i in range(36):
+        x = -7.6 + i * 0.44
+        z = 5.05 - 0.45 * abs(math.sin(math.pi * (x + 7.6) / 5.2))
+        m.face([(x, y - 0.1, z), (x + 0.18, y - 0.1, z - 0.42), (x + 0.36, y - 0.1, z)], cores[i % 4])
+    # poncheira e pilha de pratos no bufê
+    m.tubo(1.16, 1.50, 0.16, 0.36, 8, FORMA, centro=(0.75, 5.55))
+    m.tubo(1.44, 1.46, 0.32, 0.32, 8, CEREJA, tampa=True, centro=(0.75, 5.55))
+    for i in range(4):
+        m.tubo(1.11 + i * 0.07, 1.15 + i * 0.07, 0.24, 0.28, 8, CHANTILLY if i % 2 else FORMA,
+               tampa=True, centro=(2.75, 5.5))
+    # malabares largados no palco e o chapéu de festa
+    for dx, dy, cor in ((-0.8, -0.4, CEREJA), (-0.45, 0.2, OURO), (0.75, -0.55, BALAO_A)):
+        m.esfera((5.3 + dx, 5.0 + dy, 0.66), 0.16, cor)
+    m.tubo(0.50, 1.06, 0.26, 0.0, 8, CEREJA, centro=(6.0, 4.7))
+    # cacos, guardanapos e talheres pelo chão
+    for x, y_, t in ((1.9, -1.2, 0.22), (2.15, -1.0, 0.14), (1.75, -0.95, 0.10), (-4.4, -2.2, 0.18),
+                     (3.9, 1.9, 0.16), (-2.0, 2.6, 0.20)):
+        m.face([(x - t, y_, 0.04), (x + t * 0.4, y_ - t * 0.7, 0.04), (x + t * 0.7, y_ + t, 0.09)],
+               CHANTILLY)
+    for x, y_, a in ((-4.1, -1.9, 0.3), (2.6, 1.5, 2.1), (-1.6, 2.9, 1.0)):
+        d = Vector((math.cos(a), math.sin(a), 0)) * 0.28
+        m.osso(Vector((x, y_, 0.06)) - d, Vector((x, y_, 0.06)) + d, 0.035, 0.035, FORMA, lados=4)
+
+
+def membro_caido(m, pontos, raios, celula):
+    """Braço ou perna de três pontos (raiz, dobra, ponta), com bola em cada junta."""
+    for i in range(2):
+        m.osso(pontos[i], pontos[i + 1], raios[i], raios[i + 1], celula)
+    for p, r in zip(pontos, raios):
+        m.esfera(p, r * 1.06, celula)
+
+
+def mao(m, punho, direcao):
+    """Luva de festa: punho, palma, quatro dedos abertos e o polegar."""
+    p = Vector(punho)
+    d = Vector((direcao[0], direcao[1], 0)).normalized()
+    lado = Vector((-d.y, d.x, 0))
+    m.osso(p - d * 0.04, p + d * 0.10, 0.17, 0.17, CHANTILLY)  # punho da camisa
+    palma = p + d * 0.26
+    m.esfera(tuple(palma), (0.19, 0.19, 0.11), PELE_C)
+    for k in (-1.5, -0.5, 0.5, 1.5):
+        raiz = palma + d * 0.11 + lado * (k * 0.085)
+        ponta = raiz + (d + lado * (k * 0.16)) * (0.22 - abs(k) * 0.02)
+        m.osso(raiz, ponta, 0.045, 0.038, PELE_C, lados=5)
+    m.osso(palma + lado * 0.14, palma + lado * 0.30 + d * 0.08, 0.055, 0.045, PELE_C, lados=5)
+
+
 def barao(m):
-    """Deitado de costas, cabeça à esquerda de quem olha, pés para cima à direita."""
+    """Deitado de costas, cabeça à esquerda de quem olha, pés para cima à direita.
+    O corpo é contínuo: pescoço, ombros, cotovelos, quadril e joelhos se emendam."""
     y = -0.4
     m.caixa((-0.1, y, 0.55), (2.1, 1.45, 1.05), TERNO, topo_escala=0.82)  # barrigão
+    m.esfera((0.78, y, 0.46), (0.50, 0.66, 0.43), TERNO)  # quadril
+    # pescoço e colarinho ligam o tronco à cabeça
+    m.osso((-0.85, y, 0.60), (-1.60, -0.52, 0.78), 0.34, 0.32, PELE_C)
+    m.osso((-0.95, y - 0.01, 0.62), (-1.16, y - 0.04, 0.66), 0.45, 0.40, CHANTILLY)
     # peito branco, gravata e botões
     m.face([(-0.95, y - 0.56, 1.085), (0.55, y - 0.56, 1.085), (0.55, y + 0.56, 1.085),
             (-0.95, y + 0.56, 1.085)], CHANTILLY)
@@ -234,12 +343,19 @@ def barao(m):
     m.caixa((-0.82, y, 1.15), (0.14, 0.12, 0.12), CEREJA)
     for x in (-0.4, 0.0, 0.4):
         m.caixa((x, y, 1.12), (0.13, 0.13, 0.08), SAPATO)
-    for dy, abre in ((-0.38, -0.25), (0.38, 0.25)):
-        m.caixa((1.45, y + dy + abre * 0.4, 0.34), (1.1, 0.46, 0.44), TERNO)
-        m.caixa((2.15, y + dy + abre, 0.55), (0.34, 0.44, 0.92), SAPATO)  # sola para cima
-    for dy in (-1.1, 1.1):  # braços abertos
-        m.caixa((-0.55, y + dy, 0.22), (0.46, 0.95, 0.30), TERNO)
-        m.caixa((-0.55, y + dy * 1.6, 0.20), (0.36, 0.36, 0.22), PELE_C)
+
+    for lado, joelho in ((-1, (1.52, y - 0.56, 0.40)), (1, (1.50, y + 0.52, 0.34))):
+        tornozelo = (2.10, y + lado * 0.64, 0.34)
+        membro_caido(m, [(0.82, y + lado * 0.34, 0.44), joelho, tornozelo], (0.31, 0.25, 0.19), TERNO)
+        m.caixa((2.22, y + lado * 0.64, 0.55), (0.34, 0.44, 0.92), SAPATO)  # sola para cima
+        m.caixa((2.40, y + lado * 0.64, 0.66), (0.05, 0.30, 0.52), FORMA)
+
+    # um braço aberto para trás, o outro dobrado junto da barriga
+    atras = [(-0.66, y + 0.60, 0.50), (-0.40, y + 1.20, 0.30), (-0.95, y + 1.62, 0.22)]
+    frente = [(-0.66, y - 0.60, 0.50), (-0.32, y - 1.12, 0.34), (0.12, y - 0.90, 0.56)]
+    for pontos, rumo in ((atras, (-0.8, 0.6)), (frente, (1.0, -0.2))):
+        membro_caido(m, pontos, (0.29, 0.21, 0.15), TERNO)
+        mao(m, pontos[2], rumo)
 
     tortada(m)
 
@@ -247,8 +363,8 @@ def barao(m):
     for x, dy, r in ((-3.0, -0.6, 0.28), (-2.6, 1.0, 0.18), (-0.9, -1.5, 0.22),
                      (-3.3, 0.5, 0.14), (0.2, 1.2, 0.12), (-2.3, -1.4, 0.34)):
         disco(m, (x, y + dy, 0.05), r, CHANTILLY, 8)
-    disco(m, (-0.6, -2.0, 0.07), 0.22, OURO)
-    disco(m, (-0.6, -2.0, 0.09), 0.15, FORMA)
+    disco(m, (-1.05, -2.35, 0.07), 0.22, OURO)
+    disco(m, (-1.05, -2.35, 0.09), 0.15, FORMA)
     m.caixa((1.0, -1.9, 0.10), (0.55, 0.20, 0.18), FORMA, topo_escala=0.7)
     disco(m, (1.55, -1.85, 0.05), 0.30, BALAO_A)  # ponche derramado
 
@@ -260,6 +376,7 @@ def main():
     m = c.Malha(c.material("cena", atlas()))
     salao(m)
     cenario(m)
+    enfeites(m)
     barao(m)
     m.objeto("Cena")
     total = c.triangulos()

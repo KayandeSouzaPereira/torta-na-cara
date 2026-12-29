@@ -43,14 +43,18 @@ def dobrar(poses):
     return saida
 
 
-def membro(mat, lado, x, z_ombro, z_cotovelo, pai, superior, inferior):
-    """Braço em duas peças. `superior(m)` e `inferior(m)` desenham cada uma."""
+def membro(mat, lado, x, z_ombro, z_cotovelo, pai, superior, inferior, juntas):
+    """Braço em duas peças. `superior(m)` e `inferior(m)` desenham cada uma.
+    `juntas` é (raio, célula) do ombro e do cotovelo."""
+    (r_ombro, cel_ombro), (r_cotovelo, cel_cotovelo) = juntas
     nome = "D" if lado < 0 else "E"
     m = c.Malha(mat)
     superior(m)
+    m.esfera((x, 0, z_ombro), r_ombro, cel_ombro)
     ombro = m.objeto("Braco" + nome, origem=(x, 0, z_ombro), pai=pai)
     m = c.Malha(mat)
     inferior(m)
+    m.esfera((x, 0, z_cotovelo), r_cotovelo, cel_cotovelo)
     return ombro, m.objeto("Antebraco" + nome, origem=(x, 0, z_cotovelo), pai=ombro)
 
 

@@ -319,3 +319,18 @@ func test_os_modelos_tem_costas() -> void:  # ART-08
 						costas += area
 		verificar(costas > frente * 0.6, "%s: costas %.1f, frente %.1f" % [id, costas, frente])
 		modelo.free()
+
+
+func test_cenario_usa_billboards() -> void:  # ART-22
+	var mundo := Node3D.new()
+	arvore.root.add_child(mundo)
+	Enfeites.salao(mundo)
+	var no_salao := mundo.get_child_count()
+	verificar(no_salao >= 20, "poucos enfeites: %d" % no_salao)
+	Enfeites.sala(mundo)
+	verificar(mundo.get_child_count() > no_salao, "sala sem enfeite")
+	for e: Enfeites in mundo.get_children():
+		verificar(e.texture != null, "sem desenho: " + e.name)
+		verificar(e.billboard != BaseMaterial3D.BILLBOARD_DISABLED, "não olha a câmera: " + e.name)
+	mundo.free()
+
