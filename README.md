@@ -285,6 +285,7 @@ Gerar um modelo, testar um modelo de linguagem e exportar o executável (requer 
 blender -b --python-exit-code 1 -P art/blender/banha.py
 godot --headless --path . -s tools/testar_ia_real.gd -- http://localhost:11434/v1 gemma3:latest
 godot --headless --path . --export-release "Windows" TortaNaCara.exe
+godot --headless --path . --export-release "Linux" TortaNaCara.x86_64
 ```
 
 ## Estado atual e próximos passos
