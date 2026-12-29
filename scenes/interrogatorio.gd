@@ -9,6 +9,12 @@ const HUMOR := {
 	"nervoso": "nervosismo", "chocado": "choque", "desconfiado": "desconfiança",
 	"ofendido": "ofensa",
 }
+const LETRAS_POR_SEGUNDO := 60.0
+const DICAS: Array[String] = [
+	"1. Pergunte o que quiser, com as suas palavras.",
+	"2. Só vale o que está anotado no caderno.",
+	"3. Confronte um depoimento com uma prova que o desminta.",
+]
 const DELEGADO := "O delegado encerra a investigação. Hora de acusar."
 
 var botoes_suspeito: Dictionary = {}  # id -> Button
@@ -21,6 +27,12 @@ var conversa: RichTextLabel
 var situacao: Label
 var voz: Voz
 var lupa: Lupa
+var dicas: Control
+var botao_entendi: Button
+var carimbo: Control
+var _texto_do_carimbo: String = ""
+var _lidas: Dictionary = {}  # id do suspeito -> letras já mostradas
+var _letras: float = 0.0
 var _fundo: Array[Node] = []  # o que está na parede de trás
 var respingo: CPUParticles3D
 var suspeito3d: Suspeito3D
@@ -90,6 +102,8 @@ func montar() -> void:
 	conversa.custom_minimum_size.y = 115
 	conversa.scroll_following = true
 	conversa.draw.connect(_pautar)
+	conversa.visible_characters_behavior = TextServer.VC_CHARS_AFTER_SHAPING
+	conversa.gui_input.connect(_ao_clicar_na_conversa)
 	conversa.get_v_scroll_bar().value_changed.connect(
 		func(_v: float) -> void: conversa.queue_redraw())
 	rodape.add_child(conversa)
@@ -119,6 +133,8 @@ func montar() -> void:
 	botao_salao = botao(lado, "Voltar ao salão", func() -> void: ir.emit("salao"))
 	botao_acusar = botao(lado, "Acusar", func() -> void: ir.emit("acusacao"))
 
+	_montar_carimbo()
+	_montar_dicas()
 	partida.eventos.connect(_ao_receber)
 	partida.ocupado_mudou.connect(_ao_mudar_ocupado)
 	partida.aviso.connect(func(texto: String) -> void: _anotar_linha(texto))
@@ -181,8 +197,74 @@ func atualizar() -> void:
 	# add_text não interpreta marcação: o texto da IA aparece como veio.
 	for linha: String in _conversas.get(atual, []):
 		conversa.add_text(linha + "\n")
+	_mostrar_ate(_lidas.get(atual, 0))
 	if caderno.is_node_ready():
 		caderno.atualizar()
+
+
+## O texto novo aparece letra a letra; o que já foi lido continua lá (UI-02).
+func _mostrar_ate(letras: int) -> void:
+	_letras = letras
+	conversa.scroll_following = letras >= conversa.get_total_character_count()
+	conversa.visible_characters = letras if letras < conversa.get_total_character_count() else -1
+
+
+func completar_texto() -> void:
+	_lidas[partida.motor.suspeito_atual()] = conversa.get_total_character_count()
+	conversa.visible_characters = -1
+	conversa.scroll_following = true
+	conversa.scroll_to_line(maxi(conversa.get_line_count() - 1, 0))
+
+
+func _ao_clicar_na_conversa(evento: InputEvent) -> void:
+	if evento is InputEventMouseButton and evento.pressed \
+			and evento.button_index == MOUSE_BUTTON_LEFT:
+		completar_texto()
+
+
+## Carimbo que bate sobre a cena quando algo vai para o caderno (UI-05).
+func _montar_carimbo() -> void:
+	carimbo = Control.new()
+	carimbo.position = Vector2(300, 300)
+	carimbo.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	carimbo.visible = false
+	carimbo.draw.connect(func() -> void:
+		Estilo.carimbar(carimbo, _texto_do_carimbo, Vector2.ZERO, 40))
+	add_child(carimbo)
+
+
+func carimbar(texto: String) -> void:
+	_texto_do_carimbo = texto
+	carimbo.visible = true
+	carimbo.modulate.a = 1.0
+	carimbo.scale = Vector2.ONE * 1.8
+	carimbo.queue_redraw()
+	var batida := carimbo.create_tween()
+	batida.tween_property(carimbo, "scale", Vector2.ONE, 0.18)
+	batida.tween_interval(1.1)
+	batida.tween_property(carimbo, "modulate:a", 0.0, 0.4)
+	batida.tween_callback(carimbo.hide)
+
+
+## Três dicas, só na primeira vez (UI-06).
+func _montar_dicas() -> void:
+	dicas = CenterContainer.new()
+	dicas.set_anchors_and_offsets_preset(PRESET_FULL_RECT)
+	dicas.visible = not partida.config.dicas_vistas
+	add_child(dicas)
+	var folha := Folha.new(Folha.Tipo.BLOCO)
+	folha.custom_minimum_size.x = 520
+	dicas.add_child(folha)
+	var coluna := VBoxContainer.new()
+	coluna.add_theme_constant_override("separation", 12)
+	folha.add_child(coluna)
+	Estilo.datilografar(rotulo(coluna, "Antes de começar"))
+	for dica in DICAS:
+		rotulo(coluna, dica)
+	botao_entendi = botao(coluna, "Entendi", func() -> void:
+		dicas.hide()
+		partida.config.dicas_vistas = true
+		partida.config.salvar())
 
 
 func _anotar_linha(linha: String) -> void:
@@ -209,9 +291,13 @@ func _ao_receber(lista: Array[Evento]) -> void:
 				_anotar_linha("%s%s: %s" % [
 					partida.motor.suspeito(e.suspeito)["nome"], emocao, e.texto])
 			Evento.Tipo.ANOTADO:
+				carimbar("ANOTADO")
+				Sons.tocar("carimbo")
 				_anotar_linha("[Anotado no caderno]")
 			Evento.Tipo.REFUTADO:
 				respingo.restart()
+				carimbar("REFUTADO")
+				Sons.tocar("torta")
 				_anotar_linha("[Mentira derrubada!]")
 			Evento.Tipo.PROVA_LIBERADA:
 				_anotar_linha("[Nova prova: %s]" % e.texto)
@@ -245,7 +331,18 @@ func _montar_3d() -> void:
 
 
 ## Girando para trás, a câmera sai da sala: o que está na parede taparia a vista.
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
+	# Com as dicas na frente, a conversa espera.
+	if conversa.visible_characters >= 0 and not dicas.visible:
+		_letras += delta * LETRAS_POR_SEGUNDO
+		conversa.visible_characters = int(_letras)
+		_lidas[partida.motor.suspeito_atual()] = int(_letras)
+		if _letras >= conversa.get_total_character_count():
+			completar_texto()
+		else:
+			# A rolagem acompanha a letra que está sendo escrita.
+			var linha_atual := conversa.get_character_line(maxi(int(_letras) - 1, 0))
+			conversa.scroll_to_line(maxi(linha_atual - 2, 0))
 	var camera := orbita.get_child(0) as Camera3D
 	var dentro := camera.global_position.z > -2.5
 	for no: Node3D in _fundo:
