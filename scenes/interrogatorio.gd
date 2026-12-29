@@ -158,6 +158,9 @@ func atualizar() -> void:
 			if motor.estado_depoimento(d) == MotorCaso.REFUTADO:
 				gasto += 0.25
 		suspeito3d.desgaste = clampf(gasto, 0.0, 1.0)
+		suspeito3d.esgotar(motor.folego(atual) == 0)
+		# Quem soluça, sem fôlego, não para mais.
+		voz.soluco_sem_parar(motor.suspeito(atual).get("voz", {}) if motor.folego(atual) == 0 else {})
 	var nivel := suspeito3d.tensao()
 	humor.text = "Emoção: %s  |  Tensão: %s" % [HUMOR[suspeito3d.emocao],
 		"baixa" if nivel < 0.35 else ("média" if nivel < 0.7 else "alta")]

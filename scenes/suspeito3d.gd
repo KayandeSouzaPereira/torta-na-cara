@@ -3,7 +3,7 @@ extends Node3D
 ## Modelo de um suspeito. Sem modelo ainda, um cubo ocupa o lugar.
 
 const PASTA := "res://assets/models/%s.glb"
-const EM_LACO: Array[String] = ["parado", "falando", "falando2", "falando3", "pensando"]
+const EM_LACO: Array[String] = ["parado", "falando", "falando2", "falando3", "pensando", "esgotado"]
 const TEMPO_DE_FALA := 2.5
 ## Atlas do rosto: 4 colunas por 2 linhas (ART-06).
 const COLUNAS := 4
@@ -36,6 +36,8 @@ var rosto: ShaderMaterial
 var player: AnimationPlayer
 ## Cansaço do interrogatório, de 0 a 1. A tela informa.
 var desgaste: float = 0.0
+## Sem fôlego, o repouso vira a animação "esgotado" (ART-19).
+var esgotado: bool = false
 
 var suor: CPUParticles3D
 
@@ -56,6 +58,7 @@ func mostrar(p_id: String) -> void:
 	rosto = null
 	player = null
 	desgaste = 0.0
+	esgotado = false
 	_tronco = null
 	suor = null
 	_objetos_de_pensar = []
@@ -100,15 +103,25 @@ func definir_emocao(nome: String) -> void:
 			Vector2(0.25 * (i % COLUNAS), 0.5 * floorf(i / float(COLUNAS))))
 
 
+func esgotar(valor: bool) -> void:
+	if valor == esgotado:
+		return
+	esgotado = valor
+	if animacao in ["parado", "tique", "esgotado"]:
+		animar("parado")
+
+
 ## Animação ausente cai em "parado" (ART-07).
 func animar(nome: String) -> void:
+	if nome == "parado" and esgotado:
+		nome = "esgotado"
 	_fala_restante = TEMPO_DE_FALA if nome.begins_with("falando") else 0.0
 	animacao = nome
 	_ate_o_tique = ESPERA_DO_TIQUE
 	if player == null:
 		return
 	if not player.has_animation(nome):
-		animacao = "parado"
+		animacao = "esgotado" if esgotado else "parado"
 	for objeto in _objetos_de_pensar:
 		objeto.visible = animacao == "pensando"
 	player.play(animacao, 0.3)

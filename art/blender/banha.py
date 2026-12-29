@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.dont_write_bytecode = True
 import bpy
+from mathutils import Euler, Vector
 
 import comum as c
 import personagem as p
@@ -19,6 +20,10 @@ BRANCO = (255, 253, 246)
 
 # Células do atlas do corpo (4x4 de 32 px).
 JALECO, FRENTE, MAO, CHAPEU, CALCA, SAPATO, LUVA, LENCO, FAIXA, COLHER, SOMBRA_CEL = range(11)
+
+
+TIGELA = (0.14, -0.58, 1.12)
+PEGADA = (0.89, -0.05, 0.58)  # onde a mão nua segura o fuê
 
 
 def atlas_corpo():
@@ -151,33 +156,64 @@ def modelo():
                 p.dedos(m, x, 0.56, 0.28, MAO, -lado)
         bracos += p.membro(corpo_mat, lado, x, 1.52, 1.14, tronco, superior, inferior)
 
-    # Tigela e fuê: só aparecem enquanto ele pensa.
+    # Tigela e fuê: só aparecem enquanto ele pensa. A tigela inclina para quem olha.
+    cx, cy, cz = TIGELA
     m = c.Malha(corpo_mat)
-    m.tubo(0.98, 1.26, 0.24, 0.40, 8, FAIXA, fundo=True, centro=(0, -0.76))
-    m.tubo(1.26, 1.27, 0.37, 0.37, 8, CHAPEU, tampa=True, centro=(0, -0.76))  # creme
-    tigela = m.objeto("Pensar_Tigela", origem=(0, -0.76, 1.10), pai=tronco)
+    m.tubo(cz - 0.14, cz + 0.14, 0.24, 0.40, 8, FAIXA, fundo=True, centro=(cx, cy))
+    m.tubo(cz + 0.10, cz + 0.11, 0.34, 0.34, 8, CHAPEU, tampa=True, centro=(cx, cy))  # creme
+    tigela = m.objeto("Pensar_Tigela", origem=TIGELA, pai=tronco)
 
-    m = c.Malha(corpo_mat)
-    for dx in (-0.09, 0.0, 0.09):
-        m.caixa((dx, -0.76, 1.36), (0.025, 0.025, 0.20), SAPATO)
-    m.caixa((0, -0.76, 1.47), (0.21, 0.04, 0.03), SAPATO)
-    m.caixa((0.06, -0.76, 1.62), (0.08, 0.07, 0.30), COLHER)
-    fue = m.objeto("Pensar_Fue", origem=(0, -0.76, 1.36), pai=tronco)
+    gx, gy, gz = PEGADA
+    m = c.Malha(corpo_mat)  # o fuê vai preso à mão nua
+    m.caixa((gx, gy, gz - 0.01), (0.08, 0.08, 0.26), COLHER)
+    for dx in (-0.08, 0.0, 0.08):
+        m.caixa((gx + dx, gy, gz - 0.22), (0.025, 0.025, 0.18), SAPATO)
+    m.caixa((gx, gy, gz - 0.31), (0.19, 0.04, 0.03), SAPATO)
+    fue = m.objeto("Pensar_Fue", origem=PEGADA, pai=bracos[3])
 
     p.sentar(tronco)
     return [raiz, tronco, cabeca, *bracos, tigela, fue]
 
 
 def batendo():
+    """A mão leva o fuê em círculos dentro da tigela; a luva segura a borda."""
+    cx, cy, cz = TIGELA
+    luva_o, luva_c = p.alcancar((-0.89, 0, 1.52), 1.14, (-0.99, -0.16, 0.55),
+                                (cx - 0.40, cy - 0.02, cz - 0.04), (-20, 0, 30, -70, 20))
     quadros = {}
+    semente = (-45, 0, -30, -60, -30)
+    anterior = Euler((0, 0, 0))
     for i in range(9):
         a = 2 * math.pi * i / 4  # duas voltas
-        dx, dy = math.cos(a), math.sin(a)
+        alvo = (cx + 0.13 + 0.08 * math.cos(a), cy - 0.08 + 0.06 * math.sin(a), cz + 0.38)
+        ombro, cotovelo = p.alcancar((0.89, 0, 1.52), 1.14, PEGADA, alvo, semente)
+        semente = (*ombro, cotovelo[0], cotovelo[2])
+        # O fuê fica inclinado para dentro da tigela, qualquer que seja o braço.
+        cabo = Vector((0.42 + 0.14 * math.cos(a), -0.06, 0.9)).normalized()
+        local = (p.giro(ombro) @ p.giro(cotovelo)).inverted() @ cabo.to_track_quat("Z", "Y").to_matrix()
+        anterior = local.to_euler("XYZ", anterior)
         quadros[i * 3] = {
-            "Pensar_Fue": {"pos": (0.12 * dx, 0.09 * dy, 0), "rot": (0, 12 * dx, 0)},
-            **p.braco("D", (-10, 0, 0), (-72, 0, 38)),
-            **p.braco("E", (-38 + 6 * dy, 0, -8), (-62 + 6 * dy, 0, -38 + 9 * dx)),
-            "Cabeca": {"rot": (14, 0, 6 * dx)}}
+            "Pensar_Tigela": {"rot": (28, 0, 0)},
+            "Pensar_Fue": {"rot": tuple(math.degrees(v) for v in anterior)},
+            **p.braco("D", luva_o, luva_c), **p.braco("E", ombro, cotovelo),
+            "Cabeca": {"rot": (16, 0, 6 * math.cos(a))}}
+    return quadros
+
+
+def apavorado():
+    """Sem fôlego: treme, enxuga a testa e vigia os dois lados."""
+    quadros = {}
+    for i in range(25):
+        lado = 1 if i % 2 else -1
+        olha = 30 if 6 <= i < 12 else (-30 if 16 <= i < 22 else 0)
+        enxuga = -30 - 18 * (1 if (i // 2) % 2 else -1)
+        quadros[i * 3] = {
+            **p.braco("D", (-40, 14, 10), (-112, 0, 34 + 6 * lado)),
+            **p.braco("E", (-75, -10, 0), (-115, 0, enxuga)),
+            "Cabeca": {"rot": (6, 3 * lado, olha)},
+            "Tronco": {"rot": (6, 2 * lado, 0), "esc": (0.98, 1, 0.97)},
+            "Banha": {"pos": (0.035 * lado, 0, 0)}}
+    quadros[72] = quadros[0]
     return quadros
 
 
@@ -204,6 +240,7 @@ def main():
         return {**p.braco("D", (-48, 10, 0), (-95, 0, z)), "Cabeca": {"rot": (14, 0, -20)}}
     p.concluir("banha", modelo(), "Banha", {
         "pensando": batendo(),
+        "esgotado": apavorado(),
         "parado": orgulhoso(),
         "tique": {0: {}, 10: olhar(35), 18: olhar(-5), 26: olhar(35), 34: olhar(-5), 40: {}}})
 

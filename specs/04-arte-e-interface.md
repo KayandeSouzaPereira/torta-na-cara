@@ -14,6 +14,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-15** O interrogatório é *noir*: sala na penumbra, um foco quente com sombra sobre o suspeito e o luar frio da persiana. Na sala há janela, mural do caso, relógio, arquivo, cabide e, na mesa, gravador, café, pasta e cinzeiro.
 - **ART-16** Cada prova tem uma foto, `assets/provas/<id>.png`, gerada por `art/blender/provas.py`.
 - **ART-17** Enquanto o suspeito fala, soa um blá-blá de sílabas sintetizadas pelo jogo, uma por grupo de vogais, até 28. O timbre vem do campo `voz` do suspeito no caso; a emoção muda tom e pressa, pergunta sobe no fim e o palhaço soluça.
+- **ART-19** Com fôlego 0, o repouso do suspeito muda: a viúva desmaia e volta a si para se abanar, o palhaço soluça sem parar (com som) e o chef treme, enxuga a testa e vigia os lados. Recuperou fôlego, volta ao normal.
 - **ART-18** Partículas: poeira no foco e fumaça do café na sala, gotas de suor com tensão alta, respingo de chantilly quando uma mentira cai e confete no título.
 - **ART-14** A respiração acelera e aprofunda com a tensão (emoção, fôlego gasto e mentiras derrubadas). Cada suspeito pensa do seu jeito: leque no rosto, balão e creme batido no fuê.
 - **UI-08** A ficha do topo mostra a emoção e a tensão do suspeito.
