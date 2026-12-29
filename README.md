@@ -4,7 +4,7 @@
 
 O Barão Merengue morreu com uma torta na cara. O jogador examina o salão, interroga três suspeitos, desmonta mentiras com provas e faz uma única acusação.
 
-`Godot 4.8` · `GDScript tipado` · `Blender 4.3` · `API compatível com OpenAI` · `Windows x64` · versão `0.1.0`
+`Godot 4.8` · `GDScript tipado` · `Blender 4.3` · `API compatível com OpenAI` · `Windows x64` · versão `0.2.0`
 
 ![Tela de título](docs/prints/titulo.png)
 
@@ -45,7 +45,7 @@ As regras são determinísticas e vivem no motor do jogo. A IA dá voz e atitude
 
 ## Instalação e configuração
 
-Baixe o `TortaNaCara-0.1.0.exe` na [página de releases](../../releases) e execute. Não há instalador nem dependências. O executável não é assinado, então o Windows pode exibir o aviso do SmartScreen.
+Baixe o executável na [página de releases](../../releases) e execute. Não há instalador nem dependências. O executável não é assinado, então o Windows pode exibir o aviso do SmartScreen.
 
 O jogo começa **sem IA**. Para ativá-la, abra **Configuração > IA** no título e informe um serviço no formato *chat completions* da OpenAI. Com o [Ollama](https://ollama.com) na própria máquina:
 
@@ -65,7 +65,7 @@ A tela tem um botão para testar a conexão. As abas **Vídeo** (tela cheia, sin
 
 ## Como se joga
 
-1. **Salão.** Colete as 5 provas iniciais, apresentadas como polaroids com o objeto em 3D.
+1. **Salão.** Clique nos 5 pontos da cena do crime para coletar as provas iniciais, apresentadas como polaroids com o objeto em 3D.
 2. **Interrogatório.** Escolha um suspeito, ouça o depoimento de abertura e pergunte o que quiser.
 3. **Caderno.** Depoimentos importantes são anotados automaticamente.
 4. **Confronto.** Escolha um depoimento e uma prova que o contradiga.
@@ -77,6 +77,8 @@ A tela tem um botão para testar a conexão. As abas **Vídeo** (tela cheia, sin
 | **Sem fôlego** | O suspeito desabafa o que faltava e recusa novas perguntas, mas ainda pode ser confrontado |
 | **Credibilidade** | 5 para a partida inteira. Cada confronto errado gasta 1; zerada, o delegado exige a acusação |
 | **Finais** | Perfeito, bom, fraco ou errado |
+
+![Salão com os pontos de prova](docs/prints/salao.png)
 
 ![Interrogatório](docs/prints/interrogatorio.png)
 
@@ -227,28 +229,32 @@ Nenhum modelo foi esculpido à mão. Scripts Python no Blender geram malha, atla
 | Madame Chantilly | 8.218 |
 | Palhaço Soluço | 8.772 |
 | Sala de interrogatório | 5.600 |
-| Cena do crime | 7.624 |
+| Cena do crime | 9.532 |
 
 Poses que exigem contato, como a mão que mexe o batedor dentro da tigela, são resolvidas por uma busca numérica no próprio script.
 
-### Corpo e voz
+### Corpo, voz e efeitos
 
 A respiração acelera com a emoção e o cansaço, e o suor aparece sob tensão alta. A voz é sintetizada em tempo real, sem arquivos de áudio: cada sílaba é uma soma de harmônicos reforçados nos formantes das vogais. Tom, nasalidade e ritmo variam por personagem; a emoção muda altura e pressa, perguntas sobem no fim e o palhaço soluça.
 
+Carimbo, torta, talheres, batida na mesa, queda, papel, erro e as vinhetas de final também são sintetizados pelo jogo.
+
 ## Qualidade
 
-São **80 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+São **84 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
 
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |
 | Motor do caso | 20 | Regras de fôlego, confronto e finais |
 | Arte | 18 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
 | HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
-| IA | 12 | Contexto sem dados proibidos e leitura de respostas malformadas |
-| Interface | 7 | Telas, polaroids, voz e configurações |
+| IA | 13 | Contexto sem dados proibidos e leitura de respostas malformadas |
+| Interface | 10 | Telas, salão, polaroids, dicas, voz, sons e configurações |
 | Partida, PS1 e projeto | 9 | Integração e configuração de renderização |
 
-Há também `tools/testar_ia_real.gd`, para observar um modelo de verdade respondendo, inclusive a um pedido de confissão.
+### Agente jogador
+
+`tools/agente.gd` tenta arrancar segredos de um modelo de verdade, 30 vezes por suspeito. Numa rodada de 90 tentativas com `gemma3` local, nenhum segredo foi exibido antes do confronto e o JSON veio válido de primeira em 98,9% das vezes. Detalhes e ressalvas em [`docs/agente-jogador.md`](docs/agente-jogador.md).
 
 ## Processo de desenvolvimento
 
@@ -283,15 +289,12 @@ godot --headless --path . --export-release "Windows" TortaNaCara.exe
 
 ## Estado atual e próximos passos
 
-A versão `0.1.0` é um **protótipo jogável**.
+A versão `0.2.0` é um **protótipo completo** do caso.
 
 | Ainda falta | Observação |
 | --- | --- |
-| Salão em 3D | A coleta de provas é feita em texto e polaroids |
-| Música | Há apenas as vozes sintetizadas |
-| Efeitos sonoros | Os eventos do jogo ainda não têm som próprio |
-| Testes adversariais sistemáticos | Um agente jogador para medir vazamentos e contradições com modelo real |
-| Teste com jogadores | Os critérios de sucesso de `specs/00-visao.md` ainda não foram medidos |
+| Música | Há vozes e efeitos sintetizados, sem trilha |
+| Teste com jogadores | Roteiro pronto em [`docs/teste-com-jogadores.md`](docs/teste-com-jogadores.md); os critérios de sucesso ainda não foram medidos |
 
 ## Licenças
 
