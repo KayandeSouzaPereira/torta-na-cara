@@ -11,7 +11,7 @@ const ESCALA_DA_CADEIRA := ESCALA_DO_SUSPEITO / 0.7
 ## Um canto para cada um, na ordem do caso: fundo à esquerda, fundo à direita e
 ## frente à direita. O quarto fica de reserva.
 const CANTOS: Array[Vector3] = [Vector3(-5.0, 0.0, -1.7), Vector3(5.3, 0.0, -2.9),
-	Vector3(4.45, 0.0, 1.4), Vector3(-4.7, 0.0, 1.0)]
+	Vector3(4.5, 0.0, 1.4), Vector3(-4.7, 0.0, 1.0)]
 const CANDELABROS: Array[Vector3] = [Vector3(-3.3, 0.0, -0.9), Vector3(3.4, 0.0, -0.9),
 	Vector3(-6.2, 0.0, -3.4), Vector3(6.2, 0.0, -3.4)]
 const COR_DA_VELA := Color(1.0, 0.62, 0.28)
