@@ -243,7 +243,7 @@ Carimbo, torta, talheres, batida na mesa, queda, papel, erro e as vinhetas de fi
 
 ## Qualidade
 
-São **89 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+São **90 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
 
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |
