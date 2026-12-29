@@ -401,6 +401,44 @@ def cadeira_de_suspeito(m):
     m.osso((-0.55, 0.55, 1.76), (0.55, 0.55, 1.76), 0.07, 0.07, OURO, lados=6)
 
 
+def garcom(m):
+    """De pé, com a bandeja no alto e o guardanapo no braço. Só assiste."""
+    for x in (-0.20, 0.20):
+        m.osso((x, 0, 1.55), (x, 0, 0.16), 0.18, 0.13, TERNO)
+        m.caixa((x, -0.12, 0.09), (0.30, 0.56, 0.18), SAPATO)
+    m.esfera((0, 0, 1.57), (0.38, 0.28, 0.24), TERNO)
+    m.osso((0, 0, 1.55), (0, 0, 2.48), 0.34, 0.42, TERNO, lados=10)
+    m.esfera((0, 0, 2.46), (0.50, 0.36, 0.22), TERNO)  # ombros
+    m.caixa((0, -0.38, 2.20), (0.26, 0.08, 0.58), CHANTILLY)  # camisa
+    for z in (2.04, 2.22):
+        m.caixa((0, -0.43, z), (0.05, 0.03, 0.05), SAPATO)
+    for x in (-0.11, 0.11):  # gravata borboleta
+        m.caixa((x, -0.43, 2.50), (0.18, 0.06, 0.15), CEREJA)
+    m.caixa((0, -0.45, 2.50), (0.07, 0.06, 0.08), CEREJA)
+    m.caixa((0, -0.35, 1.30), (0.66, 0.08, 0.66), CHANTILLY)  # avental
+    m.osso((0, 0, 2.52), (0, 0, 2.78), 0.14, 0.13, PELE_C)
+    m.esfera((0, 0, 3.04), (0.34, 0.32, 0.38), PELE_C, 12, 6)
+    m.esfera((0, 0.05, 3.27), (0.36, 0.34, 0.22), CABELO, 12, 4)  # cabelo lambido
+    for x in (-0.34, 0.34):
+        m.esfera((x, 0, 3.00), (0.07, 0.09, 0.12), PELE_C)
+    for x in (-0.12, 0.12):
+        m.caixa((x, -0.31, 3.08), (0.07, 0.04, 0.09), SAPATO)
+        m.caixa((x, -0.31, 3.19), (0.15, 0.04, 0.04), CABELO)
+    m.esfera((0, -0.33, 2.97), (0.07, 0.08, 0.07), PELE_C)  # nariz
+    m.caixa((0, -0.29, 2.84), (0.16, 0.05, 0.04), SAPATO)
+    # braço da bandeja e braço do guardanapo, com bola em cada junta
+    membro_caido(m, [(-0.48, 0, 2.42), (-0.78, -0.08, 1.96), (-0.86, -0.34, 2.46)],
+                 (0.17, 0.13, 0.10), TERNO)
+    m.esfera((-0.87, -0.37, 2.55), (0.13, 0.13, 0.08), CHANTILLY)  # luva
+    m.tubo(2.62, 2.67, 0.46, 0.48, 10, FORMA, tampa=True, fundo=True, centro=(-0.88, -0.38))
+    for dx, dy in ((-0.20, 0.05), (0.14, -0.12), (0.08, 0.20)):
+        m.tubo(2.67, 2.92, 0.05, 0.11, 6, OURO, tampa=True, centro=(-0.88 + dx, -0.38 + dy))
+    membro_caido(m, [(0.48, 0, 2.42), (0.66, -0.06, 1.88), (0.22, -0.46, 1.84)],
+                 (0.17, 0.13, 0.10), TERNO)
+    m.esfera((0.14, -0.50, 1.83), (0.13, 0.11, 0.09), CHANTILLY)
+    m.caixa((0.42, -0.34, 1.72), (0.24, 0.12, 0.46), CHANTILLY)
+
+
 def main():
     c.limpar_cena()
     m = c.Malha(c.material("cena", atlas()))
@@ -423,6 +461,12 @@ def main():
     cadeira_de_suspeito(m)
     m.objeto("Cadeira")
     c.exportar("cadeira_festa")
+
+    c.limpar_cena()
+    m = c.Malha(c.material("cena", atlas()))
+    garcom(m)
+    m.objeto("Garcom")
+    c.exportar("garcom")
 
 
 main()

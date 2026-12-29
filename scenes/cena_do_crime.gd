@@ -5,6 +5,9 @@ extends RefCounted
 
 const CENA := "res://assets/models/cena_do_crime.glb"
 const CADEIRA := "res://assets/models/cadeira_festa.glb"
+const GARCOM := "res://assets/models/garcom.glb"
+## Ao fundo, ao lado da porta da despensa. É figurante: não se interroga.
+const ONDE_O_GARCOM := Vector3(-1.75, 0.0, -4.5)
 const ESCALA_DO_SUSPEITO := 0.72
 ## A cadeira foi modelada para quem senta na escala 0,7.
 const ESCALA_DA_CADEIRA := ESCALA_DO_SUSPEITO / 0.7
@@ -31,7 +34,29 @@ static func montar(mundo: Node, suspeitos: Array) -> void:
 		luz.light_energy = 1.5
 		luz.omni_range = 3.6
 		mundo.add_child(luz)
+	_garcom(mundo)
 	Enfeites.salao(mundo)
+
+
+static func _garcom(mundo: Node) -> void:
+	var garcom: Node3D = (load(GARCOM) as PackedScene).instantiate()
+	Suspeito3D.vestir(garcom)
+	garcom.name = "Garcom"
+	garcom.position = ONDE_O_GARCOM
+	garcom.rotation.y = 0.2
+	garcom.scale = Vector3.ONE * 0.76
+	mundo.add_child(garcom)
+
+	var foco := SpotLight3D.new()
+	foco.light_color = Color(0.85, 0.88, 1.0)
+	foco.light_energy = 1.8
+	foco.spot_range = 9.0
+	foco.spot_angle = 16.0
+	foco.spot_angle_attenuation = 0.5
+	foco.spot_attenuation = 0.4
+	mundo.add_child(foco)
+	foco.look_at_from_position(ONDE_O_GARCOM + Vector3(0.6, 6.0, 2.8),
+		ONDE_O_GARCOM + Vector3(0.0, 1.5, 0.0))
 
 
 ## Na cadeira, virado um pouco para o corpo, sob um foco só seu.

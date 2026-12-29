@@ -44,7 +44,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-21** Personagens e o Barão não têm juntas soltas: pescoço, ombros, cotovelos, quadril e joelhos se emendam, com uma bola no ponto em torno do qual cada peça gira.
 - **ART-22** Velas, candelabros, balões, plantas e flores são *billboards*: desenhos em pixel, gerados por `art/blender/sprites.py`, que olham sempre para a câmera.
 
-- **ART-23** No título e no salão, os investigados esperam sentados nos cantos, e a luz é *noir*: luar azul, um foco sobre o corpo, um sobre cada suspeito e a chama dos candelabros.
+- **ART-23** No título e no salão, os investigados esperam sentados nos cantos, um garçom assiste ao fundo, e a luz é *noir*: luar azul, um foco sobre o corpo, um sobre cada suspeito e a chama dos candelabros.
 
 ## Silhuetas
 
