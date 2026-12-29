@@ -201,6 +201,27 @@ def tortada(m):
         disco(m, (x, y, 0.06), r, CHANTILLY, 7)
 
 
+def cenario(m):
+    """Os lugares da noite: despensa fria, passa-pratos, bufê e palco."""
+    y = 6.12
+    # porta da despensa fria, no fundo à esquerda
+    m.caixa((-3.0, y, 1.35), (1.7, 0.12, 2.7), FORMA)
+    m.caixa((-3.0, y - 0.09, 1.35), (1.4, 0.08, 2.45), PISO)
+    m.caixa((-2.5, y - 0.17, 1.35), (0.16, 0.12, 0.5), OURO)
+    # passa-pratos aberto para a cozinha e o bufê embaixo
+    m.caixa((1.7, y, 2.45), (2.2, 0.10, 1.25), OURO)
+    m.caixa((1.7, y - 0.08, 2.45), (1.95, 0.06, 1.0), SAPATO)
+    m.caixa((1.7, y - 0.25, 1.82), (2.3, 0.45, 0.10), OURO)
+    m.caixa((1.7, 5.4, 0.55), (2.6, 0.9, 1.1), TOALHA)
+    for x in (0.9, 1.5, 2.1, 2.6):
+        m.caixa((x, 5.3, 1.16), (0.34, 0.34, 0.08), FORMA)
+    # palco do animador, à direita
+    m.caixa((5.3, 5.0, 0.25), (2.6, 2.2, 0.5), CABELO)
+    m.caixa((5.3, 3.93, 0.25), (2.6, 0.08, 0.5), CEREJA)
+    m.caixa((5.3, 4.6, 1.3), (0.07, 0.07, 1.6), FORMA)
+    m.caixa((5.3, 4.55, 2.17), (0.22, 0.22, 0.26), SAPATO)
+
+
 def barao(m):
     """Deitado de costas, cabeça à esquerda de quem olha, pés para cima à direita."""
     y = -0.4
@@ -238,6 +259,7 @@ def main():
     c.limpar_cena()
     m = c.Malha(c.material("cena", atlas()))
     salao(m)
+    cenario(m)
     barao(m)
     m.objeto("Cena")
     total = c.triangulos()

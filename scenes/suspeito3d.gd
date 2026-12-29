@@ -173,10 +173,15 @@ static func vestir(modelo: Node) -> ShaderMaterial:
 		var malha := no as MeshInstance3D
 		for i in malha.mesh.get_surface_count():
 			var original := malha.mesh.surface_get_material(i) as BaseMaterial3D
-			var material := Ps1.material(original.albedo_texture)
+			# Só o rosto e o que brilha mudam de material depois: esses são próprios.
+			var material: ShaderMaterial
 			if original.resource_name == "rosto":
+				material = Ps1.material(original.albedo_texture)
 				achado = material
 			elif original.resource_name == "brilho":
+				material = Ps1.material(original.albedo_texture)
 				material.set_shader_parameter("brilho", 1.0)
+			else:
+				material = Ps1.compartilhado(original.albedo_texture)
 			malha.set_surface_override_material(i, material)
 	return achado

@@ -79,6 +79,12 @@ def validar(caso):
         if n != 1:
             erros.append(f"{s}: precisa de exatamente 1 depoimento de abertura, tem {n}")
 
+    for p in caso["provas"]:
+        onde = p.get("no_salao")
+        if p["inicial"] and not (isinstance(onde, list) and len(onde) == 3
+                                 and all(isinstance(v, (int, float)) for v in onde)):
+            erros.append(f"{p['id']}: prova inicial precisa de no_salao [x, y, z]")
+
     ac = caso["acusacao"]
     existe("suspeitos", [ac["culpado"]], "acusacao")
     for cat, provas in ac["categorias"].items():

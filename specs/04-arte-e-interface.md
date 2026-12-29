@@ -39,6 +39,8 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 
 - **ART-12** A tela de título mostra o salão com o Barão estendido no chão, torta na cara, sem sangue, e o nome do jogo numa fonte estilizada.
 
+- **ART-20** O salão é 3D, de câmera fixa, com a porta da despensa, o passa-pratos, o bufê e o palco. Cada prova inicial fica onde diz o campo `no_salao` do caso, com a própria pista pousada no chão e um marcador clicável ("?" antes, "ok" depois).
+
 ## Silhuetas
 
 - **Chantilly:** penteado em espiral, como cobertura de bolo, e leque.
