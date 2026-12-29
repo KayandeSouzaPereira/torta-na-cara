@@ -78,8 +78,14 @@ func atualizar() -> void:
 		b.add_theme_constant_override("icon_max_width", 68)
 		b.toggled.connect(_escolher_prova.bind(id))
 		b.pressed.connect(_ler_prova.bind(id))
+		if not motor.derrubados_por(id).is_empty():
+			b.draw.connect(_marcar_usada.bind(b))  # UI-12
 		botoes_prova[id] = b
 	_ficha.visible = botoes_prova.has(_prova)
+	# A ficha aberta ganha a anotação assim que a prova derruba um depoimento.
+	if _ficha.visible and descricao.text != _texto_da_prova(_prova):
+		Polaroid.completar(descricao)
+		descricao.text = _texto_da_prova(_prova)
 	_atualizar_botao()
 
 
@@ -89,6 +95,24 @@ func _riscar(b: Button) -> void:
 	b.draw_line(Vector2(8, b.size.y * 0.30), Vector2(b.size.x - 8, b.size.y * 0.22), cor, 2.0)
 	b.draw_line(Vector2(8, b.size.y * 0.36), Vector2(b.size.x - 8, b.size.y * 0.29), cor, 2.0)
 	Estilo.carimbar(b, "REFUTADO", Vector2(b.size.x - 90, b.size.y - 26), 20)
+
+
+func _marcar_usada(b: Button) -> void:
+	Estilo.carimbar(b, "USADA", Vector2(b.size.x - 70, 24), 20)
+
+
+## Primeiras palavras da fala, para a ficha não empurrar as fotos para fora.
+func _comeco(fala: String) -> String:
+	return " ".join(fala.split(" ").slice(0, 4)).trim_suffix(",").trim_suffix(".")
+
+
+func _texto_da_prova(id: String) -> String:
+	var motor := partida.motor
+	var texto: String = motor.prova(id)["descricao"]
+	for id_depoimento in motor.derrubados_por(id):
+		var d := motor.depoimento(id_depoimento)
+		texto += "\nDesmentiu: “%s…”" % _comeco(d["texto"])
+	return texto
 
 
 func confrontar() -> void:
@@ -105,7 +129,7 @@ func _escolher_prova(ligado: bool, id: String) -> void:
 	if ligado:
 		_prova = id
 		_ficha.visible = true
-		Polaroid.revelar(descricao, partida.motor.prova(id)["descricao"])
+		Polaroid.revelar(descricao, _texto_da_prova(id))
 		_atualizar_botao()
 
 

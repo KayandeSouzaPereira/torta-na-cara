@@ -243,7 +243,7 @@ Carimbo, torta, talheres, batida na mesa, queda, papel, erro e as vinhetas de fi
 
 ## Qualidade
 
-São **85 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+São **86 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
 
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |
@@ -251,7 +251,7 @@ São **85 testes automáticos**, executados por um executor próprio em GDScript
 | Arte | 18 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
 | HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
 | IA | 13 | Contexto sem dados proibidos e leitura de respostas malformadas |
-| Interface | 11 | Telas, salão, polaroids, dicas, voz, sons e configurações |
+| Interface | 12 | Telas, salão, polaroids, dicas, voz, sons e configurações |
 | Partida, PS1 e projeto | 9 | Integração e configuração de renderização |
 
 ### Agente jogador
