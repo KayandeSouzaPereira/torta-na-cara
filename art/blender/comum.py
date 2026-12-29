@@ -200,17 +200,18 @@ class Malha:
         if fundo and r0 > 0.0:
             self.face(list(reversed(a)), celula)
 
-    def esfera(self, centro, raio, celula, lados=8, aneis=4):
+    def esfera(self, centro, raio, celula, lados=8, aneis=4, eixos=None):
         """Bola de poucos lados; `raio` pode ser (x, y, z). Posta no ponto em torno do
         qual uma peça gira, tapa a fresta em qualquer pose (ART-21)."""
         r = (raio,) * 3 if isinstance(raio, (int, float)) else raio
         c = Vector(centro)
+        ex, ey, ez = eixos or (Vector((1, 0, 0)), Vector((0, 1, 0)), Vector((0, 0, 1)))
 
         def ponto(i, j):
             a, b = 2 * math.pi * (i % lados) / lados, math.pi * (j / aneis - 0.5)
             raso = 0.0 if j in (0, aneis) else math.cos(b)
-            return tuple(c + Vector((r[0] * raso * math.cos(a), r[1] * raso * math.sin(a),
-                                     r[2] * math.sin(b))))
+            return tuple(c + ex * (r[0] * raso * math.cos(a)) + ey * (r[1] * raso * math.sin(a))
+                         + ez * (r[2] * math.sin(b)))
         soldados = {}
         for j in range(aneis):
             for i in range(lados):

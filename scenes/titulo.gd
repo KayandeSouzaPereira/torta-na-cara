@@ -1,12 +1,11 @@
 extends Tela
 ## A cena do crime ao fundo, o nome em cima e os botões embaixo (ART-12).
 
-const CENA := "res://assets/models/cena_do_crime.glb"
 const FONTE := preload("res://assets/fonts/Shrikhand-Regular.ttf")
 const VINHO := Color(0.42, 0.06, 0.14)
 const MOSTARDA := Color(0.93, 0.68, 0.18)
 const ALVO := Vector3(-0.35, 0.55, 0.0)
-const DISTANCIA := 9.6
+const DISTANCIA := 11.6
 const INCLINACAO := -0.45
 
 var botao_jogar: Button
@@ -67,11 +66,11 @@ func _process(delta: float) -> void:
 func _montar_cena() -> void:
 	var visor := Visor.new()
 	add_child(visor)
-	var cena: Node = (load(CENA) as PackedScene).instantiate()
-	Suspeito3D.vestir(cena)
-	visor.tela3d.add_child(cena)
-	visor.tela3d.add_child(Particulas.confete())
-	Enfeites.salao(visor.tela3d)
+	visor.noir_salao()
+	CenaDoCrime.montar(visor.tela3d, partida.motor.dados()["suspeitos"])
+	var confete := Particulas.confete()
+	confete.color = Color(0.5, 0.5, 0.65)
+	visor.tela3d.add_child(confete)
 	_pivo = Node3D.new()
 	_pivo.position = ALVO
 	visor.tela3d.add_child(_pivo)

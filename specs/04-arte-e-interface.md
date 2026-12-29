@@ -42,7 +42,9 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **ART-20** O salão é 3D, de câmera fixa, com a porta da despensa, o passa-pratos, o bufê e o palco, e a festa interrompida: cadeiras tombadas, mesas postas, presentes, bandeirinhas, retrato e relógio. Cada prova inicial fica onde diz o campo `no_salao` do caso, com a própria pista pousada no chão e um marcador clicável ("?" antes, "ok" depois).
 
 - **ART-21** Personagens e o Barão não têm juntas soltas: pescoço, ombros, cotovelos, quadril e joelhos se emendam, com uma bola no ponto em torno do qual cada peça gira.
-- **ART-22** Velas, balões, plantas, curiosos, a alma do Barão e os insetos são *billboards*: desenhos em pixel, gerados por `art/blender/sprites.py`, que olham sempre para a câmera.
+- **ART-22** Velas, candelabros, balões, plantas, flores e insetos são *billboards*: desenhos em pixel, gerados por `art/blender/sprites.py`, que olham sempre para a câmera.
+
+- **ART-23** No título e no salão, os investigados esperam sentados nos cantos, e a luz é *noir*: luar azul, um foco sobre o corpo, um sobre cada suspeito e a chama dos candelabros.
 
 ## Silhuetas
 

@@ -2,7 +2,6 @@ extends Tela
 ## O salão em 3D, de câmera fixa, com os pontos de prova clicáveis (T08, INT-02, ART-20).
 ## Onde cada prova fica vem do campo `no_salao` do caso.
 
-const CENA := "res://assets/models/cena_do_crime.glb"
 const ALVO := Vector3(0.0, 0.4, -1.4)
 const DISTANCIA := 13.5
 const INCLINACAO := -0.55
@@ -112,10 +111,8 @@ func _process(delta: float) -> void:
 func _montar_cena() -> void:
 	visor = Visor.new()
 	add_child(visor)
-	var cena: Node = (load(CENA) as PackedScene).instantiate()
-	Suspeito3D.vestir(cena)
-	visor.tela3d.add_child(cena)
-	Enfeites.salao(visor.tela3d)
+	visor.noir_salao()
+	CenaDoCrime.montar(visor.tela3d, partida.motor.dados()["suspeitos"])
 	visor.camera.rotation.x = INCLINACAO
 	visor.camera.position = ALVO + Vector3(0, -sin(INCLINACAO), cos(INCLINACAO)) * DISTANCIA
 	visor.camera.v_offset = DESVIO

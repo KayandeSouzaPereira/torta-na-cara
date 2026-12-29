@@ -125,44 +125,63 @@ def caixa_no_rosto(m, centro, tamanho, celula):
         m.face([p[a], p[b], p[c_], p[d]], celula)
 
 
-def mancha(m, centro, raios, borda, topo, celula):
-    """Borrão de bordas irregulares: um leque do miolo alto até a borda rente."""
-    cu, cv = centro
-    n = len(raios)
-    pontos = [no_rosto(cu + r * math.cos(2 * math.pi * i / n),
-                       cv + r * math.sin(2 * math.pi * i / n), borda)
-              for i, r in enumerate(raios)]
-    meio = no_rosto(cu, cv, topo)
-    for i in range(n):
-        m.face([meio, pontos[i], pontos[(i + 1) % n]], celula)
+def bola(m, centro, raios, celula, lados=8, aneis=4):
+    """Bola presa à cabeça: (u, v, w) e raios nos mesmos eixos."""
+    m.esfera(tuple(no_rosto(*centro)), tuple(r * ESCALA for r in raios), celula, lados, aneis,
+             eixos=(U, V, W))
+
+
+def pele(u, v):
+    """Profundidade (w) da superfície do rosto naquele ponto."""
+    return -0.40 + 0.44 * math.sqrt(max(0.0, 1.0 - (u / 0.52) ** 2 - (v / 0.56) ** 2))
+
+
+def traco(m, a, b, raio, celula, fora=0.03):
+    m.osso(no_rosto(a[0], a[1], pele(*a) + fora), no_rosto(b[0], b[1], pele(*b) + fora),
+           raio, raio, celula, lados=4)
+
+
+def cabeca(m):
+    """Redonda e careca, com o que a torta deixou à mostra."""
+    bola(m, (0, 0, -0.40), (0.52, 0.56, 0.44), PELE_C, 12, 6)
+    for lado in (-1, 1):
+        bola(m, (lado * 0.52, 0.02, -0.46), (0.12, 0.16, 0.10), PELE_C)  # orelha
+        for v, raio in ((0.26, 0.17), (0.06, 0.15), (-0.14, 0.13)):  # tufos
+            bola(m, (lado * 0.45, v, -0.56), (raio, raio, raio), CABELO)
+    # olho em xis, sobrancelha, bigode caído e boca aberta
+    for giro in (-1, 1):
+        traco(m, (0.20, 0.23 - 0.08 * giro), (0.36, 0.23 + 0.08 * giro), 0.028, SAPATO)
+    traco(m, (0.17, 0.38), (0.39, 0.34), 0.03, CABELO)
+    for lado in (-1, 1):
+        traco(m, (0.02 * lado, -0.21), (0.17 * lado, -0.19), 0.06, CABELO, 0.05)
+        traco(m, (0.17 * lado, -0.19), (0.30 * lado, -0.29), 0.04, CABELO, 0.05)
+    bola(m, (0.03, -0.35, pele(0.03, -0.35)), (0.09, 0.07, 0.05), SAPATO)
 
 
 def tortada(m):
-    """A torta foi atirada: esborrachada no rosto, escorrendo, com a forma
-    escorregando para o lado e a massa em pedaços."""
-    caixa_no_rosto(m, (0, 0, -0.40), (0.96, 0.96, 0.80), PELE_C)
-    caixa_no_rosto(m, (0, 0.52, -0.42), (1.02, 0.14, 0.80), CABELO)
-    for lado in (-0.53, 0.53):
-        caixa_no_rosto(m, (lado, 0.12, -0.46), (0.12, 0.70, 0.66), CABELO)
-    # o que sobrou à vista: um olho em xis e o bigode
-    for giro in (-1, 1):
-        for passo in range(-2, 3):
-            caixa_no_rosto(m, (0.27 + passo * 0.045, 0.22 + giro * passo * 0.045, 0.02),
-                           (0.07, 0.07, 0.03), SAPATO)
-    for u, v in ((-0.22, -0.24), (-0.08, -0.20), (0.08, -0.20), (0.22, -0.24)):
-        caixa_no_rosto(m, (u, v, 0.03), (0.17, 0.08, 0.04), CABELO)
-
-    mancha(m, (-0.14, 0.08), [0.78, 0.40, 0.66, 0.36, 0.56, 0.34, 0.70, 0.30,
-                              0.46, 0.24, 0.52, 0.28, 0.36, 0.22, 0.62, 0.34],
-           0.04, 0.30, CHANTILLY)
-    mancha(m, (-0.20, 0.10), [0.34, 0.24, 0.38, 0.20, 0.30, 0.22, 0.36, 0.20], 0.20, 0.42, CHANTILLY)
-    for u, v, comprimento in ((-0.44, -0.30, 0.42), (-0.14, -0.38, 0.26), (0.40, -0.02, 0.34)):
-        caixa_no_rosto(m, (u, v - comprimento / 2, 0.07), (0.11, comprimento, 0.07), CHANTILLY)
-        caixa_no_rosto(m, (u, v - comprimento, 0.08), (0.16, 0.12, 0.10), CHANTILLY)
-    caixa_no_rosto(m, (-0.02, 0.36, 0.34), (0.20, 0.20, 0.20), CEREJA)
-    for u, v, w, t in ((-0.46, 0.34, 0.16, 0.20), (-0.30, -0.06, 0.34, 0.17),
-                       (-0.60, 0.02, 0.10, 0.14), (0.06, 0.46, 0.10, 0.13)):
-        caixa_no_rosto(m, (u, v, w), (t, t * 0.7, 0.10), MASSA)
+    """A torta foi atirada: um monte de chantilly no meio da cara, os cacos da borda
+    grudados em volta, pingos escorrendo e a forma escorregando para o lado."""
+    cabeca(m)
+    cu, cv = -0.17, 0.05
+    bola(m, (cu, cv, pele(cu, cv)), (0.28, 0.28, 0.20), CHANTILLY, 12, 6)
+    for i in range(11):  # beirada fofa e irregular
+        a = 2 * math.pi * i / 11
+        u, v = cu + 0.27 * math.cos(a), cv + 0.27 * math.sin(a)
+        r = (0.13, 0.09, 0.11, 0.08)[i % 4]
+        if not (u > 0.10 and v > 0.08):  # o olho fica de fora
+            bola(m, (u, v, pele(u, v) + 0.02), (r, r, r * 0.8), CHANTILLY)
+    for i in range(12):  # borda dourada da massa, quebrada
+        a = 2 * math.pi * i / 12
+        u, v = cu + 0.40 * math.cos(a), cv + 0.39 * math.sin(a)
+        if i not in (0, 1, 2, 9):
+            bola(m, (u, v, pele(u, v) + 0.03), (0.095, 0.075, 0.06), MASSA, 6, 3)
+    for u, v, fim in ((-0.34, -0.14, -0.52), (-0.12, -0.20, -0.44), (0.12, -0.08, -0.22)):
+        traco(m, (u, v), (u, fim), 0.05, CHANTILLY, 0.07)
+        bola(m, (u, fim, pele(u, fim) + 0.08), (0.075, 0.09, 0.07), CHANTILLY)
+    topo = pele(cu, cv) + 0.24
+    bola(m, (cu, cv + 0.02, topo), (0.11, 0.11, 0.11), CEREJA)
+    m.osso(no_rosto(cu, cv + 0.11, topo + 0.03), no_rosto(cu + 0.09, cv + 0.25, topo + 0.08),
+           0.022, 0.018, SAPATO, lados=4)
 
     # a forma, amassada de quina, deslizando pelo lado do rosto
     centro = Vector((-3.10, -1.10, 0.52))
@@ -252,12 +271,10 @@ def presente(m, centro, lado, papel, fita):
 
 def enfeites(m):
     """A festa interrompida. Nada fica onde o jogo pousa as pistas."""
-    cadeira(m, -4.9, 0.3, 0.5, caida=True)
-    cadeira(m, -5.6, 1.9, 1.2)
-    cadeira(m, 5.0, 1.7, -1.1)
+    cadeira(m, -5.0, -0.2, 0.5, caida=True)
     cadeira(m, 4.7, -2.1, -0.4, caida=True)
-    mesinha(m, -5.6, -0.8)
-    mesinha(m, 5.5, 0.1)
+    mesinha(m, -6.6, 0.2)
+    mesinha(m, 6.7, 0.4)
     presente(m, (-6.0, 4.3, 0.0), 0.9, ABACATE_C, OURO)
     presente(m, (-5.1, 4.6, 0.0), 0.6, CEREJA, CHANTILLY)
     presente(m, (-5.9, 4.3, 0.9), 0.5, OURO, CEREJA)
@@ -371,6 +388,18 @@ def barao(m):
 
 
 
+def cadeira_de_suspeito(m):
+    """Larga e de espaldar alto; o assento fica na altura de quem senta na escala 0,7."""
+    for x in (-0.55, 0.55):
+        for y in (-0.40, 0.45):
+            m.osso((x, y, 0.0), (x, y, 0.45), 0.055, 0.07, CABELO, lados=6)
+        m.osso((x, 0.48, 0.45), (x, 0.56, 1.85), 0.075, 0.065, CABELO, lados=6)
+        m.esfera((x, 0.56, 1.90), 0.11, OURO)
+    m.caixa((0, 0.02, 0.49), (1.26, 1.0, 0.15), CEREJA)
+    m.caixa((0, 0.53, 1.30), (1.02, 0.10, 0.90), CORTINA)
+    m.osso((-0.55, 0.55, 1.76), (0.55, 0.55, 1.76), 0.07, 0.07, OURO, lados=6)
+
+
 def main():
     c.limpar_cena()
     m = c.Malha(c.material("cena", atlas()))
@@ -385,6 +414,12 @@ def main():
     c.exportar("cena_do_crime")
     c.previa("cena_do_crime", (0, 0, 1.6), 12.0, 640, 480)
     print(f"OK cena: {total} triângulos")
+
+    c.limpar_cena()
+    m = c.Malha(c.material("cena", atlas()))
+    cadeira_de_suspeito(m)
+    m.objeto("Cadeira")
+    c.exportar("cadeira_festa")
 
 
 main()

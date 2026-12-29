@@ -48,7 +48,13 @@ func _animar(quadros: float, sobe: float = 0.0, gira: float = 0.0) -> void:
 	orbita = gira
 
 
-## A festa do Barão: velas, balões, plantas, curiosos, moscas e a alma dele.
+## Um candelabro de chão, de pé sobre o ponto dado.
+static func candelabro(pai: Node, onde: Vector3) -> void:
+	var e := novo(pai, "candelabro", onde + Vector3(0.0, 1.25, 0.0), 2.5, 4, true)
+	e._animar(7.0)
+
+
+## A festa do Barão: velas, balões, plantas, flores e moscas.
 static func salao(pai: Node) -> void:
 	for i in 8:  # velas do lustre
 		var a := TAU * i / 8.0
@@ -58,15 +64,14 @@ static func salao(pai: Node) -> void:
 	for balao: Array in [["balao_verde", -6.0, 3.7, -4.6], ["balao_vermelho", -5.2, 4.3, -5.2],
 			["balao_ouro", 5.7, 4.1, -4.8], ["balao_vermelho", 6.5, 3.4, -5.3],
 			["balao_ouro", -6.7, 3.1, -5.0], ["balao_verde", 4.9, 4.5, -5.4]]:
-		novo(pai, balao[0], Vector3(balao[1], balao[2], balao[3]), 2.2)._animar(0.0, 0.14)
-	for x: float in [-6.6, 6.6]:
-		novo(pai, "palmeira", Vector3(x, 1.3, -2.2), 2.6, 1, true)
-	novo(pai, "convidada", Vector3(-5.0, 1.25, -3.6), 2.5, 1, true)
-	novo(pai, "convidado", Vector3(5.3, 1.45, -4.6), 2.5, 1, true)
-	novo(pai, "convidado", Vector3(-2.4, 1.2, -5.5), 2.4, 1, true)
-	for mesa: Vector3 in [Vector3(-5.6, 1.2, 0.8), Vector3(5.5, 1.2, -0.1)]:
-		novo(pai, "flores", mesa, 0.7, 1, true)
-	novo(pai, "fantasma", Vector3(-0.1, 2.7, 0.1), 1.25, 2)._animar(2.0, 0.22, 0.12)
+		var b := novo(pai, balao[0], Vector3(balao[1], balao[2], balao[3]), 2.2)
+		b._animar(0.0, 0.14)
+		b.modulate = Color(0.55, 0.55, 0.7)  # desenho não recebe luz: já vem na penumbra
+	for x: float in [-6.9, 6.9]:
+		var planta := novo(pai, "palmeira", Vector3(x, 1.3, -1.0), 2.6, 1, true)
+		planta.modulate = Color(0.45, 0.45, 0.62)
+	for mesa: Vector3 in [Vector3(-6.6, 1.2, -0.2), Vector3(6.7, 1.2, -0.4)]:
+		novo(pai, "flores", mesa, 0.7, 1, true).modulate = Color(0.6, 0.55, 0.65)
 	for onde: Vector3 in [Vector3(1.55, 0.55, 1.85), Vector3(-2.6, 1.9, 0.6), Vector3(-2.0, 2.1, 0.9)]:
 		novo(pai, "mosca", onde, 0.17, 2)._animar(14.0, 0.12, 0.35)
 
