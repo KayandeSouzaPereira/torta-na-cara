@@ -207,6 +207,7 @@ func _arrastar(area: Control, de: Vector2, ate: Vector2) -> void:
 func test_arrastar_o_mouse_gira_a_vista() -> void:  # ART-11
 	var partida: Node = load("res://src/partida.gd").new()
 	partida.config = Config.new("user://teste_giro.cfg")
+	partida.config.dicas_vistas = true  # as dicas cobririam a cena
 	arvore.root.add_child(partida)
 	for id in Caso.INICIAIS:
 		partida.coletar_prova(id)

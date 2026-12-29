@@ -15,6 +15,8 @@ var tela_cheia: bool = false
 var vsync: bool = true
 var volume: float = 0.8  # de 0 a 1
 var voz_ligada: bool = true
+## As dicas da primeira vez já foram lidas (UI-06).
+var dicas_vistas: bool = false
 
 
 func _init(p_caminho: String = "user://config.cfg") -> void:
@@ -34,6 +36,7 @@ func carregar() -> void:
 	vsync = cfg.get_value("video", "vsync", true)
 	volume = clampf(cfg.get_value("audio", "volume", 0.8), 0.0, 1.0)
 	voz_ligada = cfg.get_value("audio", "voz", true)
+	dicas_vistas = cfg.get_value("jogo", "dicas_vistas", false)
 
 
 func salvar() -> Error:
@@ -47,6 +50,7 @@ func salvar() -> Error:
 	cfg.set_value("video", "vsync", vsync)
 	cfg.set_value("audio", "volume", volume)
 	cfg.set_value("audio", "voz", voz_ligada)
+	cfg.set_value("jogo", "dicas_vistas", dicas_vistas)
 	return cfg.save(caminho)
 
 

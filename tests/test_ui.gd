@@ -99,6 +99,39 @@ func test_salao_tem_um_ponto_clicavel_por_prova_inicial() -> void:  # T08, INT-0
 	partida.free()
 
 
+func test_conversa_aparece_letra_a_letra_e_dicas_so_uma_vez() -> void:  # UI-02, UI-05, UI-06
+	DirAccess.remove_absolute("user://teste_dicas.cfg")
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_dicas.cfg")
+	arvore.root.add_child(partida)
+	for p: Dictionary in partida.motor.dados()["provas"]:
+		partida.coletar_prova(p["id"])
+	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
+	sala.partida = partida
+	arvore.root.add_child(sala)
+	verificar(sala.dicas.visible, "sem dicas na primeira vez")
+	sala.botao_entendi.pressed.emit()
+	verificar(not sala.dicas.visible, "dicas não fecharam")
+	var lida := Config.new("user://teste_dicas.cfg")
+	lida.carregar()
+	verificar(lida.dicas_vistas, "não lembrou")
+	verificar(sala.carimbo.visible, "sem carimbo na anotação")
+	verificar(sala.conversa.visible_characters >= 0, "apareceu de uma vez")
+	var clique := InputEventMouseButton.new()
+	clique.pressed = true
+	clique.button_index = MOUSE_BUTTON_LEFT
+	sala.conversa.gui_input.emit(clique)
+	igual(sala.conversa.visible_characters, -1, "clique completa")
+	sala.atualizar()
+	igual(sala.conversa.visible_characters, -1, "o que já foi lido não se reescreve")
+	sala.voz.calar()
+	await arvore.create_timer(0.2).timeout
+	sala.queue_free()
+	await arvore.process_frame
+	partida.free()
+	DirAccess.remove_absolute("user://teste_dicas.cfg")
+
+
 func test_cada_suspeito_tem_voz_propria() -> void:  # ART-17
 	var caso: Array = load("res://tests/apoio.gd").caso()["suspeitos"]
 	var sons := {}
