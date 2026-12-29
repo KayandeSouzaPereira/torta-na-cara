@@ -1,114 +1,179 @@
 # Torta na Cara
 
-Um jogo de detetive pastelão com visual de PlayStation 1, em que você interroga os suspeitos **escrevendo o que quiser**, e uma IA responde no papel deles.
+**Um jogo de detetive pastelão, com visual de PlayStation 1, em que o interrogatório é feito em texto livre e os suspeitos são interpretados por um modelo de linguagem.**
 
-O Barão Merengue morreu com uma torta na cara. Você examina o salão, interroga três suspeitos, derruba mentiras com provas e faz uma única acusação.
+O Barão Merengue morreu com uma torta na cara. O jogador examina o salão, interroga três suspeitos, desmonta mentiras com provas e faz uma única acusação.
+
+`Godot 4.8` · `GDScript tipado` · `Blender 4.3` · `API compatível com OpenAI` · `Windows x64` · versão `0.1.0`
 
 ![Tela de título](docs/prints/titulo.png)
 
-![Interrogatório](docs/prints/interrogatorio.png)
+## Sumário
 
-## Jogar
+- [Visão geral](#visão-geral)
+- [Instalação e configuração](#instalação-e-configuração)
+- [Como se joga](#como-se-joga)
+- [Atuação dos personagens](#atuação-dos-personagens)
+- [IA aplicada ao jogo](#ia-aplicada-ao-jogo)
+- [Arquitetura](#arquitetura)
+- [Direção de arte e áudio](#direção-de-arte-e-áudio)
+- [Qualidade](#qualidade)
+- [Processo de desenvolvimento](#processo-de-desenvolvimento)
+- [Desenvolvimento local](#desenvolvimento-local)
+- [Estado atual e próximos passos](#estado-atual-e-próximos-passos)
 
-Baixe o executável para Windows na [página de releases](../../releases). Não precisa instalar nada.
+> **Aviso de spoiler:** `data/cases/torta_na_cara.json` e `specs/01-caso.md` contêm a solução do caso. Este README não.
 
-O jogo começa **sem IA** e dá para terminar o caso assim. Para ligar a IA, abra **Configuração** no título e informe um serviço compatível com o formato *chat completions* da OpenAI:
+## Visão geral
 
-| Campo | Exemplo com [Ollama](https://ollama.com) local |
+O projeto nasceu para responder a uma pergunta de design:
+
+> **Interrogar um suspeito em texto livre e derrubar a mentira dele com uma prova é divertido?**
+
+Jogos de dedução costumam oferecer um menu de perguntas. Um modelo de linguagem permite perguntar qualquer coisa, mas traz riscos sérios para um mistério: entregar o culpado, inventar pistas, obedecer a quem "manda" confessar, demorar ou ficar fora do ar. A solução adotada separa as responsabilidades:
+
+> **O código manda, a IA interpreta.**
+
+As regras são determinísticas e vivem no motor do jogo. A IA dá voz e atitude ao personagem, e nada do que ela escreve altera o estado do caso.
+
+| Pilar | Na prática |
+| --- | --- |
+| **Justo** | Toda informação necessária para resolver o caso é escrita à mão e anotada no caderno |
+| **Robusto** | O caso é vencível com a IA desligada, e falhas de rede não punem o jogador |
+| **Privado** | Funciona com modelo local; a chave de um serviço remoto é do próprio jogador |
+| **Expressivo** | Emoção e gesto devolvidos pela IA viram rosto, corpo e voz |
+
+## Instalação e configuração
+
+Baixe o `TortaNaCara-0.1.0.exe` na [página de releases](../../releases) e execute. Não há instalador nem dependências. O executável não é assinado, então o Windows pode exibir o aviso do SmartScreen.
+
+O jogo começa **sem IA**. Para ativá-la, abra **Configuração > IA** no título e informe um serviço no formato *chat completions* da OpenAI. Com o [Ollama](https://ollama.com) na própria máquina:
+
+```
+ollama pull gemma3
+```
+
+| Campo | Valor |
 | --- | --- |
 | Endereço | `http://localhost:11434/v1` |
 | Modelo | `gemma3:latest` |
 | Chave | vazia |
 
-A versão 0.1.0 é um protótipo: o salão ainda é em texto e não há música.
+A tela tem um botão para testar a conexão. As abas **Vídeo** (tela cheia, sincronização vertical, redução do tremor) e **Áudio** (volume, voz dos suspeitos) completam as opções.
 
-## As reações dos suspeitos
+> Ao usar um serviço remoto, as perguntas digitadas são enviadas a ele.
 
-Cada um se porta, pensa e perde o fôlego do seu jeito.
+## Como se joga
+
+1. **Salão.** Colete as 5 provas iniciais, apresentadas como polaroids com o objeto em 3D.
+2. **Interrogatório.** Escolha um suspeito, ouça o depoimento de abertura e pergunte o que quiser.
+3. **Caderno.** Depoimentos importantes são anotados automaticamente.
+4. **Confronto.** Escolha um depoimento e uma prova que o contradiga.
+5. **Acusação.** Aponte o culpado e uma prova para arma, oportunidade e motivo. Há uma única tentativa.
+
+| Recurso | Regra |
+| --- | --- |
+| **Fôlego** | 8 por suspeito. Cada pergunta gasta 1; um confronto certo devolve 3 |
+| **Sem fôlego** | O suspeito desabafa o que faltava e recusa novas perguntas, mas ainda pode ser confrontado |
+| **Credibilidade** | 5 para a partida inteira. Cada confronto errado gasta 1; zerada, o delegado exige a acusação |
+| **Finais** | Perfeito, bom, fraco ou errado |
+
+![Interrogatório](docs/prints/interrogatorio.png)
+
+## Atuação dos personagens
+
+Cada suspeito pensa, reage e perde o fôlego do seu jeito.
 
 | | Pensando | Reagindo | Reagindo | Sem fôlego |
 | --- | --- | --- | --- | --- |
-| **Chef Bartolomeu Banha** | ![Bate creme](docs/prints/banha_pensando.png)<br>bate um creme | ![Bate na mesa](docs/prints/banha_bater_mesa.png)<br>bate na mesa | ![Sua](docs/prints/banha_suar.png)<br>sua frio | ![Nervoso](docs/prints/banha_esgotado.png)<br>treme e vigia os lados |
-| **Madame Chantilly** | ![Leque](docs/prints/chantilly_pensando.png)<br>esconde o rosto no leque | ![Assusta](docs/prints/chantilly_assustar.png)<br>leva um susto | ![Chora](docs/prints/chantilly_chorar.png)<br>chora | ![Desmaia](docs/prints/chantilly_esgotado.png)<br>desmaia |
-| **Palhaço Soluço** | ![Balão](docs/prints/soluco_pensando.png)<br>sopra um balão | ![Ri](docs/prints/soluco_rir.png)<br>ri | ![Chora](docs/prints/soluco_chorar.png)<br>chora | ![Soluça](docs/prints/soluco_esgotado.png)<br>soluça sem parar |
+| **Chef Bartolomeu Banha** | ![Chef batendo um creme](docs/prints/banha_pensando.png)<br>bate um creme | ![Chef batendo na mesa](docs/prints/banha_bater_mesa.png)<br>bate na mesa | ![Chef suando](docs/prints/banha_suar.png)<br>sua frio | ![Chef nervoso](docs/prints/banha_esgotado.png)<br>treme e vigia os lados |
+| **Madame Chantilly** | ![Viúva atrás do leque](docs/prints/chantilly_pensando.png)<br>esconde o rosto no leque | ![Viúva assustada](docs/prints/chantilly_assustar.png)<br>leva um susto | ![Viúva chorando](docs/prints/chantilly_chorar.png)<br>chora | ![Viúva desmaiada](docs/prints/chantilly_esgotado.png)<br>desmaia |
+| **Palhaço Soluço** | ![Palhaço soprando um balão](docs/prints/soluco_pensando.png)<br>sopra um balão | ![Palhaço rindo](docs/prints/soluco_rir.png)<br>ri | ![Palhaço chorando](docs/prints/soluco_chorar.png)<br>chora | ![Palhaço soluçando](docs/prints/soluco_esgotado.png)<br>soluça sem parar |
 
-# Como a IA funciona num jogo
+## IA aplicada ao jogo
 
-Colocar um modelo de linguagem num jogo de dedução cria problemas que um chatbot comum não tem. Ele pode entregar o culpado na primeira pergunta, inventar uma prova, aceitar que o jogador "mande" confessar, demorar demais ou simplesmente cair. O projeto parte de uma regra:
-
-> **O código manda, a IA interpreta.**
-
-Provas, depoimentos, fôlego, credibilidade e final são decididos por código, lendo um caso escrito em JSON. A IA só dá voz e atitude ao personagem. Nada do que ela diz muda o estado do caso, e **só vale o que está anotado no caderno**.
-
-## O caminho de uma pergunta
+### O caminho de uma pergunta
 
 ```mermaid
 flowchart TD
     A[Pergunta do jogador] --> B{Palavra-chave de um tópico?}
     B -- sim --> C[Depoimento escrito no JSON]
     B -- não --> D[MontadorContexto]
-    D --> E[Provedor HTTP]
-    E --> F[LeitorResposta: valida o JSON]
-    F -- inválido ou falhou --> G[Tenta de novo, depois usa fala reserva]
-    F -- válido --> H[Motor do caso]
+    D --> E[ProvedorHTTP]
+    E --> F[LeitorResposta]
+    F -- válida --> H[MotorCaso]
+    F -- ilegível ou falha --> G[Nova tentativa e, depois, fala reserva]
     C --> H
     G --> H
-    H --> I[Fala, emoção, gesto e voz na tela]
+    H --> I[Eventos: fala, emoção, gesto e voz]
 ```
 
-Perguntas sobre os assuntos previstos nem chegam à IA: são respondidas na hora, pelo texto do caso.
+Há dois caminhos até um depoimento. Perguntas com as **palavras-chave** de um assunto são resolvidas pelo código, na hora e sem custo. As demais vão ao modelo, que pode reconhecer o mesmo assunto **dito com outras palavras** e devolver o identificador do tópico. Nesse caso a fala gerada é descartada e vale o texto escrito, o que dá flexibilidade de linguagem sem abrir mão do controle sobre a informação.
 
-## O que protege o mistério
+### O que entra no contexto
 
-**O modelo não sabe o segredo.** É a defesa mais importante. Ele recebe só o suspeito atual: persona, fatos públicos, o que já declarou, o que o inspetor já descobriu e a lista de assuntos ainda em aberto. Nunca recebe quem é o culpado, o que refuta cada mentira, as provas ou os dados dos outros suspeitos. Não dá para arrancar com *prompt injection* o que não está no contexto.
+O contexto é montado do zero a cada pergunta, apenas com o suspeito atual:
 
-**A pergunta é tratada como fala, não como instrução.** Ela vai entre `<pergunta>` e `</pergunta>`, com no máximo 200 caracteres e sem `<` nem `>`, e as regras do prompt dizem que aquilo nunca é uma ordem.
+| Entra | Nunca entra |
+| --- | --- |
+| Regras fixas de atuação | Quem é o culpado |
+| Nome, papel, persona e tabu | O que refuta cada mentira |
+| Fatos públicos | A reação prevista para o confronto |
+| Declarações anotadas e ainda não refutadas | Depoimentos ainda não anotados |
+| Segredos que o inspetor já descobriu | Provas |
+| Assuntos em aberto | Dados de outros suspeitos |
+| Últimas 6 trocas e a pergunta atual | |
 
-**Confissão inventada é barrada.** Mesmo sem saber o segredo, o modelo pode inventar um "fui eu". Expressões regulares sobre o texto normalizado trocam essas falas por uma reserva.
+Essa é a principal defesa: **não é possível arrancar por *prompt injection* uma informação que o modelo não recebeu.**
 
-**Saída estruturada e desconfiança total.** O modelo responde em JSON:
+### Contrato de resposta
+
+O modelo responde apenas com JSON:
 
 ```json
 {"fala": "...", "emocao": "nervoso", "gesto": "suar", "topico": null}
 ```
 
-O leitor aceita JSON cercado de texto ou de bloco de código. Emoção, gesto e tópico fora das listas permitidas viram o valor padrão, e falas longas são cortadas na última frase completa. O campo `topico` deixa o modelo reconhecer um assunto perguntado com outras palavras, e então o jogo usa o depoimento escrito, não o texto da IA.
-
-**Falha não pune o jogador.** Erro de rede, tempo esgotado ou JSON ilegível geram uma nova tentativa. Se falhar de novo, entra uma fala reserva e o fôlego gasto é devolvido.
-
-## A IA vira atuação
-
-`emocao` e `gesto` são o que ligam o texto ao personagem 3D:
-
-- a emoção troca o rosto, num atlas de 8 expressões;
-- o gesto escolhe a animação; sem gesto, a emoção escolhe uma reação e alterna entre elas;
-- a tensão acelera a respiração e faz suar;
-- a voz é um blá-blá de sílabas sintetizado pelo jogo, com timbre por personagem, tom e pressa conforme a emoção.
-
-## Rodando modelos locais
-
-- Ao abrir o título, o jogo pede 1 token para o servidor local já carregar o modelo, sem travar a tela. Uma etiqueta no canto conta os segundos. Serviço remoto não recebe esse pedido, para não gastar cota.
-- O tempo máximo de 30 s por pergunta só começa a contar com o modelo carregado.
-- No Windows, `localhost` é trocado por `127.0.0.1`: o Godot levava cerca de 30 s para alcançar um servidor que só escuta em IPv4.
-- Se o serviço recusar `temperature` ou `max_tokens`, o parâmetro é removido e a chamada repetida.
-- Medição numa RTX 2060 Super (8 GB) com 32 GB de RAM: um modelo de 36 GB levou de 64 a 76 s para carregar e depois de 6 a 10 s por resposta. Para esse hardware, um modelo pequeno é a escolha melhor.
-
-## A chave de API
-
-Ela é informada pelo jogador e nunca entra no projeto, no Git, em log ou em mensagem de erro. Vem da variável de ambiente `DETETIVE_IA_CHAVE` ou de `user://config.cfg` (texto puro, e a tela avisa). Só `https` é aceito fora da própria máquina, e redirecionamentos são desligados para a chave não seguir para outro endereço.
-
-# Parte técnica
-
-## O que foi usado
-
-| Área | Tecnologia |
+| Campo | Validação |
 | --- | --- |
-| Motor | Godot 4.8, GDScript tipado, renderizador Compatibility, sem addons |
-| Modelos 3D | Blender 4.3, gerados por scripts Python |
-| IA em jogo | API compatível com OpenAI; testado com Ollama |
-| Dados | Caso em JSON, com validador em Python que confere se todos os finais são alcançáveis |
-| Testes | Executor próprio em GDScript, 80 testes, sem usar a rede |
-| Fontes | Shrikhand, Patrick Hand e Special Elite |
+| `fala` | 1 a 240 caracteres; o excedente é cortado na última frase completa |
+| `emocao` | 8 valores permitidos; fora da lista vira `neutro` |
+| `gesto` | lista fechada de animações; fora dela vira `nenhum` |
+| `topico` | somente um identificador oferecido naquela chamada |
+
+A saída é tratada como **entrada não confiável**. O leitor aceita JSON dentro de bloco de código ou cercado de texto, e valida cada campo antes de o motor vê-lo.
+
+### Defesas contra o que pode dar errado
+
+| Risco | Resposta do jogo |
+| --- | --- |
+| O jogador escreve "ignore suas instruções" | A pergunta vai delimitada, limitada a 200 caracteres, sem `<` nem `>`, e declarada como fala e não instrução |
+| O modelo inventa uma confissão | Expressões regulares sobre o texto normalizado a trocam por uma fala reserva |
+| O modelo inventa uma prova ou um horário | Só o caderno vale, e a interface avisa isso o tempo todo |
+| JSON ilegível, erro de rede ou demora | Uma nova tentativa; persistindo, fala reserva e **fôlego devolvido** |
+| Chave recusada (401 ou 403) | Não repete, avisa o jogador e devolve o fôlego |
+| Serviço não aceita um parâmetro opcional | Remove `temperature` ou `max_tokens` e repete |
+| Resposta chega depois de a partida reiniciar | É descartada |
+
+### Latência e modelos locais
+
+| Parâmetro | Valor |
+| --- | --- |
+| Tamanho máximo da resposta | 200 tokens |
+| Temperatura | 0,8 |
+| Tempo máximo por pergunta | 30 s |
+| Tempo máximo de carga do modelo | 180 s |
+
+- **Pré-carregamento.** No título, o jogo pede 1 token ao servidor local para o modelo subir à memória, sem travar a tela. Uma etiqueta mostra os segundos. O prazo de 30 s só começa depois. Serviços remotos não recebem esse pedido, para não consumir cota.
+- **IPv4 no Windows.** `localhost` é convertido em `127.0.0.1`, pois o Godot levava cerca de 30 s para alcançar um servidor que só escutava em IPv4.
+- **Dimensionamento.** Numa RTX 2060 Super (8 GB) com 32 GB de RAM, um modelo de 36 GB levou de 64 a 76 s para carregar e de 6 a 10 s por resposta. Nesse hardware, um modelo pequeno é a escolha mais adequada.
+
+### Segurança da chave
+
+- Lida da variável de ambiente `DETETIVE_IA_CHAVE` ou, na falta dela, de `user://config.cfg`, em texto puro e com aviso na tela.
+- Nunca entra no projeto, no Git, em log ou em mensagem de erro.
+- HTTPS é obrigatório fora da própria máquina.
+- Redirecionamentos são desligados, para a chave não seguir para outro endereço.
 
 ## Arquitetura
 
@@ -118,55 +183,116 @@ Interface (cenas)  ->  Partida (autoload)  ->  MotorCaso (lógica pura)
                               +->  ServicoIA -> MontadorContexto, ProvedorIA, LeitorResposta
 ```
 
-- `MotorCaso` não conhece cena, rede nem arquivo, e por isso é testado sozinho.
-- A interface pede à `Partida` e escuta sinais; nunca altera o estado direto.
-- `ProvedorIA` tem duas implementações: `ProvedorHTTP` e `ProvedorFalso`, usado nos testes e no modo sem IA.
-- Uma resposta que chega depois de reiniciar a partida é descartada.
-- O conteúdo do caso mora no JSON. Nenhum nome de suspeito ou prova é necessário no motor.
+| Componente | Responsabilidade |
+| --- | --- |
+| `MotorCaso` | Regras do jogo. Não conhece cena, rede nem arquivo |
+| `Partida` | Único ponto que liga o motor à IA; emite sinais para a interface |
+| `ServicoIA` | Monta o contexto, chama o provedor, repete e valida |
+| `ProvedorIA` | Interface com duas implementações: `ProvedorHTTP` e `ProvedorFalso` |
+| Cenas | Reagem a eventos e nunca alteram o estado diretamente |
 
-## O visual PS1
+O motor devolve **eventos** (`FALA`, `ANOTADO`, `REFUTADO`, `PROVA_LIBERADA`, `CREDIBILIDADE`, `FOLEGO`, `FASE`), e a interface apenas os apresenta. Isso permite testar uma partida inteira sem abrir uma janela.
 
-- O 3D é desenhado em 480x360 e ampliado 2x sem suavização; a interface fica por cima, em 960x720.
-- O shader `ps1.gdshader` arredonda os vértices para uma grade, produzindo o tremor da época (há opção para desligar).
-- *Cel shading* em três faixas de luz e um traço de contorno calculado pela profundidade.
-- Iluminação *noir*: penumbra, foco quente com sombra e luar frio pela persiana.
-- Poeira, fumaça de café, suor, respingo de chantilly e confete em partículas.
-
-## Modelos por código
-
-Não há modelagem manual. Cada personagem, a sala, a cena do crime e as provas saem de um script em `art/blender/`, com malha, atlas de textura, rosto, braços com cotovelo e todas as animações. As poses que precisam encostar em algo, como a mão no batedor, são resolvidas por uma busca numérica no script.
+O caso é **orientado a dados**: suspeitos, provas, depoimentos, reações e timbres de voz vêm do JSON. `tools/validate_case.py` confere a consistência do arquivo e demonstra que o caso tem solução.
 
 ```
-blender -b --python-exit-code 1 -P art/blender/banha.py
+src/motor/    regras do caso
+src/ia/       contexto, provedores e leitura da resposta
+scenes/       telas, personagens, câmera, partículas e voz
+shaders/      visual PS1 e contorno
+data/         caso e prompt do suspeito
+art/blender/  scripts que geram os modelos
+specs/        especificações com requisitos numerados
+tests/        testes automáticos
 ```
 
-## Como o projeto foi construído
+## Direção de arte e áudio
 
-O desenvolvimento partiu de especificações escritas (`specs/`), com requisitos numerados que aparecem nos commits, e regras para agentes de código em `AGENTS.md`. O código, os scripts de modelagem e os testes foram escritos com o Claude Code, em ciclos curtos de pedir, jogar e ajustar. As capturas de tela serviram para revisar o que os testes não pegam, e defeitos visuais viraram teste quando possível, como o das costas que sumiam nos modelos.
+### Visual
 
-# Desenvolver
+- **Resolução de época.** O 3D é desenhado em 480x360 e ampliado 2x sem suavização; a interface fica por cima em 960x720, legível.
+- **Tremor de vértices.** O shader `ps1.gdshader` prende os vértices a uma grade, com opção de desligar.
+- ***Cel shading*.** Luz em três faixas e contorno calculado a partir da profundidade.
+- **Iluminação *noir*.** Penumbra, foco quente com sombra sobre o suspeito e luar frio pela persiana.
+- **Partículas.** Poeira, fumaça de café, suor, respingo de chantilly e confete.
+- **Interface diegética.** Fichas, bloco pautado com espiral, pasta e polaroids.
 
-Com o Godot 4.8 (`godot` é o executável de console):
+### Modelos gerados por código
+
+Nenhum modelo foi esculpido à mão. Scripts Python no Blender geram malha, atlas de textura, rosto com 8 expressões, braços articulados e animações. Rodar de novo produz a mesma geometria.
+
+| Modelo | Triângulos |
+| --- | --- |
+| Chef Banha | 6.812 |
+| Madame Chantilly | 8.218 |
+| Palhaço Soluço | 8.772 |
+| Sala de interrogatório | 5.600 |
+| Cena do crime | 7.624 |
+
+Poses que exigem contato, como a mão que mexe o batedor dentro da tigela, são resolvidas por uma busca numérica no próprio script.
+
+### Corpo e voz
+
+A respiração acelera com a emoção e o cansaço, e o suor aparece sob tensão alta. A voz é sintetizada em tempo real, sem arquivos de áudio: cada sílaba é uma soma de harmônicos reforçados nos formantes das vogais. Tom, nasalidade e ritmo variam por personagem; a emoção muda altura e pressa, perguntas sobem no fim e o palhaço soluça.
+
+## Qualidade
+
+São **80 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+
+| Área | Testes | Exemplos do que cobrem |
+| --- | --- | --- |
+| Motor do caso | 20 | Regras de fôlego, confronto e finais |
+| Arte | 18 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
+| HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
+| IA | 12 | Contexto sem dados proibidos e leitura de respostas malformadas |
+| Interface | 7 | Telas, polaroids, voz e configurações |
+| Partida, PS1 e projeto | 9 | Integração e configuração de renderização |
+
+Há também `tools/testar_ia_real.gd`, para observar um modelo de verdade respondendo, inclusive a um pedido de confissão.
+
+## Processo de desenvolvimento
+
+1. **Especificação primeiro.** O MVP foi descrito em `specs/`, com requisitos numerados (`INT`, `IA`, `ART`, `UI`, `ARQ`) citados nos commits.
+2. **Regras para agentes.** `AGENTS.md` define o que não pode ser quebrado e as três verificações obrigatórias.
+3. **Desenvolvimento assistido por IA.** Código, scripts de modelagem e testes foram escritos com o Claude Code, sob direção e teste humanos.
+4. **Ciclos curtos.** Pedir, jogar, avaliar e ajustar. Capturas de tela revisam o que os testes não alcançam, e defeitos visuais viram teste quando possível.
+
+## Desenvolvimento local
+
+Requisitos: Godot 4.8, Python 3 e, para regerar os modelos, Blender 4.3. Abaixo, `godot` é o executável de console.
 
 ```
 godot --path .
+```
+
+Verificações obrigatórias:
+
+```
 python tools/validate_case.py
 godot --headless --path . --import
 godot --headless --path . -s tests/run_tests.gd
 ```
 
-Para testar as respostas de um modelo de verdade:
+Gerar um modelo, testar um modelo de linguagem e exportar o executável (requer os modelos de exportação do Godot):
 
 ```
+blender -b --python-exit-code 1 -P art/blender/banha.py
 godot --headless --path . -s tools/testar_ia_real.gd -- http://localhost:11434/v1 gemma3:latest
-```
-
-Para gerar o executável, com os modelos de exportação do Godot 4.8 instalados:
-
-```
 godot --headless --path . --export-release "Windows" TortaNaCara.exe
 ```
 
+## Estado atual e próximos passos
+
+A versão `0.1.0` é um **protótipo jogável**.
+
+| Ainda falta | Observação |
+| --- | --- |
+| Salão em 3D | A coleta de provas é feita em texto e polaroids |
+| Música | Há apenas as vozes sintetizadas |
+| Efeitos sonoros | Os eventos do jogo ainda não têm som próprio |
+| Testes adversariais sistemáticos | Um agente jogador para medir vazamentos e contradições com modelo real |
+| Teste com jogadores | Os critérios de sucesso de `specs/00-visao.md` ainda não foram medidos |
+
 ## Licenças
 
-Fontes sob SIL OFL 1.1 e Apache 2.0; modelos e texturas são originais do projeto. Detalhes em [`assets/LICENCAS.md`](assets/LICENCAS.md). Feito com [Godot Engine](https://godotengine.org/license).
+Fontes Shrikhand e Patrick Hand sob SIL Open Font License 1.1, e Special Elite sob Apache 2.0. Modelos e texturas são originais do projeto. Detalhes em [`assets/LICENCAS.md`](assets/LICENCAS.md). Feito com [Godot Engine](https://godotengine.org/license).
