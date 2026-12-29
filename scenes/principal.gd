@@ -22,6 +22,7 @@ func _ready() -> void:
 	if partida == null:
 		partida = get_node("/root/Partida")
 	partida.config.aplicar()
+	add_child(Sons.new())
 	aviso_modelo = AvisoModelo.new(partida)
 	add_child(aviso_modelo)
 	ir("titulo")
@@ -47,6 +48,7 @@ func ir(destino: String) -> void:
 			add_child(tela)
 			_mostrar(tela)
 		"final":
+			Sons.tocar("vitoria" if destino.get_slice(":", 1) in ["perfeito", "bom"] else "derrota")
 			_mostrar(_criar("final", destino.get_slice(":", 1)))
 		_:
 			if not telas.has(destino):
