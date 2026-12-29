@@ -29,8 +29,7 @@ static func ler(texto: String, topicos_oferecidos: Array[String]) -> RespostaIA:
 	var dados: Dictionary = json.data
 	if not dados.get("fala") is String:
 		return null
-	var fala: String = dados["fala"]
-	fala = fala.strip_edges()
+	var fala := limpar(dados["fala"])
 	if fala.is_empty():
 		return null
 
@@ -41,6 +40,14 @@ static func ler(texto: String, topicos_oferecidos: Array[String]) -> RespostaIA:
 	r.gesto = _da_lista(dados.get("gesto"), GESTOS, "nenhum")
 	r.topico = _da_lista(dados.get("topico"), topicos_oferecidos, "")
 	return r
+
+
+## Tira o que o modelo às vezes mistura na fala: marcações e asteriscos (IA-10).
+static func limpar(fala: String) -> String:
+	for troca: Array in [["<(gesto|emocao)>[^<]*</(gesto|emocao)>", " "], ["<[^<>]*>", " "],
+			["\\*", ""], ["\\s{2,}", " "]]:
+		fala = RegEx.create_from_string(troca[0]).sub(fala, troca[1], true)
+	return fala.strip_edges()
 
 
 static func cortar(fala: String) -> String:
