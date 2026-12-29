@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://d7o5tebe0pm2"
-path="res://.godot/imported/convidada.png-46bd21c16992324ae728035130735138.ctex"
+uid="uid://xngttallg8p2"
+path="res://.godot/imported/candelabro.png-14ab85b6ae6796571bb67908efcd70ed.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/sprites/convidada.png"
-dest_files=["res://.godot/imported/convidada.png-46bd21c16992324ae728035130735138.ctex"]
+source_file="res://assets/sprites/candelabro.png"
+dest_files=["res://.godot/imported/candelabro.png-14ab85b6ae6796571bb67908efcd70ed.ctex"]
 
 [params]
 

@@ -84,3 +84,25 @@ func noir() -> void:
 	luar.light_energy = 1.6
 	luar.omni_range = 5.5
 	tela3d.add_child(luar)
+
+
+## O salão depois do apagão: luar azul, um foco sobre o corpo e o resto na sombra.
+## As velas e os focos dos suspeitos vêm de `CenaDoCrime` (ART-23).
+func noir_salao() -> void:
+	_ambiente.background_color = Color(0.03, 0.02, 0.05)
+	_ambiente.ambient_light_color = Color(0.22, 0.22, 0.38)
+	_luz.light_color = Color(0.4, 0.52, 0.9)
+	_luz.light_energy = 0.16
+
+	var foco := SpotLight3D.new()
+	foco.light_color = Color(1.0, 0.9, 0.7)
+	foco.light_energy = 3.2
+	foco.spot_range = 16.0
+	foco.spot_angle = 24.0
+	foco.spot_angle_attenuation = 0.5
+	foco.spot_attenuation = 0.35
+	foco.shadow_enabled = true
+	foco.shadow_bias = 0.15
+	foco.shadow_normal_bias = 3.0
+	tela3d.add_child(foco)
+	foco.look_at_from_position(Vector3(-2.5, 8.0, 3.0), Vector3(-0.4, 0.3, 0.3))

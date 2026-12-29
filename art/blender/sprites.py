@@ -79,45 +79,28 @@ def palmeira():
     t.salvar("palmeira")
 
 
-def convidado(nome, roupa, cabelo, chapeu):
-    """Curioso de festa, de boca aberta."""
-    t = Desenho(32, 64)
-    t.ret(11, 46, 4, 16, TRACO)
-    t.ret(18, 46, 4, 16, TRACO)
-    for j in range(24):
-        meia = 7 + j // 5
-        t.ret(16 - meia, 25 + j, 2 * meia, 1, roupa)
-    t.elipse(16, 16, 8, 9, PELE)
-    t.elipse(16, 9, 9, 5, cabelo)
-    for x in (13, 20):
-        t.elipse(x, 15, 2, 2, CREME)
-        t.ponto(x, 15, TRACO)
-    t.elipse(16, 21, 2, 2, VINHO)
-    for j in range(9):  # chapéu de festa
-        t.ret(16 - j // 2, j - 1, 1 + 2 * (j // 2), 1, chapeu)
-    t.linha(9, 30, 13, 22, roupa, 3)  # mão na boca
-    t.elipse(14, 23, 2, 2, PELE)
-    t.salvar(nome)
-
-
-def fantasma():
-    """A alma do Barão, de auréola: morte de desenho animado."""
-    t = Desenho(32, 40, 2)
-    alma = (214, 232, 248)
-    for q in range(2):
+def candelabro():
+    """De chão, três velas; a chama muda a cada quadro."""
+    t = Desenho(32, 72, 4)
+    escuro, claro = (170, 126, 42), OURO
+    for q, inclina in enumerate((0, 1, 0, -1)):
         o = q * 32
-        t.elipse(o + 16, 4, 8, 2, OURO)
-        t.elipse(o + 16, 4, 5, 0, None)
-        t.elipse(o + 16, 18, 10, 10, alma)
-        t.ret(o + 6, 18, 21, 14, alma)
-        for i in range(4):
-            t.elipse(o + 9 + 5 * i, 32 + (i + q) % 2 * 3, 2, 3, alma)
-        for x in (12, 20):
-            t.linha(o + x - 2, 15, o + x + 1, 18, TRACO)
-            t.linha(o + x + 1, 15, o + x - 2, 18, TRACO)
-        t.linha(o + 9, 23, o + 15, 21, (140, 100, 70), 2)  # bigode
-        t.linha(o + 17, 21, o + 23, 23, (140, 100, 70), 2)
-    t.salvar("fantasma")
+        t.ret(o + 15, 26, 3, 40, escuro)
+        t.ret(o + 15, 26, 1, 40, claro)
+        t.elipse(o + 16, 67, 10, 3, escuro)
+        t.elipse(o + 16, 65, 5, 2, claro)
+        t.elipse(o + 16, 45, 3, 2, claro)
+        for x in (5, 26):  # os dois braços
+            t.linha(o + 15, 36, o + x, 30, escuro, 2)
+            t.linha(o + x, 30, o + x, 26, escuro, 2)
+        for x, topo in ((5, 17), (16, 12), (26, 17)):
+            t.ret(o + x - 3, topo + 9, 7, 2, claro)
+            t.ret(o + x - 1, topo, 3, 9, CREME)
+            t.elipse(o + x + inclina, topo - 4, 2, 3, (240, 130, 40))
+            t.ponto(o + x + inclina * 2, topo - 8, (240, 130, 40))
+            t.ponto(o + x + inclina, topo - 3, (255, 232, 120))
+            t.ponto(o + x + inclina, topo - 2, (255, 232, 120))
+    t.salvar("candelabro")
 
 
 def flores():
@@ -149,9 +132,7 @@ def main():
     balao("balao_ouro", OURO, (255, 236, 160))
     balao("balao_verde", VERDE_CLARO, (196, 214, 130))
     palmeira()
-    convidado("convidada", (60, 100, 150), (232, 190, 72), VERMELHO)
-    convidado("convidado", (104, 122, 56), (90, 60, 50), AZUL)
-    fantasma()
+    candelabro()
     flores()
     mosca()
     print("OK sprites")

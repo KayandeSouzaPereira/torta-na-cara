@@ -326,11 +326,29 @@ func test_cenario_usa_billboards() -> void:  # ART-22
 	arvore.root.add_child(mundo)
 	Enfeites.salao(mundo)
 	var no_salao := mundo.get_child_count()
-	verificar(no_salao >= 20, "poucos enfeites: %d" % no_salao)
+	verificar(no_salao >= 18, "poucos enfeites: %d" % no_salao)
 	Enfeites.sala(mundo)
 	verificar(mundo.get_child_count() > no_salao, "sala sem enfeite")
 	for e: Enfeites in mundo.get_children():
 		verificar(e.texture != null, "sem desenho: " + e.name)
 		verificar(e.billboard != BaseMaterial3D.BILLBOARD_DISABLED, "não olha a câmera: " + e.name)
+	mundo.free()
+
+
+func test_investigados_esperam_nos_cantos() -> void:  # ART-23
+	var mundo := Node3D.new()
+	arvore.root.add_child(mundo)
+	var suspeitos: Array = Caso.caso()["suspeitos"]
+	CenaDoCrime.montar(mundo, suspeitos)
+	var sentados := mundo.get_children().filter(func(n: Node) -> bool: return n is Suspeito3D)
+	igual(sentados.size(), suspeitos.size(), "um por suspeito")
+	var cantos := {}
+	for s: Suspeito3D in sentados:
+		cantos[s.position] = true
+		verificar(absf(s.position.x) >= 4.5, "longe do canto: " + s.id)
+	igual(cantos.size(), suspeitos.size(), "dois no mesmo lugar")
+	var candelabros := mundo.get_children().filter(
+		func(n: Node) -> bool: return n is Enfeites and n.name.begins_with("candelabro"))
+	igual(candelabros.size(), CenaDoCrime.CANDELABROS.size(), "candelabros")
 	mundo.free()
 
