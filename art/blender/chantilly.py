@@ -107,6 +107,14 @@ def modelo():
         a = math.radians(200 + i * 23.3)
         m.caixa((0.27 * math.cos(a), -0.38, 1.60 + 0.20 * math.sin(a)), (0.09, 0.07, 0.09), PEROLA)
     m.caixa((0, -0.39, 1.36), (0.11, 0.06, 0.14), JOIA)
+    for i in range(13):  # renda do decote
+        t = i / 12
+        x = -0.36 + 0.72 * t
+        m.caixa((x, -0.34, 1.58 - 0.17 * math.sin(math.pi * t)), (0.09, 0.06, 0.08), CABELO)
+    for z in (0.98, 1.08, 1.18):  # botões do corpete
+        m.caixa((0, -0.36, z), (0.07, 0.05, 0.07), PEROLA)
+    for x in (-0.14, 0.14):  # laço da faixa
+        m.caixa((x, -0.29, 0.87), (0.22, 0.06, 0.13), BARRA)
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -121,6 +129,17 @@ def modelo():
     m.caixa((0.30, -0.46, 2.48), (0.09, 0.09, 0.09), SAPATO)
     m.tubo(3.42, 3.56, 0.10, 0.12, 6, JOIA, tampa=True, fundo=True, centro=(0.06, 0.02))  # cereja
     m.caixa((0.10, 0.02, 3.64), (0.03, 0.03, 0.16), SAPATO)
+    p.orelhas(m, 0.34, 2.02, MAO)
+    for x in (-0.41, 0.41):
+        m.caixa((x, -0.07, 1.78), (0.07, 0.07, 0.10), JOIA)  # pingentes
+    for lado in (-1, 1):  # cachos ao lado do rosto
+        for i in range(4):
+            m.tubo(1.78 + 0.13 * i, 1.89 + 0.13 * i, 0.07 + 0.008 * i, 0.09, 6, CABELO,
+                   fundo=True, tampa=True, centro=(lado * (0.42 + 0.02 * (i % 2)), 0.08))
+    for i in range(14):  # pérolas enroladas no penteado
+        a, z = i * 0.9, 2.40 + 0.066 * i
+        raio = 0.55 - 0.030 * i
+        m.caixa((raio * math.cos(a), 0.05 + raio * math.sin(a), z), (0.07, 0.07, 0.07), PEROLA)
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.73), pai=tronco)
     p.rosto_curvo(rosto_mat, cabeca, 2.02, (0.68, 0.60, 0.58), 0.31, 1.76, 2.30)
 
@@ -129,12 +148,19 @@ def modelo():
         x = lado * 0.55
 
         def superior(m):
-            m.caixa((x, 0, 1.45), (0.26, 0.30, 0.26), VESTIDO)  # manga bufante
+            m.caixa((x, 0, 1.45), (0.28, 0.32, 0.26), VESTIDO)  # manga bufante
+            m.caixa((x, 0, 1.31), (0.25, 0.29, 0.06), BARRA)
+            for dy in (-0.14, 0.0, 0.14):  # franzido
+                m.caixa((x + lado * 0.13, dy, 1.45), (0.05, 0.07, 0.24), JOIA)
             m.caixa((x, 0, 1.22), (0.17, 0.19, 0.28), MAO)
 
         def inferior(m):
             m.caixa((x, 0, 0.95), (0.15, 0.17, 0.34), MAO)
-            m.caixa((x, 0, 0.74), (0.19, 0.21, 0.18), MAO)
+            m.caixa((x, 0, 0.76), (0.19, 0.21, 0.14), MAO)
+            p.dedos(m, x, 0.69, 0.20, MAO, -lado)
+            for i in range(8):  # pulseira de pérolas
+                a = 2 * math.pi * i / 8
+                m.caixa((x + 0.10 * math.cos(a), 0.11 * math.sin(a), 0.86), (0.06, 0.06, 0.06), PEROLA)
             if lado > 0:  # o anelão da viúva
                 m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
                 m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)

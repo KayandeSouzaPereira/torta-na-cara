@@ -15,6 +15,7 @@ AZUL, AMARELO, LARANJA = (70, 104, 150), (222, 188, 70), (222, 108, 34)
 ABACATE, PRATA, ESCURO = (112, 130, 52), (198, 204, 212), (48, 34, 34)
 
 CALCA, CAMISA, ROSTO, CABELO, SAPATO, GARFO, LUVA, GRAVATA, CHAPEU = range(9)
+AZUL_CEL = CALCA  # o remendo é um retalho da calça
 
 
 def atlas_corpo():
@@ -111,6 +112,11 @@ def modelo():
     for x in (-0.17, 0.17):  # suspensórios
         m.caixa((x, -0.22, 1.16), (0.07, 0.04, 0.76), SAPATO)
         m.caixa((x, -0.25, 0.80), (0.10, 0.05, 0.10), CHAPEU)
+    for z in (0.98, 1.20, 1.42):  # pompons
+        m.caixa((0, -0.25, z), (0.11, 0.10, 0.11), SAPATO)
+    m.caixa((0.30, -0.19, 1.34), (0.16, 0.05, 0.16), AZUL_CEL)  # remendo
+    for dx in (-0.05, 0.05):
+        m.caixa((0.30 + dx, -0.22, 1.34), (0.02, 0.02, 0.18), LUVA)  # pontos
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -123,6 +129,12 @@ def modelo():
     for dx, dz in ((-0.09, 0.0), (0.09, 0.0), (0.0, 0.09), (0.0, -0.09)):
         m.caixa((0.22 + dx, -0.20, 2.62 + dz), (0.09, 0.05, 0.09), LUVA)
     m.caixa((0.22, -0.23, 2.62), (0.08, 0.05, 0.08), CABELO)
+    p.orelhas(m, 0.30, 2.00, ROSTO)
+    for lado in (-1, 1):  # tufos do cabelo
+        for dx, dy, dz in ((0.46, -0.08, 2.16), (0.50, 0.10, 2.06), (0.42, 0.16, 2.26),
+                           (0.40, -0.04, 2.30), (0.44, 0.20, 1.96)):
+            m.caixa((lado * dx, dy, dz), (0.15, 0.15, 0.15), CABELO)
+    m.tubo(2.36, 2.43, 0.19, 0.19, 8, SAPATO)  # fita do chapéu
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.72), pai=tronco)
     p.rosto_curvo(rosto_mat, cabeca, 2.02, (0.60, 0.54, 0.62), 0.28, 1.74, 2.31)
     nariz = c.Malha(corpo_mat)
@@ -138,7 +150,12 @@ def modelo():
 
         def inferior(m):
             m.caixa((x, 0, 0.95), (0.13, 0.15, 0.36), CAMISA)
-            m.caixa((x, 0, 0.68), (0.26, 0.24, 0.24), LUVA)
+            m.caixa((x, 0, 0.71), (0.24, 0.23, 0.20), LUVA)
+            p.dedos(m, x, 0.62, 0.26, LUVA, -lado)
+            for i in range(9):  # babado do punho
+                a = 2 * math.pi * i / 9
+                m.caixa((x + 0.12 * math.cos(a), 0.12 * math.sin(a), 0.84), (0.09, 0.09, 0.07),
+                        GRAVATA if i % 2 else LUVA)
         bracos += p.membro(corpo_mat, lado, x, 1.50, 1.12, tronco, superior, inferior)
 
     m = c.Malha(corpo_mat)  # balão: só aparece enquanto ele pensa
