@@ -19,6 +19,7 @@ var _fatos: Dictionary = {}
 var _historico: Dictionary = {}
 var _reserva: Dictionary = {}  # posição do rodízio por suspeito
 var _pares_falhos: Dictionary = {}
+var _usos: Dictionary = {}  # id da prova -> depoimentos que ela derrubou
 var _atual: String = ""
 var _pergunta_pendente: String = ""
 var _pendente: bool = false
@@ -35,6 +36,7 @@ func carregar(caso: Dictionary) -> void:
 	_historico = {}
 	_reserva = {}
 	_pares_falhos = {}
+	_usos = {}
 	_atual = ""
 	_pergunta_pendente = ""
 	_pendente = false
@@ -115,6 +117,13 @@ func historico(id_suspeito: String) -> Array[Dictionary]:
 
 func par_falhou(id_depoimento: String, id_prova: String) -> bool:
 	return _pares_falhos.has(id_depoimento + "|" + id_prova)
+
+
+## Depoimentos que a prova já derrubou. Ela não se gasta: pode derrubar outros.
+func derrubados_por(id_prova: String) -> Array[String]:
+	var saida: Array[String] = []
+	saida.assign(_usos.get(id_prova, []))
+	return saida
 
 
 ## Tópicos do suspeito cujo depoimento ainda não foi anotado, na ordem do JSON.
@@ -227,6 +236,7 @@ func confrontar(id_depoimento: String, id_prova: String) -> Array[Evento]:
 
 	var reacao: Dictionary = d["ao_refutar"]
 	_depoimentos[id_depoimento] = REFUTADO
+	_usos[id_prova] = derrubados_por(id_prova) + [id_depoimento]
 	eventos.append(Evento.new(Evento.Tipo.REFUTADO, _atual, id_depoimento, reacao["fato"]))
 	var fala := Evento.new(Evento.Tipo.FALA, _atual, "", reacao["fala"])
 	fala.emocao = reacao["emocao"]

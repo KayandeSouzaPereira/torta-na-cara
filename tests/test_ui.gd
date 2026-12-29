@@ -280,3 +280,40 @@ func test_servico_pronto_preenche_e_nao_leva_a_chave_de_outro() -> void:  # IA-1
 	tela.free()
 	igual(config.chave_salva, "chave-do-outro", "mexeu sem salvar")
 
+
+func test_prova_usada_ganha_marca_e_continua_disponivel() -> void:  # UI-12
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_usada.cfg")
+	partida.config.dicas_vistas = true
+	arvore.root.add_child(partida)
+	var motor: MotorCaso = partida.motor
+	for p: Dictionary in motor.dados()["provas"]:
+		if p["inicial"]:
+			motor.coletar_prova(p["id"])
+	var prova := ""
+	var alvo: Dictionary = {}
+	for d: Dictionary in motor.dados()["depoimentos"]:
+		for id: String in d["refutado_por"]:
+			if prova.is_empty() and motor.tem_prova(id):
+				prova = id
+				alvo = d
+	verificar(not prova.is_empty(), "nenhuma prova inicial desmente algo")
+	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
+	sala.partida = partida
+	arvore.root.add_child(sala)
+	motor.entrar(alvo["suspeito"])
+	motor._anotar(alvo, [] as Array[Evento])
+	var caderno: Control = sala.caderno
+	caderno.atualizar()
+	caderno.botoes_prova[prova].button_pressed = true
+	verificar(not caderno.descricao.text.contains("desmentiu"), "marcada antes de usar")
+	motor.confrontar(alvo["id"], prova)
+	caderno.atualizar()
+	igual(motor.derrubados_por(prova), [alvo["id"]] as Array[String], "uso registrado")
+	verificar(caderno.descricao.text.contains("Desmentiu: “" + alvo["texto"].left(10)), "ficha não diz o que ela derrubou")
+	verificar(not caderno.botoes_prova[prova].disabled, "prova ficou bloqueada")
+	motor.carregar(motor.dados())
+	verificar(motor.derrubados_por(prova).is_empty(), "uso sobrou para a partida nova")
+	sala.free()
+	partida.free()
+

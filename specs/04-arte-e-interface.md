@@ -61,6 +61,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **UI-03** Enquanto a IA responde, o suspeito faz a animação "pensando" e o envio fica travado.
 - **UI-04** Emoção e estado nunca são indicados só por cor.
 - **UI-05** Depoimento anotado aparece com carimbo e som. Refutado aparece riscado, com o segredo ao lado.
+- **UI-12** Prova que já derrubou um depoimento leva o carimbo "usada" no caderno, e a ficha dela diz qual. Ela continua selecionável.
 - **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
 
 - **UI-10** A Configuração tem as abas IA, Vídeo (tela cheia, sincronização vertical, tremor) e Áudio (volume, voz dos suspeitos, ouvir um exemplo). Vale ao salvar.
