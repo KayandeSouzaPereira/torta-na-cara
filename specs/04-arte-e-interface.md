@@ -59,7 +59,7 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 3. **Interrogatório:** suspeito no centro; embaixo, a fala e o campo de pergunta; no topo, fôlego do suspeito e credibilidade; na lateral, o caderno e os botões de suspeito.
 4. **Caderno:** abas Depoimentos e Provas. Selecionar um de cada habilita "Confrontar".
 5. **Acusação:** suspeito, três espaços de prova e confirmação.
-6. **Final:** título, texto e "Jogar de novo".
+6. **Final:** título, polaroid em preto e branco do desfecho, texto e "Jogar de novo".
 
 - **UI-01** Fonte com todos os acentos do português, no mínimo 20 px, e licença que permita distribuição.
 - **UI-02** Texto aparece letra a letra. Um clique completa.
@@ -69,6 +69,8 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 - **UI-12** Prova que já derrubou um depoimento leva o carimbo "usada" no caderno, e a ficha dela diz qual. Ela continua selecionável.
 - **UI-06** Na primeira vez no interrogatório, três dicas curtas: pergunte, só vale o caderno, confronte com provas.
 
+- **UI-13** A polaroid do final aparece inclinada e se revela em 2 s.
+- **ART-24** Cada final tem uma foto própria em preto e branco, em `assets/finais/<final>.png`, gerada por `tools/fotos_finais.gd`.
 - **UI-10** A Configuração tem as abas IA, Vídeo (tela cheia, sincronização vertical, tremor) e Áudio (volume, voz dos suspeitos, ouvir um exemplo). Vale ao salvar.
 - **UI-11** Na polaroid do salão a pista é um modelo 3D que gira sozinho e acompanha o arraste do mouse. No interrogatório, "Examinar de perto" abre a mesma vista, grande, com a descrição.
 - **UI-09** As pistas aparecem como polaroids, no salão e na aba de provas. Ao clicar, a descrição é escrita letra a letra; um clique no texto ou outro na foto completa.

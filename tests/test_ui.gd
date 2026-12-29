@@ -317,3 +317,28 @@ func test_prova_usada_ganha_marca_e_continua_disponivel() -> void:  # UI-12
 	sala.free()
 	partida.free()
 
+
+
+func test_cada_final_tem_foto_em_preto_e_branco() -> void:  # ART-24, UI-13
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_finais.cfg")
+	arvore.root.add_child(partida)
+	var fotos := {}
+	for nome: String in partida.motor.dados()["acusacao"]["finais"]:
+		var tela: Control = load("res://scenes/final.tscn").instantiate()
+		tela.partida = partida
+		tela.resultado = nome
+		arvore.root.add_child(tela)
+		verificar(tela.foto != null and tela.foto.texture != null, "sem foto: " + nome)
+		var imagem: Image = tela.foto.texture.get_image()
+		var colorido := 0
+		for y in range(0, imagem.get_height(), 7):
+			for x in range(0, imagem.get_width(), 7):
+				var c := imagem.get_pixel(x, y)
+				if absf(c.r - c.g) > 0.02 or absf(c.g - c.b) > 0.02:
+					colorido += 1
+		igual(colorido, 0, "foto colorida: " + nome)
+		fotos[imagem.get_data().hex_encode().md5_text()] = nome
+		tela.free()
+	igual(fotos.size(), 4, "cada final com a sua foto")
+	partida.free()
