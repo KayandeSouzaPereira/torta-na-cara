@@ -257,3 +257,26 @@ func _rolavel(no: Node) -> bool:
 			return true
 		no = no.get_parent()
 	return false
+
+
+func test_servico_pronto_preenche_e_nao_leva_a_chave_de_outro() -> void:  # IA-18
+	var config := Config.new("user://teste_servico.cfg")
+	config.base_url = "https://exemplo.test/v1"
+	config.chave_salva = "chave-do-outro"
+	var tela: Control = load("res://scenes/configuracao.tscn").instantiate()
+	tela.config = config
+	arvore.root.add_child(tela)
+	igual(tela.escolha_servico.selected, 0, "outro serviço")
+	tela.escolher_servico(2)
+	verificar(Config.url_permitida(tela.campo_url.text), "endereço")
+	verificar(tela.campo_url.text.contains("groq"), "não é o Groq")
+	verificar(not tela.campo_modelo.text.is_empty(), "modelo")
+	igual(tela.campo_chave.text, "", "a chave foi junto")
+	verificar(not tela.caixa_sem_ia.button_pressed, "continuou sem IA")
+	verificar(tela.situacao.text.contains("console.groq.com"), "sem instrução")
+	tela.campo_chave.text = "chave-do-groq"
+	tela.escolher_servico(2)
+	igual(tela.campo_chave.text, "chave-do-groq", "apagou a chave do mesmo serviço")
+	tela.free()
+	igual(config.chave_salva, "chave-do-outro", "mexeu sem salvar")
+

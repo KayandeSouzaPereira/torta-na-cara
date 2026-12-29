@@ -12,8 +12,19 @@ const MENSAGENS := {
 	ProvedorIA.Erro.SERVICO: "O serviço recusou o pedido. Confira o endereço e o modelo.",
 }
 
+## Serviços já preenchidos, para quem não sabe o que é um endereço (IA-18).
+const SERVICOS: Array[Dictionary] = [
+	{"nome": "Outro serviço", "url": "", "modelo": "", "ajuda": ""},
+	{"nome": "Ollama (neste computador)", "url": "http://localhost:11434/v1", "modelo": "gemma3:latest",
+		"ajuda": "Instale o Ollama e baixe o modelo: ollama pull gemma3. Não precisa de chave."},
+	{"nome": "Groq (grátis, pela internet)", "url": "https://api.groq.com/openai/v1",
+		"modelo": "qwen/qwen3.8-27b",
+		"ajuda": "Crie sua chave em console.groq.com/keys e cole no campo Chave. Para maiores de 18 anos."},
+]
+
 var config: Config
 
+var escolha_servico: OptionButton
 var campo_url: LineEdit
 var campo_modelo: LineEdit
 var campo_chave: LineEdit
@@ -59,7 +70,18 @@ func _ready() -> void:
 
 func _aba_ia(pagina: VBoxContainer) -> void:
 	_rotulo(pagina, AVISO).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	caixa_sem_ia = _caixa(pagina, "Jogar sem IA", config.sem_ia)
+	var linha := HBoxContainer.new()
+	linha.add_theme_constant_override("separation", 16)
+	pagina.add_child(linha)
+	caixa_sem_ia = _caixa(linha, "Jogar sem IA", config.sem_ia)
+	_rotulo(linha, "Serviço:")
+	escolha_servico = OptionButton.new()
+	escolha_servico.size_flags_horizontal = SIZE_EXPAND_FILL
+	for servico in SERVICOS:
+		escolha_servico.add_item(servico["nome"])
+	escolha_servico.selected = _servico_de(config.base_url)
+	escolha_servico.item_selected.connect(escolher_servico)
+	linha.add_child(escolha_servico)
 	_rotulo(pagina, "Endereço (base_url)")
 	campo_url = _campo(pagina, config.base_url, "https://api.openai.com/v1")
 	_rotulo(pagina, "Modelo")
@@ -70,6 +92,29 @@ func _aba_ia(pagina: VBoxContainer) -> void:
 	botao_testar = _botao(pagina, "Testar conexão", testar)
 	situacao = _rotulo(pagina, "")
 	situacao.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	situacao.text = SERVICOS[escolha_servico.selected]["ajuda"]
+
+
+## Preenche endereço e modelo. A chave é apagada quando o endereço muda, para a de um
+## serviço nunca ser enviada a outro.
+func escolher_servico(indice: int) -> void:
+	escolha_servico.selected = indice
+	var servico := SERVICOS[indice]
+	situacao.text = servico["ajuda"]
+	if (servico["url"] as String).is_empty():
+		return
+	if campo_url.text.strip_edges() != servico["url"]:
+		campo_chave.clear()
+	campo_url.text = servico["url"]
+	campo_modelo.text = servico["modelo"]
+	caixa_sem_ia.button_pressed = false
+
+
+func _servico_de(url: String) -> int:
+	for i in SERVICOS.size():
+		if i > 0 and SERVICOS[i]["url"] == url:
+			return i
+	return 0
 
 
 func _aba_video(pagina: VBoxContainer) -> void:

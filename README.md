@@ -59,6 +59,8 @@ ollama pull gemma3
 | Modelo | `gemma3:latest` |
 | Chave | vazia |
 
+Em **Serviço**, as opções prontas preenchem endereço e modelo. Para jogar sem instalar nada, escolha **Groq**, crie uma chave gratuita em [console.groq.com](https://console.groq.com/keys) e cole no campo Chave. O Groq exige 18 anos ou mais e o plano gratuito tem limite de uso.
+
 A tela tem um botão para testar a conexão. As abas **Vídeo** (tela cheia, sincronização vertical, redução do tremor) e **Áudio** (volume, voz dos suspeitos) completam as opções.
 
 > Ao usar um serviço remoto, as perguntas digitadas são enviadas a ele.
@@ -241,7 +243,7 @@ Carimbo, torta, talheres, batida na mesa, queda, papel, erro e as vinhetas de fi
 
 ## Qualidade
 
-São **84 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
+São **85 testes automáticos**, executados por um executor próprio em GDScript, sem acesso à internet.
 
 | Área | Testes | Exemplos do que cobrem |
 | --- | --- | --- |
@@ -249,7 +251,7 @@ São **84 testes automáticos**, executados por um executor próprio em GDScript
 | Arte | 18 | Orçamento de triângulos, animações, expressões e faces viradas para o lado certo |
 | HTTP | 14 | Falhas, tempo esgotado e pré-carregamento, com servidor local de teste |
 | IA | 13 | Contexto sem dados proibidos e leitura de respostas malformadas |
-| Interface | 10 | Telas, salão, polaroids, dicas, voz, sons e configurações |
+| Interface | 11 | Telas, salão, polaroids, dicas, voz, sons e configurações |
 | Partida, PS1 e projeto | 9 | Integração e configuração de renderização |
 
 ### Agente jogador
