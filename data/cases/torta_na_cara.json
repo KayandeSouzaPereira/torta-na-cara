@@ -79,31 +79,31 @@
       "id": "torta_gelada",
       "nome": "Torta de miolo gelado",
       "descricao": "Por fora, chantilly derretido. Por dentro, dura e gelada como um paralelepípedo no inverno.",
-      "inicial": true
+      "inicial": true, "no_salao": [-3.6, 0.05, 1.5]
     },
     {
       "id": "laudo_galo",
       "nome": "Laudo do galo",
       "descricao": "Galo de 12 cm na testa do Barão. Causa: pancada de objeto muito duro. Observação do legista: 'cheiro de baunilha'.",
-      "inicial": true
+      "inicial": true, "no_salao": [0.6, 0.05, 2.0]
     },
     {
       "id": "bigode_batom",
       "nome": "Bigode postiço com batom",
       "descricao": "Caído na porta da despensa fria. A marca de batom é 'Viúva Alegre', feito sob encomenda para Madame Chantilly.",
-      "inicial": true
+      "inicial": true, "no_salao": [-3.0, 0.05, -4.9]
     },
     {
       "id": "garfo_prata",
       "nome": "Trilha de garfos de prata",
       "descricao": "Vai do bufê, ao lado do passa-pratos, até o palco. No último garfo há tinta branca de palhaço.",
-      "inicial": true
+      "inicial": true, "no_salao": [2.7, 0.05, -3.2]
     },
     {
       "id": "ketchup_monogramado",
       "nome": "Ketchup de bolso do Barão",
       "descricao": "Frasco com monograma. Etiqueta escrita pelo Barão: 'Para salvar os pratos do Banha'.",
-      "inicial": true
+      "inicial": true, "no_salao": [3.3, 0.05, 0.9]
     },
     {
       "id": "etiqueta_freezer",

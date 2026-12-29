@@ -8,6 +8,7 @@ const INTENSIDADE_REDUZIDA := 0.25
 
 static var intensidade: float = INTENSIDADE_NORMAL
 static var _materiais: Array[WeakRef] = []
+static var _por_textura: Dictionary = {}  # textura -> WeakRef do material
 
 
 static func material(textura: Texture2D) -> ShaderMaterial:
@@ -17,6 +18,18 @@ static func material(textura: Texture2D) -> ShaderMaterial:
 		m.set_shader_parameter("albedo", textura)
 	m.set_shader_parameter("intensidade", intensidade)
 	_materiais.append(weakref(m))
+	return m
+
+
+## Um material só por textura, para peças que ninguém altera. Duas instâncias do mesmo
+## modelo com materiais diferentes também fazem o renderizador sem tela reclamar.
+static func compartilhado(textura: Texture2D) -> ShaderMaterial:
+	var chave := textura.get_rid() if textura != null else RID()
+	var guardado: WeakRef = _por_textura.get(chave)
+	var m: ShaderMaterial = guardado.get_ref() if guardado != null else null
+	if m == null:
+		m = material(textura)
+		_por_textura[chave] = weakref(m)
 	return m
 
 

@@ -54,7 +54,9 @@ func test_toda_prova_tem_foto_e_o_texto_se_revela() -> void:  # ART-16, UI-09
 	clique.pressed = true
 	salao.achado.gui_input.emit(clique)
 	igual(salao.achado.visible_ratio, 1.0, "clique completa")
-	salao.free()
+	await arvore.process_frame
+	salao.queue_free()
+	await arvore.process_frame
 	var sala: Control = load("res://scenes/interrogatorio.tscn").instantiate()
 	sala.partida = partida
 	arvore.root.add_child(sala)
@@ -64,6 +66,36 @@ func test_toda_prova_tem_foto_e_o_texto_se_revela() -> void:  # ART-16, UI-09
 	verificar(caderno.botoes_prova[id].icon == Polaroid.foto(id), "foto no caderno")
 	verificar(caderno.descricao.visible_ratio < 1.0, "caderno: apareceu de uma vez")
 	sala.free()
+	partida.free()
+
+
+func test_salao_tem_um_ponto_clicavel_por_prova_inicial() -> void:  # T08, INT-02, ART-20
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_salao.cfg")
+	arvore.root.add_child(partida)
+	var salao: Control = load("res://scenes/salao.tscn").instantiate()
+	salao.partida = partida
+	arvore.root.add_child(salao)
+	await arvore.process_frame
+	await arvore.process_frame
+	igual(salao.botoes_ponto.size(), 5, "pontos")
+	# Todos à vista, acima do bloco, sem um em cima do outro.
+	var caixas: Array[Rect2] = []
+	for id: String in salao.botoes_ponto:
+		var caixa: Rect2 = salao.botoes_ponto[id].get_global_rect()
+		verificar(Rect2(0, 0, 960, 500).encloses(caixa), "%s fora da vista: %s" % [id, caixa])
+		for outra in caixas:
+			verificar(not outra.intersects(caixa), id + " tapa outro ponto")
+		caixas.append(caixa)
+	verificar(not salao.botao_interrogar.visible, "interrogar cedo demais")
+	for id: String in salao.botoes_ponto:
+		salao.botoes_ponto[id].pressed.emit()
+	verificar(salao.botao_interrogar.visible, "não liberou o interrogatório")
+	salao.botao_fatos.pressed.emit()
+	verificar(salao.achado.text.begins_with("- "), "fatos")
+	await arvore.process_frame
+	salao.queue_free()
+	await arvore.process_frame
 	partida.free()
 
 

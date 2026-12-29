@@ -79,16 +79,22 @@ func mostrar(p_id: String) -> void:
 	Suspeito3D.vestir(modelo)
 	pivo.add_child(modelo)
 	# Centra no meio do objeto e enquadra de modo que caiba em qualquer ângulo.
+	var caixa := caixa_de(modelo)
+	modelo.position = -caixa.get_center()
+	var largura := Vector2(caixa.size.x, caixa.size.z).length()
+	# Visto de cima, a altura na tela soma a do objeto com a profundidade.
+	_camera.size = maxf(largura, caixa.size.y * 0.65 + largura * 0.77) * 1.1
+
+
+## A caixa que envolve todas as peças do modelo.
+static func caixa_de(modelo: Node) -> AABB:
 	var caixa := AABB()
 	var primeira := true
 	for no: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
 		var propria := no.transform * no.mesh.get_aabb()
 		caixa = propria if primeira else caixa.merge(propria)
 		primeira = false
-	modelo.position = -caixa.get_center()
-	var largura := Vector2(caixa.size.x, caixa.size.z).length()
-	# Visto de cima, a altura na tela soma a do objeto com a profundidade.
-	_camera.size = maxf(largura, caixa.size.y * 0.65 + largura * 0.77) * 1.1
+	return caixa
 
 
 func _process(delta: float) -> void:
