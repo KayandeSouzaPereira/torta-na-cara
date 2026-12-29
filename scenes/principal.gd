@@ -13,6 +13,7 @@ const CENAS := {
 var partida: Tela.PartidaJogo
 var telas: Dictionary = {}
 var atual: Control
+var aviso_modelo: AvisoModelo
 
 
 func _ready() -> void:
@@ -21,6 +22,8 @@ func _ready() -> void:
 	if partida == null:
 		partida = get_node("/root/Partida")
 	partida.config.aplicar()
+	aviso_modelo = AvisoModelo.new(partida)
+	add_child(aviso_modelo)
 	ir("titulo")
 
 
@@ -68,6 +71,7 @@ func _mostrar(tela: Control) -> void:
 	for outra: Control in telas.values():
 		outra.visible = outra == tela
 	atual = tela
+	aviso_modelo.move_to_front()
 
 
 func _descartar() -> void:

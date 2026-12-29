@@ -14,6 +14,8 @@ class Retorno:
 
 ## Verdadeiro enquanto o modelo local é carregado (IA-17).
 var aquecendo: bool = false
+## A última carga terminou bem.
+var carregou: bool = false
 
 
 ## Adianta a carga do modelo, quando há o que carregar (IA-17).

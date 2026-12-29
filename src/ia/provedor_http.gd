@@ -38,9 +38,10 @@ func aquecer() -> void:
 		return
 	var _vivo := self  # A partida pode trocar de provedor no meio da espera.
 	aquecendo = true
-	await _enviar({
+	var resposta: Array = await _enviar({
 		"model": _modelo, "messages": [{"role": "user", "content": "ok"}], "max_tokens": 1,
 	}, tempo_aquecimento)
+	carregou = resposta[0] == HTTPRequest.RESULT_SUCCESS and resposta[1] == 200
 	aquecendo = false
 	aquecido.emit()
 
