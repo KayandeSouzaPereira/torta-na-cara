@@ -81,6 +81,9 @@ def modelo():
         pernas.caixa((x, -1.50, 0.18), (0.30, 0.08, 0.20), LUVA)  # biqueira branca
         for y in (-0.80, -0.96):
             pernas.caixa((x, y, 0.235), (0.34, 0.06, 0.04), CHAPEU)  # cadarço
+        pernas.esfera((x, -0.70, 0.88), 0.19, CALCA)  # joelho
+        pernas.esfera((x, -0.70, 0.24), 0.10, ROSTO)
+    pernas.caixa((0, -0.04, 0.90), (0.74, 0.54, 0.34), CALCA)  # quadril
     pernas.objeto("Pernas", pai=raiz)
 
     garfos = []
@@ -104,7 +107,9 @@ def modelo():
     m.caixa((0, 0, 1.18), (0.50, 0.36, 0.80), CAMISA, topo_escala=1.12)
     m.caixa((-0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
     m.caixa((0.13, -0.24, 1.53), (0.24, 0.10, 0.20), GRAVATA)
-    m.caixa((0, 0, 1.66), (0.16, 0.16, 0.18), ROSTO)  # pescoço fino
+    m.tubo(1.52, 1.90, 0.11, 0.10, 8, ROSTO, tampa=True)  # pescoço fino
+    for x in (-1, 1):  # ombros
+        m.osso((x * 0.18, 0, 1.47), (x * 0.40, 0, 1.50), 0.12, 0.10, CAMISA)
     for i in range(8):  # gola de babados
         a = 2 * math.pi * i / 8
         m.caixa((0.27 * math.cos(a), 0.23 * math.sin(a), 1.62), (0.19, 0.19, 0.08),
@@ -156,7 +161,8 @@ def modelo():
                 a = 2 * math.pi * i / 9
                 m.caixa((x + 0.12 * math.cos(a), 0.12 * math.sin(a), 0.84), (0.09, 0.09, 0.07),
                         GRAVATA if i % 2 else LUVA)
-        bracos += p.membro(corpo_mat, lado, x, 1.50, 1.12, tronco, superior, inferior)
+        bracos += p.membro(corpo_mat, lado, x, 1.50, 1.12, tronco, superior, inferior,
+                           ((0.12, CAMISA), (0.11, CAMISA)))
 
     m = c.Malha(corpo_mat)  # balão: só aparece enquanto ele pensa
     m.tubo(1.66, 1.90, 0.02, 0.26, 6, CABELO, centro=(0, -0.62))

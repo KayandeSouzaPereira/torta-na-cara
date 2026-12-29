@@ -313,6 +313,7 @@ func _montar_3d() -> void:
 	var visor := Visor.new()
 	add_child(visor)
 	visor.noir()
+	Enfeites.sala(visor.tela3d)
 	voz = Voz.new()
 	add_child(voz)
 	# Fora do interrogatório ninguém fala.

@@ -96,13 +96,17 @@ def modelo():
     saia.caixa((0, -0.72, 0.11), (1.16, 0.44, 0.10), BARRA)
     for x in (-0.22, 0.22):
         saia.caixa((x, -0.98, 0.05), (0.22, 0.30, 0.10), SAPATO)
+    saia.osso((-0.54, -0.72, 0.82), (0.54, -0.72, 0.82), 0.20, 0.20, VESTIDO)  # joelhos
+    saia.caixa((0, -0.04, 0.86), (0.90, 0.62, 0.30), VESTIDO)  # quadril
     saia.objeto("Saia", pai=raiz)
 
     m = c.Malha(corpo_mat)
     m.caixa((0, 0, 0.62), (0.70, 0.54, 0.42), VESTIDO, topo_escala=0.9)
     m.caixa((0, 0, 0.87), (0.62, 0.48, 0.10), BARRA)  # faixa na cintura
     m.caixa((0, 0, 1.25), (0.72, 0.52, 0.66), VESTIDO, frente=CORPETE, topo_escala=1.25)
-    m.caixa((0, 0, 1.66), (0.22, 0.20, 0.18), MAO)  # pescoço
+    m.tubo(1.52, 1.90, 0.14, 0.13, 8, MAO, tampa=True)  # pescoço
+    for x in (-1, 1):  # ombros
+        m.osso((x * 0.34, 0, 1.47), (x * 0.55, 0, 1.52), 0.15, 0.14, VESTIDO)
     for i in range(7):  # colar de pérolas
         a = math.radians(200 + i * 23.3)
         m.caixa((0.27 * math.cos(a), -0.38, 1.60 + 0.20 * math.sin(a)), (0.09, 0.07, 0.09), PEROLA)
@@ -164,7 +168,8 @@ def modelo():
             if lado > 0:  # o anelão da viúva
                 m.caixa((x, -0.12, 0.70), (0.14, 0.05, 0.12), BARRA)
                 m.caixa((x, -0.15, 0.72), (0.08, 0.05, 0.08), JOIA)
-        ombro, antebraco = p.membro(corpo_mat, lado, x, 1.52, 1.12, tronco, superior, inferior)
+        ombro, antebraco = p.membro(corpo_mat, lado, x, 1.52, 1.12, tronco, superior, inferior,
+                                    ((0.17, VESTIDO), (0.11, MAO)))
         bracos += [ombro, antebraco]
         if lado < 0:  # o leque é um objeto à parte, para ficar em pé quando o braço sobe
             m = c.Malha(corpo_mat)

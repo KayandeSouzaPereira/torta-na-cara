@@ -115,6 +115,7 @@ func _montar_cena() -> void:
 	var cena: Node = (load(CENA) as PackedScene).instantiate()
 	Suspeito3D.vestir(cena)
 	visor.tela3d.add_child(cena)
+	Enfeites.salao(visor.tela3d)
 	visor.camera.rotation.x = INCLINACAO
 	visor.camera.position = ALVO + Vector3(0, -sin(INCLINACAO), cos(INCLINACAO)) * DISTANCIA
 	visor.camera.v_offset = DESVIO

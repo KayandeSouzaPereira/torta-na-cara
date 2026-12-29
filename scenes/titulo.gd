@@ -71,6 +71,7 @@ func _montar_cena() -> void:
 	Suspeito3D.vestir(cena)
 	visor.tela3d.add_child(cena)
 	visor.tela3d.add_child(Particulas.confete())
+	Enfeites.salao(visor.tela3d)
 	_pivo = Node3D.new()
 	_pivo.position = ALVO
 	visor.tela3d.add_child(_pivo)

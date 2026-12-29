@@ -88,6 +88,9 @@ def modelo():
         pernas.caixa((x, -0.36, 0.91), (0.46, 0.86, 0.24), CALCA)  # coxa
         pernas.caixa((x, -0.66, 0.50), (0.40, 0.30, 0.76), CALCA)  # canela
         pernas.caixa((x, -0.78, 0.07), (0.48, 0.66, 0.14), SAPATO)
+        pernas.esfera((x, -0.66, 0.90), 0.18, CALCA)  # joelho
+        pernas.esfera((x, -0.70, 0.14), 0.16, CALCA)  # tornozelo
+    pernas.caixa((0, -0.04, 0.90), (1.22, 0.72, 0.36), CALCA)  # quadril
     pernas.objeto("Pernas", pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -113,6 +116,9 @@ def modelo():
     m.caixa((0.46, -0.47, 1.42), (0.18, 0.04, 0.18), FAIXA)  # medalha
     m.caixa((0.46, -0.49, 1.42), (0.09, 0.03, 0.09), COLHER)
     m.caixa((0, -0.47, 0.62), (1.10, 0.06, 0.40), CHAPEU)  # avental
+    m.tubo(1.50, 1.82, 0.26, 0.23, 8, MAO, tampa=True)  # pescoço
+    for x in (-1, 1):  # ombros
+        m.osso((x * 0.55, 0, 1.45), (x * 0.89, 0, 1.52), 0.17, 0.17, JALECO)
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -154,7 +160,8 @@ def modelo():
             else:
                 m.caixa((x, 0, 0.67), (0.26, 0.28, 0.22), MAO)
                 p.dedos(m, x, 0.56, 0.28, MAO, -lado)
-        bracos += p.membro(corpo_mat, lado, x, 1.52, 1.14, tronco, superior, inferior)
+        bracos += p.membro(corpo_mat, lado, x, 1.52, 1.14, tronco, superior, inferior,
+                           ((0.18, JALECO), (0.165, JALECO)))
 
     # Tigela e fuê: só aparecem enquanto ele pensa. A tigela inclina para quem olha.
     cx, cy, cz = TIGELA
