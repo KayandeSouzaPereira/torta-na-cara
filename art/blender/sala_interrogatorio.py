@@ -172,6 +172,25 @@ def paredes(m, meia, fundo, frente):
         trecho(cantos[i], cantos[(i + 1) % 4])
 
 
+def separar_fundo(m):
+    """Tira de `m` o que fica junto à parede do fundo, menos o chão. O jogo esconde
+    isso quando a câmera passa para trás dela (ART-11)."""
+    fundo = c.Malha(m.mat)
+    fundo.verts = list(m.verts)
+    ficam = []
+    for face, uv, suave in zip(m.faces, m.uvs, m.suaves):
+        pontos = [m.verts[i] for i in face]
+        junto = all(v.y > 2.6 for v in pontos) and any(v.z > 0.1 for v in pontos)
+        if junto:
+            fundo.faces.append(face)
+            fundo.uvs.append(uv)
+            fundo.suaves.append(suave)
+        else:
+            ficam.append((face, uv, suave))
+    m.faces, m.uvs, m.suaves = (list(x) for x in zip(*ficam))
+    return fundo
+
+
 def modelo():
     mat = c.material("sala", atlas())
     meia, fundo, frente = 6.0, 4.0, -6.0
@@ -209,6 +228,8 @@ def modelo():
     brilho = c.Malha(c.material("brilho", mat.node_tree.nodes.active.image))
     brilho.tubo(4.62, 4.65, 0.30, 0.30, 8, LUZ, fundo=True)
     escritorio(m, brilho)
+    separar_fundo(m).objeto("Fundo")
+    separar_fundo(brilho).objeto("FundoBrilho")
     m.objeto("Sala")
     brilho.objeto("Brilho")
 

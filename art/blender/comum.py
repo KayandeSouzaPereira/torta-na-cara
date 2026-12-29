@@ -159,10 +159,9 @@ class Malha:
                 (1, -1, 0, 1, 2, 1, frente), (0, 1, 1, 1, 2, 1, celula),
                 (1, 1, 0, -1, 2, 1, celula), (0, -1, 1, -1, 2, 1, celula),
                 (2, 1, 0, 1, 1, 1, celula), (2, -1, 0, 1, 1, -1, celula)):
-            us = [(v * su, u if su > 0 else 1 - u) for v, u in amostras(meias[eu])]
-            vs = [(v * sv, u if sv > 0 else 1 - u) for v, u in amostras(meias[ev])]
-            us.sort(key=lambda a: a[1])
-            vs.sort(key=lambda a: a[1])
+            # O sentido de u e v decide para que lado a face olha: não reordenar.
+            us = [(v * su, u) for v, u in amostras(meias[eu])]
+            vs = [(v * sv, u) for v, u in amostras(meias[ev])]
 
             def ponto(a, b):
                 p = [0.0, 0.0, 0.0]
