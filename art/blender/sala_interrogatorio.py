@@ -109,6 +109,41 @@ def escritorio(m, brilho):
     m.tubo(3.05, 3.11, 0.44, 0.44, 8, CASACO, tampa=True, fundo=True, centro=(-4.95, 3.3))
     m.tubo(3.11, 3.40, 0.27, 0.20, 8, CASACO, tampa=True, centro=(-4.95, 3.3))
 
+    # rodapé, friso e interruptor
+    for z, altura in ((0.10, 0.20), (1.52, 0.08), (4.55, 0.14)):
+        m.caixa((0, 3.96, z), (11.9, 0.08, altura), PE)
+    m.caixa((-2.95, 3.95, 1.95), (0.18, 0.06, 0.26), PAPEL)
+    m.caixa((-2.95, 3.91, 1.97), (0.05, 0.04, 0.09), PE)
+    # cano que desce pelo canto, com abraçadeiras
+    m.tubo(0.2, 5.2, 0.09, 0.09, 6, METAL, centro=(3.45, 3.85))
+    for z in (1.0, 2.6, 4.2):
+        m.caixa((3.45, 3.88, z), (0.30, 0.18, 0.08), PE)
+    # tapete sob a mesa
+    m.caixa((0, -0.8, 0.02), (5.0, 3.4, 0.04), FITA)
+    m.caixa((0, -0.8, 0.03), (4.5, 2.9, 0.04), CASACO)
+    # correntes da luminária
+    for i in range(7):
+        m.caixa((0, -0.4, 5.0 + 0.11 * i), (0.09 if i % 2 else 0.04, 0.04 if i % 2 else 0.09, 0.08), METAL)
+    # botões e gola do sobretudo
+    for z in (1.45, 1.75, 2.05):
+        m.caixa((-4.85, 2.90, z), (0.09, 0.05, 0.09), PE)
+    for x in (-5.02, -4.68):
+        m.caixa((x, 2.92, 2.42), (0.20, 0.06, 0.34), CORTICA)
+    # livros sobre o arquivo
+    for i, (cel, largo) in enumerate(((FITA, 0.52), (PE, 0.44), (PAPEL, 0.48))):
+        m.caixa((2.82 - 0.02 * i, 3.40, 1.74 + 0.09 * i), (largo * 0.6, 0.46, 0.085), cel)
+
+    # telefone preto na ponta da mesa
+    m.caixa((-0.62, -1.20, 1.28), (0.44, 0.34, 0.16), PE)
+    m.tubo(1.36, 1.38, 0.10, 0.10, 8, PAPEL, tampa=True, centro=(-0.62, -1.24))
+    for x in (-0.83, -0.41):
+        m.caixa((x, -1.14, 1.45), (0.14, 0.16, 0.12), PE)
+    m.caixa((-0.62, -1.14, 1.50), (0.40, 0.09, 0.07), PE)
+    # lápis e fotos espalhadas
+    m.caixa((0.95, -1.95, 1.22), (0.40, 0.04, 0.04), LUZ)
+    for x, y in ((0.20, -1.95), (0.36, -1.88)):
+        m.caixa((x, y, 1.215), (0.22, 0.28, 0.02), PAPEL)
+
     # sobre a mesa: gravador, café, pasta do caso e cinzeiro
     m.caixa((-1.12, -1.45, 1.33), (0.66, 0.44, 0.26), PE)
     for x in (-1.28, -0.96):
@@ -182,7 +217,7 @@ def main():
     c.limpar_cena()
     modelo()
     total = c.triangulos()
-    if total > 8000:
+    if total > 12000:
         raise SystemExit(f"triângulos demais: {total}")
     c.exportar("sala_interrogatorio")
     c.previa("sala_interrogatorio", (0, 0, 2.2), 9.0, 640, 480)

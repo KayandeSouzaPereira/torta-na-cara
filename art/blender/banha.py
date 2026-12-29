@@ -18,7 +18,7 @@ ABACATE, ESCURO = (112, 130, 52), (48, 34, 34)
 BRANCO = (255, 253, 246)
 
 # Células do atlas do corpo (4x4 de 32 px).
-JALECO, FRENTE, MAO, CHAPEU, CALCA, SAPATO, LUVA, LENCO, FAIXA, COLHER = range(10)
+JALECO, FRENTE, MAO, CHAPEU, CALCA, SAPATO, LUVA, LENCO, FAIXA, COLHER, SOMBRA_CEL = range(11)
 
 
 def atlas_corpo():
@@ -46,6 +46,7 @@ def atlas_corpo():
     x, y = pintar(FAIXA, MOSTARDA)
     t.ret(x, y + 12, 32, 6, VINHO)
     pintar(COLHER, (168, 112, 62))
+    pintar(SOMBRA_CEL, SOMBRA)
     return t.imagem("banha_corpo")
 
 
@@ -98,6 +99,15 @@ def modelo():
     m.caixa((0.52, -0.48, 0.80), (0.30, 0.10, 0.22), SAPATO)
     m.caixa((0.52, -0.49, 1.05), (0.06, 0.05, 0.40), COLHER)
     m.caixa((0.52, -0.49, 1.30), (0.17, 0.06, 0.20), COLHER, topo_escala=0.6)
+    m.caixa((0, -0.50, 1.50), (0.20, 0.10, 0.14), LENCO)  # nó do lenço
+    for x in (-0.62, 0.62):  # costura dos ombros
+        m.caixa((x, -0.02, 1.64), (0.30, 0.70, 0.07), SOMBRA_CEL)
+    m.caixa((-0.45, -0.46, 1.26), (0.36, 0.05, 0.07), FAIXA)  # bolso do peito
+    m.caixa((-0.45, -0.47, 1.14), (0.32, 0.03, 0.22), JALECO)
+    m.caixa((-0.52, -0.49, 1.32), (0.04, 0.03, 0.20), SAPATO)  # caneta
+    m.caixa((0.46, -0.47, 1.42), (0.18, 0.04, 0.18), FAIXA)  # medalha
+    m.caixa((0.46, -0.49, 1.42), (0.09, 0.03, 0.09), COLHER)
+    m.caixa((0, -0.47, 0.62), (1.10, 0.06, 0.40), CHAPEU)  # avental
     tronco = m.objeto("Tronco", origem=(0, 0, 0.40), pai=raiz)
 
     m = c.Malha(corpo_mat)
@@ -107,6 +117,16 @@ def modelo():
     m.tubo(3.18, 3.34, 0.44, 0.62, 10, CHAPEU)
     m.tubo(3.34, 3.56, 0.62, 0.56, 10, CHAPEU)
     m.tubo(3.56, 3.70, 0.56, 0.30, 10, CHAPEU, tampa=True)
+    p.orelhas(m, 0.37, 1.95, MAO)
+    for x in (-0.36, 0.36):
+        m.caixa((x, -0.14, 1.86), (0.08, 0.14, 0.24), SAPATO)  # costeletas
+    for i in range(14):  # pregas do chapéu
+        a = 2 * math.pi * i / 14
+        m.caixa((0.41 * math.cos(a), 0.41 * math.sin(a), 2.78), (0.07, 0.07, 0.78), CHAPEU)
+    for i in range(9):
+        a = 2 * math.pi * i / 9
+        m.tubo(3.30, 3.62, 0.17, 0.12, 6, CHAPEU, tampa=True,
+               centro=(0.43 * math.cos(a), 0.43 * math.sin(a)))
     cabeca = m.objeto("Cabeca", origem=(0, 0, 1.66), pai=tronco)
 
     p.rosto_curvo(rosto_mat, cabeca, 1.95, (0.74, 0.66, 0.62), 0.34, 1.67, 2.23)
@@ -120,12 +140,15 @@ def modelo():
 
         def inferior(m):
             m.caixa((x, 0, 0.97), (0.27, 0.31, 0.40), JALECO)
+            if mao != LUVA:  # punho dobrado, com dois botões
+                m.caixa((x, 0, 0.82), (0.31, 0.35, 0.10), FAIXA)
+                for z in (0.80, 0.86):
+                    m.caixa((x, -0.18, z), (0.05, 0.03, 0.04), LENCO)
             if mao == LUVA:
                 luva_de_forno(m, x - 0.10, -0.16)
             else:
-                m.caixa((x, 0, 0.66), (0.26, 0.28, 0.26), MAO)
-                for i in range(3):  # dedos gorduchos
-                    m.caixa((x - 0.08 + 0.08 * i, -0.06, 0.50), (0.07, 0.12, 0.10), MAO)
+                m.caixa((x, 0, 0.67), (0.26, 0.28, 0.22), MAO)
+                p.dedos(m, x, 0.56, 0.28, MAO, -lado)
         bracos += p.membro(corpo_mat, lado, x, 1.52, 1.14, tronco, superior, inferior)
 
     # Tigela e fuê: só aparecem enquanto ele pensa.

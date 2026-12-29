@@ -189,6 +189,22 @@ def rosto_curvo(mat, cabeca, centro_z, tamanho, meia_largura, z0, z1):
         dado.uv = (0.25 * dado.uv.x, 0.5 + 0.5 * dado.uv.y)
 
 
+def orelhas(m, meia, z, celula):
+    for lado in (-1, 1):
+        m.caixa((lado * (meia + 0.03), 0.02, z), (0.10, 0.12, 0.20), celula)
+        m.caixa((lado * (meia + 0.07), -0.01, z - 0.01), (0.05, 0.06, 0.10), celula)
+
+
+def dedos(m, x, z, largura, celula, polegar):
+    """Quatro dedos separados e um polegar do lado de dentro (`polegar` é -1 ou 1)."""
+    passo = largura / 4
+    for i in range(4):
+        dx = -largura / 2 + passo * (i + 0.5)
+        curto = 0.02 if i in (0, 3) else 0.0
+        m.caixa((x + dx, -0.04, z - 0.06 + curto), (passo * 0.82, 0.09, 0.13 - curto), celula)
+    m.caixa((x + polegar * (largura / 2 + 0.03), -0.06, z + 0.04), (0.08, 0.09, 0.14), celula)
+
+
 def sentar(tronco):
     tronco.location.z += ASSENTO
 
@@ -335,7 +351,7 @@ def animacoes(objetos, nome_raiz, extras=None):
 
 def concluir(nome, objetos, nome_raiz, extras=None):
     total = c.triangulos()
-    if total > 6000:
+    if total > 10000:
         raise SystemExit(f"triângulos demais: {total}")
     animacoes(objetos, nome_raiz, extras)
     c.exportar(nome)

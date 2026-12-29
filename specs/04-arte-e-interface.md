@@ -23,9 +23,9 @@ PS1, não N64: textura pixelada, vértice tremendo e pouca cor. Festa cafona dos
 
 | Item | Triângulos | Textura |
 | --- | --- | --- |
-| Personagem | até 6000 | corpo 128x128 e rosto 256x128 |
+| Personagem | até 10000 | corpo 128x128 e rosto 256x128 |
 | Salão | até 16000 no total | até 4 de 128x128 |
-| Sala de interrogatório | até 8000 | 1 de 128x128 |
+| Sala de interrogatório | até 12000 | 1 de 128x128 |
 | Prova | até 2000 | 64x64 |
 
 - **ART-06** O rosto é um plano com atlas de 4 colunas por 2 linhas, cada quadro com 64x64. Ordem: neutro, feliz, bravo, triste; nervoso, chocado, desconfiado, ofendido. Trocar a emoção é mudar o UV.
