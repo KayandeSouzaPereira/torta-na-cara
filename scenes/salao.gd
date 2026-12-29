@@ -8,7 +8,7 @@ const INCLINACAO := -0.55
 ## Sobe a cena na janela, para o bloco de baixo não tapar os pontos.
 const DESVIO := -1.5
 ## Maior lado de uma pista pousada no chão.
-const TAMANHO_DA_PISTA := 1.0
+const TAMANHO_DA_PISTA := 0.75
 const LADO_DO_PONTO := 46.0
 
 var botoes_ponto: Dictionary = {}  # id da prova -> Button

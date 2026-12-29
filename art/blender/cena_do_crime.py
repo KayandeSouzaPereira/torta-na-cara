@@ -85,12 +85,12 @@ def salao(m):
 
     # mesas de festa com bolo
     for mx in (-4.0, 4.0):
-        m.tubo(0.0, 1.3, 1.15, 0.95, 10, TOALHA, tampa=True, centro=(mx, 3.4))
-        z, raio = 1.3, 0.62
+        m.tubo(0.0, 0.85, 0.85, 0.70, 10, TOALHA, tampa=True, centro=(mx, 3.4))
+        z, raio = 0.85, 0.46
         for _andar in range(3):
-            m.tubo(z, z + 0.36, raio, raio, 10, CHANTILLY, tampa=True, centro=(mx, 3.4))
-            m.tubo(z + 0.28, z + 0.36, raio + 0.04, raio + 0.04, 10, CEREJA, centro=(mx, 3.4))
-            z, raio = z + 0.36, raio * 0.7
+            m.tubo(z, z + 0.26, raio, raio, 10, CHANTILLY, tampa=True, centro=(mx, 3.4))
+            m.tubo(z + 0.20, z + 0.26, raio + 0.03, raio + 0.03, 10, CEREJA, centro=(mx, 3.4))
+            z, raio = z + 0.26, raio * 0.7
         m.caixa((mx, 3.4, z + 0.12), (0.18, 0.18, 0.22), CEREJA)
 
     # lustre torto
@@ -104,6 +104,7 @@ def salao(m):
 
 # A cabeça está virada para a câmera: u aponta para a direita, v para o alto do
 # rosto e w para fora dele.
+ESCALA_DO_BARAO = 0.84
 CABECA = Vector((-1.95, -0.60, 0.98))
 ESCALA = 1.4
 U = Vector((1.0, 0.0, 0.0))
@@ -218,9 +219,9 @@ def cenario(m):
     """Os lugares da noite: despensa fria, passa-pratos, bufê e palco."""
     y = 6.12
     # porta da despensa fria, no fundo à esquerda
-    m.caixa((-3.0, y, 1.35), (1.7, 0.12, 2.7), FORMA)
-    m.caixa((-3.0, y - 0.09, 1.35), (1.4, 0.08, 2.45), PISO)
-    m.caixa((-2.5, y - 0.17, 1.35), (0.16, 0.12, 0.5), OURO)
+    m.caixa((-3.0, y, 1.75), (2.0, 0.12, 3.5), FORMA)
+    m.caixa((-3.0, y - 0.09, 1.70), (1.65, 0.08, 3.25), PISO)
+    m.caixa((-2.4, y - 0.17, 1.60), (0.16, 0.12, 0.55), OURO)
     # passa-pratos aberto para a cozinha e o bufê embaixo
     m.caixa((1.7, y, 2.45), (2.2, 0.10, 1.25), OURO)
     m.caixa((1.7, y - 0.08, 2.45), (1.95, 0.06, 1.0), SAPATO)
@@ -406,8 +407,10 @@ def main():
     salao(m)
     cenario(m)
     enfeites(m)
-    barao(m)
     m.objeto("Cena")
+    corpo = c.Malha(c.material("barao", atlas()))
+    barao(corpo)
+    corpo.objeto("Barao", origem=(0, -0.4, 0)).scale = (ESCALA_DO_BARAO,) * 3
     total = c.triangulos()
     if total > 16000:
         raise SystemExit(f"triângulos demais: {total}")
