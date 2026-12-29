@@ -164,3 +164,11 @@ func test_contexto_limpa_a_pergunta_e_guarda_6_trocas() -> void:
 	var ultima: String = mensagens[-1]["content"]
 	igual(ultima.count("<"), 2, "tags da pergunta")
 	igual(ultima.length(), "<pergunta></pergunta>".length() + 200, "limite")
+
+
+func test_marcacoes_saem_da_fala() -> void:  # IA-10
+	var suja := "Eu? *hic* Nada! <br> <gesto>chorar</gesto> <emocao>nervoso</emocao> <rir>"
+	igual(LeitorResposta.limpar(suja), "Eu? hic Nada!", "limpeza")
+	var sem_topicos: Array[String] = []
+	verificar(LeitorResposta.ler('{"fala": "<br>"}', sem_topicos) == null, "fala só de marcação")
+
