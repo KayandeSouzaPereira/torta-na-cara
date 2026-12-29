@@ -115,16 +115,6 @@ def flores():
     t.salvar("flores")
 
 
-def mosca():
-    t = Desenho(9, 9, 2)
-    for q in range(2):
-        o = q * 9
-        t.elipse(o + 4, 5, 2, 1, (40, 34, 40))
-        for x in (2, 6):
-            t.ret(o + x, 2 + q, 2, 2, (190, 210, 230))
-    t.salvar("mosca")
-
-
 def main():
     c.limpar_cena()
     chama()
@@ -134,7 +124,6 @@ def main():
     palmeira()
     candelabro()
     flores()
-    mosca()
     print("OK sprites")
 
 

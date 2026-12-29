@@ -7,9 +7,8 @@ const PASTA := "res://assets/sprites/%s.png"
 const GRUPO := "enfeites"
 
 var quadros_por_segundo: float = 0.0
-## Quanto sobe e desce, e em que volta gira.
+## Quanto sobe e desce.
 var flutua: float = 0.0
-var orbita: float = 0.0
 
 var _base: Vector3
 var _tempo: float = 0.0
@@ -38,14 +37,12 @@ func _process(delta: float) -> void:
 	_tempo += delta
 	if hframes > 1:
 		frame = int(_tempo * quadros_por_segundo) % hframes
-	var volta := Vector3(cos(_tempo * 3.1), 0.0, sin(_tempo * 2.3)) * orbita
-	position = _base + volta + Vector3(0.0, sin(_tempo * 1.6) * flutua, 0.0)
+	position = _base + Vector3(0.0, sin(_tempo * 1.6) * flutua, 0.0)
 
 
-func _animar(quadros: float, sobe: float = 0.0, gira: float = 0.0) -> void:
+func _animar(quadros: float, sobe: float = 0.0) -> void:
 	quadros_por_segundo = quadros
 	flutua = sobe
-	orbita = gira
 
 
 ## Um candelabro de chão, de pé sobre o ponto dado.
@@ -54,7 +51,7 @@ static func candelabro(pai: Node, onde: Vector3) -> void:
 	e._animar(7.0)
 
 
-## A festa do Barão: velas, balões, plantas, flores e moscas.
+## A festa do Barão: velas, balões, plantas e flores.
 static func salao(pai: Node) -> void:
 	for i in 8:  # velas do lustre
 		var a := TAU * i / 8.0
@@ -72,13 +69,9 @@ static func salao(pai: Node) -> void:
 		planta.modulate = Color(0.45, 0.45, 0.62)
 	for mesa: Vector3 in [Vector3(-6.6, 1.2, -0.2), Vector3(6.7, 1.2, -0.4)]:
 		novo(pai, "flores", mesa, 0.7, 1, true).modulate = Color(0.6, 0.55, 0.65)
-	for onde: Vector3 in [Vector3(1.55, 0.55, 1.85), Vector3(-2.6, 1.9, 0.6), Vector3(-2.0, 2.1, 0.9)]:
-		novo(pai, "mosca", onde, 0.17, 2)._animar(14.0, 0.12, 0.35)
 
 
-## Na sala de interrogatório: mariposas no foco e uma planta esquecida no canto.
+## Na sala de interrogatório: uma planta esquecida no canto.
 static func sala(pai: Node) -> void:
 	var planta := novo(pai, "palmeira", Vector3(3.3, 1.2, -3.2), 2.4, 1, true)
 	planta.modulate = Color(0.5, 0.5, 0.65)  # o desenho não recebe luz: já vem na penumbra
-	for onde: Vector3 in [Vector3(-1.1, 3.3, 0.2), Vector3(0.9, 3.5, -0.4)]:
-		novo(pai, "mosca", onde, 0.16, 2)._animar(16.0, 0.16, 0.4)

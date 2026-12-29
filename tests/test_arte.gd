@@ -326,7 +326,7 @@ func test_cenario_usa_billboards() -> void:  # ART-22
 	arvore.root.add_child(mundo)
 	Enfeites.salao(mundo)
 	var no_salao := mundo.get_child_count()
-	verificar(no_salao >= 18, "poucos enfeites: %d" % no_salao)
+	verificar(no_salao >= 17, "poucos enfeites: %d" % no_salao)
 	Enfeites.sala(mundo)
 	verificar(mundo.get_child_count() > no_salao, "sala sem enfeite")
 	for e: Enfeites in mundo.get_children():
