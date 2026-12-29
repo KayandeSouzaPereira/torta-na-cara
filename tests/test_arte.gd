@@ -205,6 +205,14 @@ func test_arrastar_o_mouse_gira_a_vista() -> void:  # ART-11
 	# Pelo caminho real do mouse, para pegar controles que roubem o clique.
 	_arrastar(sala.area_giro, centro, centro + Vector2(100, 0))
 	verificar(absf(sala.orbita.rotation.y + 1.0) < 0.001, "girou %f" % sala.orbita.rotation.y)
+	sala.orbita.rotation.y = PI
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(not sala._fundo.is_empty() and not sala._fundo[0].visible, "parede tapando as costas")
+	sala.orbita.rotation.y = 0.0
+	await arvore.process_frame
+	await arvore.process_frame
+	verificar(sala._fundo[0].visible, "parede sumiu de frente")
 	sala.orbita.girar(Vector2(0, -10000))
 	igual(sala.orbita.rotation.x, Orbita.INCLINACAO_MAXIMA, "limite de inclinação")
 	sala.escolher("soluco")
@@ -270,3 +278,29 @@ func test_interrogatorio_reage_a_fala() -> void:  # UI-03
 	igual([sala.suspeito3d.emocao, sala.suspeito3d.animacao], ["bravo", "bater_mesa"], "reação")
 	sala.free()
 	partida.free()
+
+
+func test_os_modelos_tem_costas() -> void:  # ART-08
+	# Faces viradas para dentro somem no jogo. De frente e de costas tem de haver
+	# área parecida virada para fora. O rosto fica de fora, pois só existe de frente.
+	for id in _com_modelo():
+		var modelo: Node = (load(Suspeito3D.PASTA % id) as PackedScene).instantiate()
+		var frente := 0.0
+		var costas := 0.0
+		for no: MeshInstance3D in modelo.find_children("*", "MeshInstance3D", true, false):
+			if no.name == "Rosto":
+				continue
+			for i in no.mesh.get_surface_count():
+				var dados: Array = no.mesh.surface_get_arrays(i)
+				var v: PackedVector3Array = dados[Mesh.ARRAY_VERTEX]
+				var n: PackedVector3Array = dados[Mesh.ARRAY_NORMAL]
+				var t: PackedInt32Array = dados[Mesh.ARRAY_INDEX]
+				for k in range(0, t.size(), 3):
+					var area := (v[t[k + 1]] - v[t[k]]).cross(v[t[k + 2]] - v[t[k]]).length()
+					var z := (n[t[k]] + n[t[k + 1]] + n[t[k + 2]]).normalized().z
+					if z > 0.9:
+						frente += area
+					elif z < -0.9:
+						costas += area
+		verificar(costas > frente * 0.6, "%s: costas %.1f, frente %.1f" % [id, costas, frente])
+		modelo.free()

@@ -21,6 +21,7 @@ var conversa: RichTextLabel
 var situacao: Label
 var voz: Voz
 var lupa: Lupa
+var _fundo: Array[Node] = []  # o que está na parede de trás
 var respingo: CPUParticles3D
 var suspeito3d: Suspeito3D
 var orbita: Orbita
@@ -229,6 +230,7 @@ func _montar_3d() -> void:
 			lupa.hide())
 	var sala: Node = (load(SALA) as PackedScene).instantiate()
 	Suspeito3D.vestir(sala)
+	_fundo = sala.find_children("Fundo*", "Node3D", true, false)
 	visor.tela3d.add_child(sala)
 	suspeito3d = Suspeito3D.new()
 	visor.tela3d.add_child(suspeito3d)
@@ -237,6 +239,14 @@ func _montar_3d() -> void:
 		visor.tela3d.add_child(particulas)
 	orbita = Orbita.new(visor.camera)
 	visor.tela3d.add_child(orbita)
+
+
+## Girando para trás, a câmera sai da sala: o que está na parede taparia a vista.
+func _process(_delta: float) -> void:
+	var camera := orbita.get_child(0) as Camera3D
+	var dentro := camera.global_position.z > -2.5
+	for no: Node3D in _fundo:
+		no.visible = dentro
 
 
 func _mostrar_suspeito(id: String) -> void:
