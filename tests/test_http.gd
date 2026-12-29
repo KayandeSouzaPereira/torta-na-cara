@@ -105,6 +105,31 @@ func test_aquece_o_modelo_local_e_a_pergunta_espera() -> void:  # IA-17
 	s.queue_free()
 
 
+func test_etiqueta_mostra_a_carga_e_o_resultado() -> void:  # IA-17
+	var s := _servidor([])
+	var partida: Node = load("res://src/partida.gd").new()
+	partida.config = Config.new("user://teste_etiqueta.cfg")
+	partida.config.base_url = s.url()
+	partida.config.modelo = "m"
+	partida.config.sem_ia = false
+	arvore.root.add_child(partida)
+	var aviso := AvisoModelo.new(partida)
+	arvore.root.add_child(aviso)
+	aviso._process(0.1)
+	verificar(not aviso.visible, "à mostra sem carga")
+	partida.servico.provedor.tempo_aquecimento = 0.3
+	partida.aquecer()
+	aviso._process(1.5)
+	verificar(aviso.visible and aviso.texto.text.begins_with("Carregando"), "não avisou")
+	await arvore.create_timer(0.6).timeout
+	verificar(aviso.visible and aviso.texto.text.begins_with("Não deu"), "sem o resultado")
+	aviso._process(AvisoModelo.TEMPO_DO_RESULTADO + 1.0)
+	verificar(not aviso.visible, "não sumiu")
+	aviso.free()
+	partida.free()
+	s.queue_free()
+
+
 func test_servico_remoto_nao_e_aquecido() -> void:  # IA-17
 	var no := Node.new()
 	arvore.root.add_child(no)
