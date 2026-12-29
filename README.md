@@ -4,7 +4,7 @@
 
 O Barão Merengue morreu com uma torta na cara. O jogador examina o salão, interroga três suspeitos, desmonta mentiras com provas e faz uma única acusação.
 
-`Godot 4.8` · `GDScript tipado` · `Blender 4.3` · `API compatível com OpenAI` · `Windows x64` · versão `0.2.0`
+`Godot 4.8` · `GDScript tipado` · `Blender 4.3` · `API compatível com OpenAI` · `Windows x64` · `Linux x64` · versão `0.2.1`
 
 ![Tela de título](docs/prints/titulo.png)
 
@@ -292,7 +292,7 @@ godot --headless --path . --export-release "Linux" TortaNaCara.x86_64
 
 ## Estado atual e próximos passos
 
-A versão `0.2.0` é um **protótipo completo** do caso.
+A versão `0.2.1` é um **protótipo completo** do caso.
 
 | Ainda falta | Observação |
 | --- | --- |
